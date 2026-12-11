@@ -383,7 +383,7 @@ export default function HomePage() {
                 : `Thể loại: ${filter}`}
             </h2>
 
-            <div className="grid grid-cols-3 gap-2.5 md:gap-3">
+            <div className="grid grid-cols-3 lg:grid-cols-4 gap-2.5 md:gap-3">
               {filtered.map((m, i) => (
                 <MovieCard
                   key={m.id}
