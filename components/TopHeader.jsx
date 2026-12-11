@@ -49,8 +49,13 @@ export default function TopHeader() {
     >
       <div className="w-full max-w-md md:max-w-none mx-auto px-4 md:px-6 h-14 flex items-center gap-3">
         <Link href="/" className="flex items-center gap-2 group shrink-0">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-rose-400 to-orange-500 flex items-center justify-center text-white text-sm font-black group-hover:rotate-12 transition-transform duration-500">
-            ▶
+          {/* ĐÃ THAY THẾ NÚT ▶ BẰNG ẢNH PNG */}
+          <div className="w-8 h-8 rounded-xl overflow-hidden flex items-center justify-center group-hover:rotate-12 transition-transform duration-500 shrink-0">
+            <img 
+              src="/icons/play-logo.png" 
+              alt="Logo" 
+              className="w-full h-full object-cover" 
+            />
           </div>
           <div className="font-black text-lg tracking-tight grad-text">
             XemVietSub
