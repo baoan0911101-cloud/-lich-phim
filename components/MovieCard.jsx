@@ -109,13 +109,13 @@ export default function MovieCard({ movie, index = 0, onClick }) {
         {/* Lớp phủ đen (Tối lên khi hover để nổi bật nút Play) */}
         <div className={`absolute inset-0 bg-black/40 transition-opacity duration-300 z-10 pointer-events-none ${isHover ? 'opacity-100' : 'opacity-0'}`} />
 
-        {/* 🎯 NÚT PLAY Ở GIỮA (Hiện khi hover) */}
+        {/* 🎯 NÚT PLAY Ở GIỮA (Đã thay bằng ảnh PNG) */}
         <div className={`absolute inset-0 flex items-center justify-center z-20 pointer-events-none transition-all duration-300 ${isHover ? 'opacity-100 scale-100' : 'opacity-0 scale-50'}`}>
-          <div className="w-12 h-12 rounded-full bg-rose-500/90 text-white flex items-center justify-center shadow-[0_0_20px_rgba(251,113,133,0.6)]">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" className="ml-1">
-              <path d="M8 5v14l11-7z" />
-            </svg>
-          </div>
+          <img 
+            src="/icons/play-center.png" 
+            alt="Play" 
+            className="w-14 h-14 object-contain drop-shadow-[0_0_15px_rgba(251,113,133,0.8)]" 
+          />
         </div>
 
         <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/80 to-transparent pointer-events-none z-10" />
