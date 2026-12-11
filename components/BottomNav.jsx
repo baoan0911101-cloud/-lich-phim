@@ -13,7 +13,7 @@ export default function BottomNav() {
   const activeIndex = NAV.findIndex((item) => item.href === pathname);
 
   return (
-    <nav className="bottom-nav fixed bottom-4 z-50 anim-fadeInUp">
+    <nav className="bottom-nav fixed bottom-4 z-50 anim-fadeInUp lg:hidden">
       <div className="relative w-full rounded-2xl overflow-hidden bg-black/60 backdrop-blur-2xl border border-white/[0.06] shadow-[0_8px_32px_rgba(0,0,0,0.6)]">
         {/* Viền sáng trên cùng */}
         <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none z-10" />
