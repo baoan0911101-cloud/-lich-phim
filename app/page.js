@@ -101,8 +101,8 @@ export default function HomePage() {
 
   if (loading) {
     return (
-      <div className="px-4 py-8 max-w-6xl mx-auto">
-        <div className="grid grid-cols-3 gap-2.5">
+      <div className="px-4 py-8 md:px-8 md:py-10 w-full">
+        <div className="grid grid-cols-3 gap-2.5 md:gap-3">
           {Array.from({ length: 9 }).map((_, i) => (
             <div
               key={i}
@@ -115,9 +115,9 @@ export default function HomePage() {
   }
 
   return (
-    <div className="md:flex md:gap-6 md:px-6 md:py-6">
+    <div className="catalog-shell md:flex md:gap-7 md:px-6 md:py-5 xl:px-8">
       {/* SIDEBAR (PC) */}
-      <aside className="hidden md:block w-56 shrink-0">
+      <aside className="hidden md:block w-64 lg:w-[280px] shrink-0">
         <div className="sticky top-20 card-bg rounded-2xl p-3 max-h-[calc(100vh-6rem)] overflow-y-auto no-scrollbar">
           <div className="flex items-center gap-2 px-3 py-2 mb-2 border-b border-[#1e293b]">
             <span className="text-amber-400 text-sm">☰</span>
@@ -169,7 +169,7 @@ export default function HomePage() {
       {/* MAIN */}
       <div className="flex-1 px-4 pt-4 pb-6 md:p-0 md:min-w-0">
         {/* SEARCH + ĐÃ LƯU */}
-        <section className="anim-fadeInUp d-1 mb-5">
+        <section className="anim-fadeInUp d-1 mb-5 md:mb-6">
           <div className="flex gap-2">
             <div className="relative flex-1">
               <input
@@ -383,7 +383,7 @@ export default function HomePage() {
                 : `Thể loại: ${filter}`}
             </h2>
 
-            <div className="grid grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-3 gap-2.5 md:gap-3">
               {filtered.map((m, i) => (
                 <MovieCard
                   key={m.id}
