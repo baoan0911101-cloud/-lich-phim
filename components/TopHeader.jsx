@@ -1,8 +1,17 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
+
+const NAV = [
+  { href: '/', icon: '🎞', label: 'Phim hay' },
+  { href: '/lich-chieu', icon: '📅', label: 'Lịch chiếu', dot: true },
+  { href: '/donate', icon: '♡', label: 'Donate' },
+];
 
 export default function TopHeader() {
+  const pathname = usePathname();
+  const activeIndex = NAV.findIndex((item) => item.href === pathname);
   const [scrolled, setScrolled] = useState(false);
   const [onlineCount, setOnlineCount] = useState(1);
 
@@ -38,7 +47,7 @@ export default function TopHeader() {
           : 'bg-transparent border-transparent'
       }`}
     >
-      <div className="max-w-md md:max-w-6xl mx-auto px-4 h-14 flex items-center gap-3">
+      <div className="w-full max-w-md md:max-w-none mx-auto px-4 md:px-6 h-14 flex items-center gap-3">
         <Link href="/" className="flex items-center gap-2 group shrink-0">
           <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-rose-400 to-orange-500 flex items-center justify-center text-white text-sm font-black group-hover:rotate-12 transition-transform duration-500">
             ▶
@@ -59,7 +68,53 @@ export default function TopHeader() {
           </span>
         </div>
 
-        <div className="ml-auto flex items-center gap-2">
+        {/* MENU ĐIỀU HƯỚNG TRÊN HEADER (PC) */}
+        <nav className="ml-auto hidden lg:flex relative items-center w-[330px] rounded-2xl overflow-hidden bg-black/60 backdrop-blur-2xl border border-white/[0.06] shadow-[0_8px_32px_rgba(0,0,0,0.6)]">
+          {/* Viền sáng trên cùng, giữ hiệu ứng của menu gốc */}
+          <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none z-10" />
+
+          {/* Nền gradient chạy theo mục đang chọn */}
+          <div
+            className="absolute top-1 bottom-1 rounded-xl bg-gradient-to-br from-rose-400/80 to-orange-500/80 shadow-[0_4px_16px_rgba(251,113,133,0.5),inset_0_1px_0_rgba(255,255,255,0.25)] transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
+            style={{
+              left: `calc(${(activeIndex * 100) / NAV.length}% + 4px)`,
+              width: `calc(${100 / NAV.length}% - 8px)`,
+              opacity: activeIndex === -1 ? 0 : 1,
+            }}
+          />
+
+          <div className="relative flex w-full items-center">
+            {NAV.map((item) => {
+              const active = pathname === item.href;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`relative z-10 flex flex-1 items-center justify-center gap-2 px-2 py-2.5 whitespace-nowrap transition-colors duration-300 ${
+                    active ? 'text-white' : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  <span className="relative text-sm leading-none">
+                    {item.icon}
+                    {item.dot && !active && (
+                      <span className="absolute -top-1 -right-1.5 w-1.5 h-1.5 rounded-full bg-amber-400">
+                        <span className="absolute inset-0 rounded-full bg-amber-400 animate-ping" />
+                      </span>
+                    )}
+                  </span>
+                  <span className={`text-xs ${active ? 'font-bold' : 'font-medium'}`}>
+                    {item.label}
+                  </span>
+                  {active && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                  )}
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
+
+        <div className="flex items-center gap-2 shrink-0">
           <Link
             href="/admin"
             className="w-9 h-9 rounded-xl bg-[#151d2e] border border-[#1e293b] flex items-center justify-center text-slate-300 btn-tap hover:border-rose-400/50 transition-colors"
