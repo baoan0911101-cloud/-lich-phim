@@ -44,7 +44,7 @@ export default function RootLayout({ children }) {
         {/* Gọi component theo dõi online */}
         <OnlineTracker />
         
-        <div className="max-w-md md:max-w-6xl mx-auto min-h-screen pb-24 anim-fadeIn">
+        <div className="w-full max-w-md md:max-w-none mx-auto min-h-screen pb-24 anim-fadeIn">
           <TopHeader />
           <main>{children}</main>
         </div>
