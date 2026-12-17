@@ -1,19 +1,27 @@
-import { writeFile, mkdir } from 'fs/promises';
-import path from 'path';
-import { existsSync } from 'fs';
+import { put } from '@vercel/blob';
 
-// Giới hạn 10MB
-const MAX_SIZE = 10 * 1024 * 1024;
+const MAX_SIZE = 4 * 1024 * 1024; // 4MB — dưới giới hạn 4.5MB của Vercel Serverless
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'];
 
 export async function POST(request) {
   try {
+    if (!process.env.BLOB_READ_WRITE_TOKEN) {
+      return Response.json(
+        { error: 'Thiếu BLOB_READ_WRITE_TOKEN. Hãy kiểm tra biến môi trường trên Vercel.' },
+        { status: 500 }
+      );
+    }
+
     const formData = await request.formData();
     const file = formData.get('file');
     const password = formData.get('password');
-    const folder = formData.get('folder') || 'posters'; // posters | icons | qr
+    const rawFolder = formData.get('folder') || 'posters';
 
-    // Kiểm tra mật khẩu admin
+    // Chỉ cho phép các thư mục hợp lệ
+    const folder = ['posters', 'icons', 'qr'].includes(rawFolder)
+      ? rawFolder
+      : 'posters';
+
     if (password !== process.env.ADMIN_PASSWORD) {
       return Response.json({ error: 'Sai mật khẩu' }, { status: 401 });
     }
@@ -31,41 +39,40 @@ export async function POST(request) {
 
     if (file.size > MAX_SIZE) {
       return Response.json(
-        { error: 'Ảnh quá lớn (tối đa 10MB)' },
+        { error: 'Ảnh quá lớn (tối đa 4MB)' },
         { status: 400 }
       );
     }
 
-    // Tạo tên file: slug + timestamp để không trùng
+    // Tạo tên file sạch
     const originalName = file.name || 'image';
     const ext = originalName.split('.').pop()?.toLowerCase() || 'jpg';
-    const baseName = originalName
-      .replace(/\.[^/.]+$/, '')
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/đ/g, 'd')
-      .replace(/[^a-z0-9\s-]/g, '')
-      .trim()
-      .replace(/\s+/g, '-')
-      .slice(0, 60) || 'image';
+    const baseName =
+      originalName
+        .replace(/\.[^/.]+$/, '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/[^a-z0-9\s-]/g, '')
+        .trim()
+        .replace(/\s+/g, '-')
+        .slice(0, 60) || 'image';
 
-    const fileName = `${baseName}-${Date.now()}.${ext}`;
+    const pathname = `${folder}/${baseName}-${Date.now()}.${ext}`;
 
-    // Đảm bảo thư mục tồn tại
-    const uploadDir = path.join(process.cwd(), 'public', folder);
-    if (!existsSync(uploadDir)) {
-      await mkdir(uploadDir, { recursive: true });
-    }
+    // Upload lên Vercel Blob (Public)
+    const blob = await put(pathname, file, {
+      access: 'public',
+      addRandomSuffix: true,
+      contentType: file.type,
+    });
 
-    // Ghi file
-    const buffer = Buffer.from(await file.arrayBuffer());
-    const filePath = path.join(uploadDir, fileName);
-    await writeFile(filePath, buffer);
-
-    // Trả về URL public
-    const publicUrl = `/${folder}/${fileName}`;
-    return Response.json({ success: true, url: publicUrl, fileName });
+    return Response.json({
+      success: true,
+      url: blob.url,
+      fileName: blob.pathname,
+    });
   } catch (err) {
     console.error('Upload error:', err);
     return Response.json({ error: err.message }, { status: 500 });
