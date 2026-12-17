@@ -11,6 +11,7 @@
     "start": "next start"
   },
   "dependencies": {
+    "@vercel/blob": "latest",
     "next": "14.2.35",
     "pg": "^8.11.3",
     "pusher": "^5.2.0",
