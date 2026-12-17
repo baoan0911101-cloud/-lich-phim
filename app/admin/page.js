@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 // 🎨 BẢNG MÀU
 const LINK_COLORS = [
@@ -33,9 +33,8 @@ const GENRE_PRESETS = [
   'Xuyên Không', 'Hài Hước', 'Tình Cảm', 'Main Có Não', 'Nghịch tập',
   'Hệ Thống', 'Hiện Đại', 'Vô địch lưu', 'Xuyên Thư', 'Đô thị dị năng',
   'Trọng sinh', 'Fantasy', 'Kinh Dị', 'Mạt thế', 'Võng du',
-  'Học đường', 'Võ hiệp', 'Vô hạn lưu', '3D','2D', 'Huyền huyễn',
-  'Chiến đấu', 'Dị giới', 
-
+  'Học đường', 'Võ hiệp', 'Vô hạn lưu', '3D', '2D', 'Huyền huyễn',
+  'Chiến đấu', 'Dị giới',
 ];
 
 // 📅 TÍNH NGÀY
@@ -154,6 +153,105 @@ function DateTimePicker24h({ value, onChange, input, label }) {
             </span>
           </p>
         </div>
+      )}
+    </div>
+  );
+}
+
+// ═══════════════════════════════════════════
+// 📤 COMPONENT UPLOAD ẢNH BÌA (INLINE)
+// ═══════════════════════════════════════════
+function PosterUploader({ value, onChange, password, input, label }) {
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState('');
+  const fileRef = useRef(null);
+
+  const handleFileChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setError('');
+    setUploading(true);
+
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('password', password || '');
+      fd.append('folder', 'posters');
+
+      const res = await fetch('/api/upload', {
+        method: 'POST',
+        body: fd,
+      });
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Upload thất bại');
+      }
+
+      onChange(data.url);
+    } catch (err) {
+      setError('❌ ' + (err.message || 'Upload thất bại'));
+    } finally {
+      setUploading(false);
+      if (fileRef.current) fileRef.current.value = '';
+    }
+  };
+
+  return (
+    <div>
+      <label className={label}>Ảnh bìa (poster) *</label>
+
+      {/* Preview ảnh */}
+      {value && (
+        <div className="mb-2 relative rounded-xl overflow-hidden border border-white/10 bg-[#151d2e] aspect-[2/3] w-28">
+          <img
+            src={value}
+            alt="Poster preview"
+            className="w-full h-full object-cover"
+            onError={(e) => {
+              e.target.style.display = 'none';
+            }}
+          />
+          {uploading && (
+            <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+              <div className="text-2xl animate-pulse">⏳</div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Nút upload */}
+      <input
+        ref={fileRef}
+        type="file"
+        accept="image/*"
+        onChange={handleFileChange}
+        disabled={uploading}
+        className="hidden"
+      />
+      <button
+        type="button"
+        onClick={() => fileRef.current?.click()}
+        disabled={uploading}
+        className={`w-full h-11 rounded-xl bg-sky-500/20 border border-sky-500/40 text-sky-300 text-xs font-bold btn-tap flex items-center justify-center gap-2 mb-2 ${
+          uploading ? 'opacity-50 cursor-not-allowed' : ''
+        }`}
+      >
+        {uploading ? '⏳ Đang upload...' : '📤 Upload ảnh từ máy'}
+      </button>
+
+      {/* URL input dự phòng / hiển thị URL sau khi upload */}
+      <input
+        required
+        value={value || ''}
+        onChange={(e) => onChange(e.target.value)}
+        className={input}
+        placeholder="Hoặc dán URL: https://... hoặc /posters/abc.jpg"
+      />
+
+      {error && (
+        <p className="text-[11px] text-rose-300 mt-1.5 font-bold">{error}</p>
       )}
     </div>
   );
@@ -1037,6 +1135,7 @@ export default function AdminPage() {
                 toggleTag={toggleTag}
                 input={input}
                 label={label}
+                password={password}
               />
 
               <button
@@ -1300,6 +1399,7 @@ export default function AdminPage() {
                       toggleTag={toggleTag}
                       input={input}
                       label={label}
+                      password={password}
                     />
                   </div>
 
@@ -1439,6 +1539,7 @@ export default function AdminPage() {
                     toggleTag={toggleTag}
                     input={input}
                     label={label}
+                    password={password}
                   />
 
                   <button
@@ -1698,6 +1799,7 @@ export default function AdminPage() {
                       }}
                       input={input}
                       label={label}
+                      password={password}
                     />
                   </div>
 
@@ -1836,6 +1938,7 @@ function MovieForm({
   toggleTag,
   input,
   label,
+  password,
 }) {
   return (
     <>
@@ -1860,16 +1963,14 @@ function MovieForm({
         />
       </div>
 
-      <div>
-        <label className={label}>Link ảnh poster *</label>
-        <input
-          required
-          value={movie.poster}
-          onChange={(e) => setMovie({ ...movie, poster: e.target.value })}
-          className={input}
-          placeholder="https://... hoặc /posters/abc.jpg"
-        />
-      </div>
+      {/* 🎯 ẢNH BÌA — upload trực tiếp hoặc dán URL */}
+      <PosterUploader
+        value={movie.poster}
+        onChange={(url) => setMovie({ ...movie, poster: url })}
+        password={password}
+        input={input}
+        label={label}
+      />
 
       <div>
         <label className={label}>Mùa (VD: Mùa 9, Phần 2...)</label>
