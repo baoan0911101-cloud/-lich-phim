@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 
 // 🎨 BẢNG MÀU
 const LINK_COLORS = [
@@ -194,6 +194,9 @@ export default function AdminPage() {
 
   const [movies, setMovies] = useState([]);
   const [loadingMovies, setLoadingMovies] = useState(false);
+  // Tìm kiếm và hiển thị từng đợt để tránh render hàng trăm poster cùng lúc.
+  const [movieSearch, setMovieSearch] = useState('');
+  const [visibleMovieCount, setVisibleMovieCount] = useState(12);
   const [deletingId, setDeletingId] = useState(null);
   const [confirmDelete, setConfirmDelete] = useState(null);
   const [toast, setToast] = useState('');
@@ -250,8 +253,10 @@ export default function AdminPage() {
       const res = await fetch('/api/movies');
       const data = await res.json();
       setMovies(data.movies || []);
+      setVisibleMovieCount(12);
     } catch {
       setMovies([]);
+      setVisibleMovieCount(12);
     }
     setLoadingMovies(false);
   };
@@ -836,6 +841,26 @@ export default function AdminPage() {
     'w-full h-11 rounded-xl card-bg px-4 text-sm focus:outline-none focus:border-rose-400/50';
   const label = 'text-xs font-bold text-slate-400 mb-1.5 block';
 
+  const normalizedMovieSearch = movieSearch.trim().toLocaleLowerCase('vi');
+  const filteredMovies = useMemo(() => movies.filter((m) => {
+    if (!normalizedMovieSearch) return true;
+    const searchable = `${m.title || ''} ${m.title_goc || ''} ${m.id || ''}`.toLocaleLowerCase('vi');
+    return searchable.includes(normalizedMovieSearch);
+  }), [movies, normalizedMovieSearch]);
+  const visibleMovies = useMemo(
+    () => filteredMovies.slice(0, visibleMovieCount),
+    [filteredMovies, visibleMovieCount]
+  );
+
+  const handleMovieSearch = (value) => {
+    setMovieSearch(value);
+    setVisibleMovieCount(12);
+  };
+
+  const showMoreMovies = () => {
+    setVisibleMovieCount((count) => Math.min(count + 12, filteredMovies.length));
+  };
+
   // ═══════════════════════════════════════════
   // 🔐 FORM ĐĂNG NHẬP (EMAIL + MẬT KHẨU)
   // ═══════════════════════════════════════════
@@ -940,7 +965,7 @@ export default function AdminPage() {
   // 🔓 SAU KHI ĐĂNG NHẬP
   // ═══════════════════════════════════════════
   return (
-    <div className="px-4 py-6 max-w-2xl mx-auto">
+    <div className="w-full min-w-0 px-3 py-4 sm:px-4 sm:py-6 max-w-2xl mx-auto">
       <div className="flex items-center justify-between mb-5">
         <h1 className="text-2xl font-black grad-text">Quản trị</h1>
         <button
@@ -1365,6 +1390,15 @@ export default function AdminPage() {
                     Chọn phim cần sửa:
                   </p>
 
+                  <input
+                    type="search"
+                    value={movieSearch}
+                    onChange={(e) => handleMovieSearch(e.target.value)}
+                    placeholder="Tìm theo tên phim, tên gốc hoặc ID..."
+                    aria-label="Tìm phim cần sửa"
+                    className="w-full h-11 mb-3 rounded-xl card-bg px-4 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-sky-400/50"
+                  />
+
                   {loadingMovies && movies.length === 0 && (
                     <div className="text-center py-12 text-slate-500 text-sm">
                       Đang tải danh sách...
@@ -1381,7 +1415,7 @@ export default function AdminPage() {
                   )}
 
                   <div className="space-y-2">
-                    {movies.map((m) => (
+                    {visibleMovies.map((m) => (
                       <button
                         key={m.id}
                         onClick={() => startEdit(m)}
@@ -1390,6 +1424,10 @@ export default function AdminPage() {
                         <img
                           src={m.poster}
                           alt={m.title}
+                          width="48"
+                          height="64"
+                          loading="lazy"
+                          decoding="async"
                           className="w-12 h-16 object-cover rounded-lg shrink-0 bg-[#1e293b]"
                         />
                         <div className="flex-1 min-w-0">
@@ -1407,6 +1445,23 @@ export default function AdminPage() {
                       </button>
                     ))}
                   </div>
+
+                  {!loadingMovies && filteredMovies.length === 0 && movies.length > 0 && (
+                    <p className="text-center text-xs text-slate-500 py-5">
+                      Không tìm thấy phim phù hợp.
+                    </p>
+                  )}
+
+                  {visibleMovieCount < filteredMovies.length && (
+                    <button
+                      type="button"
+                      onClick={showMoreMovies}
+                      className="w-full mt-3 py-3 rounded-xl card-bg text-sky-300 text-sm font-bold btn-tap"
+                    >
+                      ＋ Hiển thị thêm {Math.min(12, filteredMovies.length - visibleMovieCount)} phim
+                      <span className="ml-1 text-slate-500">({visibleMovieCount}/{filteredMovies.length})</span>
+                    </button>
+                  )}
                 </div>
               )}
 
@@ -1496,6 +1551,10 @@ export default function AdminPage() {
                           <img
                             src={item.poster}
                             alt=""
+                            width="48"
+                            height="64"
+                            loading="lazy"
+                            decoding="async"
                             className="w-12 h-16 object-cover rounded-lg shrink-0 bg-[#1e293b]"
                           />
                         ) : (
@@ -1725,7 +1784,7 @@ export default function AdminPage() {
 
       {tab === 'manage' && (
         <div>
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center justify-between mb-4 gap-2">
             <p className="text-xs text-slate-500">
               Tổng: <span className="text-amber-400 font-bold">{movies.length}</span> phim
             </p>
@@ -1737,6 +1796,15 @@ export default function AdminPage() {
               {loadingMovies ? '⏳ Đang tải...' : '🔄 Làm mới'}
             </button>
           </div>
+
+          <input
+            type="search"
+            value={movieSearch}
+            onChange={(e) => handleMovieSearch(e.target.value)}
+            placeholder="Tìm phim theo tên, tên gốc hoặc ID..."
+            aria-label="Tìm kiếm phim"
+            className="w-full h-11 mb-4 rounded-xl card-bg px-4 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400/50"
+          />
 
           {loadingMovies && movies.length === 0 && (
             <div className="text-center py-12 text-slate-500 text-sm">
@@ -1752,11 +1820,15 @@ export default function AdminPage() {
           )}
 
           <div className="space-y-2">
-            {movies.map((m) => (
+            {visibleMovies.map((m) => (
               <div key={m.id} className="card-bg rounded-xl p-3 flex items-center gap-3">
                 <img
                   src={m.poster}
                   alt={m.title}
+                  width="48"
+                  height="64"
+                  loading="lazy"
+                  decoding="async"
                   className="w-12 h-16 object-cover rounded-lg shrink-0 bg-[#1e293b]"
                 />
                 <div className="flex-1 min-w-0">
@@ -1778,6 +1850,23 @@ export default function AdminPage() {
               </div>
             ))}
           </div>
+
+          {!loadingMovies && filteredMovies.length === 0 && movies.length > 0 && (
+            <p className="text-center text-xs text-slate-500 py-6">
+              Không tìm thấy phim phù hợp với từ khoá “{movieSearch}”.
+            </p>
+          )}
+
+          {visibleMovieCount < filteredMovies.length && (
+            <button
+              type="button"
+              onClick={showMoreMovies}
+              className="w-full mt-4 py-3 rounded-xl card-bg text-amber-300 text-sm font-bold btn-tap"
+            >
+              ＋ Hiển thị thêm {Math.min(12, filteredMovies.length - visibleMovieCount)} phim
+              <span className="ml-1 text-slate-500">({visibleMovieCount}/{filteredMovies.length})</span>
+            </button>
+          )}
         </div>
       )}
 
