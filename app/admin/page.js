@@ -159,45 +159,6 @@ function DateTimePicker24h({ value, onChange, input, label }) {
   );
 }
 
-function AdminVisualStyles() {
-  return (
-    <style jsx global>{`
-        @keyframes adminRise {
-          from { opacity: 0; transform: translateY(10px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes adminPop {
-          0% { opacity: 0; transform: translateY(8px) scale(.985); }
-          100% { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        .admin-shell .admin-panel-enter { animation: adminRise .34s cubic-bezier(.2,.7,.2,1) both; }
-        .admin-shell .admin-modal-enter { animation: adminPop .22s ease-out both; }
-        .admin-shell .admin-toast-enter { animation: adminRise .24s ease-out both; }
-        .admin-shell .admin-field { color-scheme: dark; border: 1px solid rgba(148,163,184,.16); transition: border-color .2s ease, box-shadow .2s ease, background .2s ease; }
-        .admin-shell .admin-field::placeholder { color: #64748b; }
-        .admin-shell .admin-field:hover { border-color: rgba(148,163,184,.30); }
-        .admin-shell .admin-field:focus { border-color: rgba(251,146,60,.62); box-shadow: 0 0 0 4px rgba(251,146,60,.09); outline: none; }
-        .admin-shell .btn-tap { transition-property: transform, background-color, border-color, box-shadow, color, opacity; transition-duration: .2s; }
-        .admin-shell .btn-tap:active:not(:disabled) { transform: scale(.98); }
-        .admin-shell .btn-tap:focus-visible { outline: 2px solid rgba(125,211,252,.85); outline-offset: 3px; }
-        .admin-shell .btn-tap:disabled { cursor: not-allowed; }
-        .admin-shell input, .admin-shell select, .admin-shell textarea { min-width: 0; max-width: 100%; }
-        .admin-shell .admin-card { min-width: 0; }
-        @media (max-width: 640px) {
-          .admin-shell { overflow-x: clip; }
-          .admin-shell .admin-card { gap: .65rem; padding: .75rem; }
-          .admin-shell .admin-card img { flex: 0 0 auto; }
-          .admin-shell .admin-card h3 { overflow-wrap: anywhere; }
-          .admin-shell button { touch-action: manipulation; }
-          .admin-shell .admin-panel-enter { animation-duration: .18s; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .admin-shell *, .admin-shell *::before, .admin-shell *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-        }
-      `}</style>
-  );
-}
-
 export default function AdminPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -233,8 +194,6 @@ export default function AdminPage() {
 
   const [movies, setMovies] = useState([]);
   const [loadingMovies, setLoadingMovies] = useState(false);
-  const [movieSearch, setMovieSearch] = useState('');
-  const [visibleMovieCount, setVisibleMovieCount] = useState(12);
   const [deletingId, setDeletingId] = useState(null);
   const [confirmDelete, setConfirmDelete] = useState(null);
   const [toast, setToast] = useState('');
@@ -316,7 +275,7 @@ export default function AdminPage() {
   }, [unlocked, tab]);
 
   useEffect(() => {
-    if (unlocked) {
+    if (unlocked && (tab === 'add' || tab === 'edit')) {
       loadSchedule();
     }
   }, [unlocked, tab]);
@@ -874,51 +833,36 @@ export default function AdminPage() {
   };
 
   const input =
-    'admin-field w-full h-11 rounded-xl card-bg px-4 text-sm text-slate-100 focus:outline-none focus:border-rose-400/70 focus:ring-4 focus:ring-rose-400/10';
-  const label = 'text-[11px] font-semibold tracking-wide text-slate-400 mb-2 block';
-  const normalizedMovieSearch = movieSearch.trim().toLocaleLowerCase('vi');
-  const filteredMovies = movies.filter((m) => {
-    if (!normalizedMovieSearch) return true;
-    const searchable = `${m.title || ''} ${m.title_goc || ''} ${m.id || ''}`.toLocaleLowerCase('vi');
-    return searchable.includes(normalizedMovieSearch);
-  });
-  const visibleMovies = filteredMovies.slice(0, visibleMovieCount);
-  const showMoreMovies = () => setVisibleMovieCount((count) => Math.min(count + 12, filteredMovies.length));
-  const handleMovieSearch = (value) => {
-    setMovieSearch(value);
-    setVisibleMovieCount(12);
-  };
+    'w-full h-11 rounded-xl card-bg px-4 text-sm focus:outline-none focus:border-rose-400/50';
+  const label = 'text-xs font-bold text-slate-400 mb-1.5 block';
 
   // ═══════════════════════════════════════════
   // 🔐 FORM ĐĂNG NHẬP (EMAIL + MẬT KHẨU)
   // ═══════════════════════════════════════════
   if (!unlocked) {
     return (
-      <div className="admin-shell relative isolate flex min-h-[85vh] items-center justify-center overflow-hidden px-4 py-10">
-        <AdminVisualStyles />
-        <div className="pointer-events-none absolute -left-24 top-0 h-80 w-80 rounded-full bg-amber-500/[0.10] blur-3xl" />
-        <div className="pointer-events-none absolute -right-20 bottom-0 h-96 w-96 rounded-full bg-orange-500/[0.08] blur-3xl" />
-        <div className="relative w-full max-w-[420px] anim-fadeInUp">
-          <div className="rounded-[30px] border border-white/10 bg-gradient-to-br from-[#172238]/95 via-[#101a2d]/95 to-[#0d1525]/95 p-6 shadow-[0_30px_90px_rgba(0,0,0,0.62)] backdrop-blur-2xl sm:p-9">
+      <div className="min-h-[80vh] flex items-center justify-center px-4">
+        <div className="w-full max-w-sm anim-fadeInUp">
+          <div className="rounded-3xl bg-[#0f1729] border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.6)] p-8">
             {/* ICON */}
             <div className="flex justify-center mb-4">
-              <div className="flex h-[76px] w-[76px] items-center justify-center rounded-[24px] border border-amber-400/30 bg-gradient-to-br from-amber-400/20 to-orange-500/10 shadow-[0_12px_35px_rgba(245,158,11,0.16)] animate-[iconBounce_0.6s_cubic-bezier(0.34,1.56,0.64,1)_both]">
+              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400/20 to-orange-500/20 border border-amber-500/40 flex items-center justify-center animate-[iconBounce_0.6s_cubic-bezier(0.34,1.56,0.64,1)_both]">
                 <span className="text-3xl">🛡</span>
               </div>
             </div>
 
             {/* TIÊU ĐỀ */}
             <div className="text-center mb-6">
-              <h1 className="mb-2 text-2xl font-black tracking-tight text-white sm:text-[28px]">
+              <h1 className="text-2xl font-black text-white mb-2">
                 Đăng nhập Quản trị
               </h1>
-              <p className="text-xs leading-6 text-slate-400">
-                Đăng nhập để quản lý phim, lịch chiếu và liên kết trên website.
+              <p className="text-xs text-slate-500">
+                Nhập tài khoản để quản lý cơ sở dữ liệu phim & liên kết
               </p>
             </div>
 
             {/* FORM */}
-            <form onSubmit={handleUnlock} className="space-y-5">
+            <form onSubmit={handleUnlock} className="space-y-4">
               {/* EMAIL */}
               <div>
                 <label className="text-xs font-bold text-slate-400 mb-2 block">
@@ -935,7 +879,7 @@ export default function AdminPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="admin@example.com"
-                    className="h-12 w-full rounded-xl border border-white/10 bg-[#111b2e] pl-11 pr-4 text-sm text-white placeholder:text-slate-500 transition-all focus:border-amber-400/70 focus:outline-none focus:ring-4 focus:ring-amber-400/10"
+                    className="w-full h-12 rounded-xl bg-[#151d2e] border border-[#1e293b] pl-11 pr-4 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400/60 focus:ring-2 focus:ring-amber-400/20 transition-all"
                   />
                 </div>
               </div>
@@ -955,7 +899,7 @@ export default function AdminPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="h-12 w-full rounded-xl border border-white/10 bg-[#111b2e] pl-11 pr-4 text-sm text-white placeholder:text-slate-500 transition-all focus:border-amber-400/70 focus:outline-none focus:ring-4 focus:ring-amber-400/10"
+                    className="w-full h-12 rounded-xl bg-[#151d2e] border border-[#1e293b] pl-11 pr-4 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400/60 focus:ring-2 focus:ring-amber-400/20 transition-all"
                   />
                 </div>
               </div>
@@ -964,7 +908,7 @@ export default function AdminPage() {
               <button
                 type="submit"
                 disabled={checking}
-                className={`group relative mt-1 w-full overflow-hidden rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 py-3.5 text-sm font-bold text-white shadow-[0_10px_28px_rgba(251,146,60,0.28)] btn-tap transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_36px_rgba(251,146,60,0.36)] ${
+                className={`group relative w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold text-sm overflow-hidden btn-tap shadow-[0_8px_24px_rgba(251,146,60,0.4)] hover:shadow-[0_12px_32px_rgba(251,146,60,0.6)] transition-all ${
                   checking ? 'opacity-50' : ''
                 }`}
               >
@@ -996,120 +940,81 @@ export default function AdminPage() {
   // 🔓 SAU KHI ĐĂNG NHẬP
   // ═══════════════════════════════════════════
   return (
-    <div className="admin-shell relative isolate min-h-[80vh] overflow-hidden px-3 py-6 sm:px-5 sm:py-10">
-      <AdminVisualStyles />
-      {/* Lớp nền ánh sáng nhẹ, giữ nguyên bảng màu tối hiện tại */}
-      <div className="pointer-events-none absolute -top-32 left-1/4 h-80 w-80 rounded-full bg-rose-500/[0.09] blur-3xl" />
-      <div className="pointer-events-none absolute -right-24 top-1/3 h-96 w-96 rounded-full bg-sky-500/[0.07] blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-40 left-0 h-80 w-80 rounded-full bg-amber-500/[0.06] blur-3xl" />
+    <div className="px-4 py-6 max-w-2xl mx-auto">
+      <div className="flex items-center justify-between mb-5">
+        <h1 className="text-2xl font-black grad-text">Quản trị</h1>
+        <button
+          onClick={() => {
+            setUnlocked(false);
+            setEmail('');
+            setPassword('');
+            resetForm();
+            resetScheduleForm();
+            setTab('add');
+            setAddMode('movie');
+          }}
+          className="text-xs text-slate-500 hover:text-rose-300 btn-tap"
+        >
+          🔒 Đăng xuất
+        </button>
+      </div>
 
-      <div className="relative mx-auto w-full max-w-5xl">
-        <header className="mb-5 flex flex-col gap-5 rounded-[28px] border border-white/10 bg-gradient-to-br from-[#172238]/95 via-[#101a2d]/95 to-[#101827]/95 p-5 shadow-[0_24px_70px_rgba(0,0,0,0.28)] backdrop-blur-xl sm:mb-6 sm:flex-row sm:items-center sm:justify-between sm:p-7">
-          <div className="min-w-0">
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/[0.08] px-3 py-1.5 text-[10px] font-bold tracking-[0.18em] text-emerald-300">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.8)] animate-pulse" />
-              CONTROL CENTER
-            </div>
-            <h1 className="text-2xl font-black tracking-tight text-white sm:text-3xl">
-              Quản trị <span className="grad-text">nội dung</span>
-            </h1>
-            <p className="mt-2 max-w-xl text-xs leading-6 text-slate-400 sm:text-sm">
-              Quản lý phim, tập phát sóng, lịch chiếu và liên kết trên hệ thống của bạn.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-            <div className="flex min-w-[104px] items-center gap-3 rounded-2xl border border-white/10 bg-black/20 px-3.5 py-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-500/15 text-lg">🎬</span>
-              <span className="min-w-0">
-                <span className="block text-[9px] font-bold tracking-wider text-slate-500">PHIM</span>
-                <strong className="block text-lg leading-5 text-white tabular-nums">{movies.length}</strong>
-              </span>
-            </div>
-            <div className="flex min-w-[104px] items-center gap-3 rounded-2xl border border-white/10 bg-black/20 px-3.5 py-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/15 text-lg">📅</span>
-              <span className="min-w-0">
-                <span className="block text-[9px] font-bold tracking-wider text-slate-500">LỊCH CHIẾU</span>
-                <strong className="block text-lg leading-5 text-white tabular-nums">{scheduleItems.length}</strong>
-              </span>
-            </div>
-            <button
-              onClick={() => {
-                setUnlocked(false);
-                setEmail('');
-                setPassword('');
-                resetForm();
-                resetScheduleForm();
-                setTab('add');
-                setAddMode('movie');
-              }}
-              className="btn-tap inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl border border-rose-400/20 bg-rose-500/10 px-4 text-xs font-bold text-rose-200 hover:border-rose-300/40 hover:bg-rose-500/15 hover:text-white"
-            >
-              <span>🔒</span> Đăng xuất
-            </button>
-          </div>
-        </header>
-
-        <nav className="mb-5 grid grid-cols-3 gap-2 rounded-2xl border border-white/[0.07] bg-[#0b1322]/80 p-1.5 shadow-lg backdrop-blur-xl sm:mb-6 sm:gap-3 sm:p-2" aria-label="Điều hướng quản trị">
+      <div className="flex gap-1.5 mb-6">
         <button
           onClick={() => {
             setTab('add');
             resetForm();
             resetScheduleForm();
           }}
-          aria-pressed={tab === 'add'}
-          className={`min-h-[54px] rounded-xl px-2 py-3 text-[11px] font-bold btn-tap transition-all duration-300 sm:text-sm ${
+          className={`flex-1 py-2.5 rounded-xl text-xs font-bold btn-tap transition-all ${
             tab === 'add'
-              ? 'bg-gradient-to-r from-rose-500 to-orange-500 text-white shadow-[0_8px_24px_rgba(244,63,94,0.22)] ring-1 ring-white/15'
-              : 'text-slate-400 hover:bg-white/[0.06] hover:text-white'
+              ? 'bg-gradient-to-r from-rose-500 to-orange-500 text-white shadow-lg'
+              : 'card-bg text-slate-400'
           }`}
         >
-          <span className="mb-1 block text-base sm:inline sm:mb-0 sm:mr-2">✚</span>Thêm / Lịch
+          ✚ Thêm / Lịch
         </button>
         <button
           onClick={() => setTab('edit')}
-          aria-pressed={tab === 'edit'}
-          className={`min-h-[54px] rounded-xl px-2 py-3 text-[11px] font-bold btn-tap transition-all duration-300 sm:text-sm ${
+          className={`flex-1 py-2.5 rounded-xl text-xs font-bold btn-tap transition-all ${
             tab === 'edit'
-              ? 'bg-gradient-to-r from-sky-500 to-indigo-500 text-white shadow-[0_8px_24px_rgba(59,130,246,0.22)] ring-1 ring-white/15'
-              : 'text-slate-400 hover:bg-white/[0.06] hover:text-white'
+              ? 'bg-gradient-to-r from-sky-500 to-indigo-500 text-white shadow-lg'
+              : 'card-bg text-slate-400'
           }`}
         >
-          <span className="mb-1 block text-base sm:inline sm:mb-0 sm:mr-2">✏️</span>Sửa
+          ✏️ Sửa
         </button>
         <button
           onClick={() => setTab('manage')}
-          aria-pressed={tab === 'manage'}
-          className={`min-h-[54px] rounded-xl px-2 py-3 text-[11px] font-bold btn-tap transition-all duration-300 sm:text-sm ${
+          className={`flex-1 py-2.5 rounded-xl text-xs font-bold btn-tap transition-all ${
             tab === 'manage'
-              ? 'bg-gradient-to-r from-rose-500 to-orange-500 text-white shadow-[0_8px_24px_rgba(244,63,94,0.22)] ring-1 ring-white/15'
-              : 'text-slate-400 hover:bg-white/[0.06] hover:text-white'
+              ? 'bg-gradient-to-r from-rose-500 to-orange-500 text-white shadow-lg'
+              : 'card-bg text-slate-400'
           }`}
         >
-          <span className="mb-1 block text-base sm:inline sm:mb-0 sm:mr-2">🗑</span>Xoá
+          🗑 Xoá
         </button>
-        </nav>
+      </div>
 
-        <main className="admin-panel-enter rounded-[26px] border border-white/[0.08] bg-[#0c1525]/80 p-3 shadow-[0_24px_70px_rgba(0,0,0,0.26)] backdrop-blur-xl sm:rounded-[30px] sm:p-6">
       {tab === 'add' && (
-        <div className="admin-panel-enter">
-          <div className="mb-5 grid grid-cols-2 gap-2 rounded-2xl border border-white/[0.07] bg-black/20 p-1.5">
+        <div>
+          <div className="flex gap-2 mb-5 p-1 rounded-2xl card-bg">
             <button
               onClick={() => setAddMode('movie')}
-              className={`min-h-[44px] rounded-xl px-3 py-2.5 text-xs font-bold btn-tap transition-all duration-300 flex items-center justify-center gap-2 ${
+              className={`flex-1 py-2.5 rounded-xl text-xs font-bold btn-tap transition-all flex items-center justify-center gap-1.5 ${
                 addMode === 'movie'
-                  ? 'bg-gradient-to-r from-rose-500 to-orange-500 text-white shadow-lg ring-1 ring-white/15'
-                  : 'text-slate-400 hover:bg-white/[0.05] hover:text-slate-100'
+                  ? 'bg-gradient-to-r from-rose-500 to-orange-500 text-white shadow-lg'
+                  : 'text-slate-400 hover:text-slate-200'
               }`}
             >
               🎬 Thêm phim
             </button>
             <button
               onClick={() => setAddMode('schedule')}
-              className={`min-h-[44px] rounded-xl px-3 py-2.5 text-xs font-bold btn-tap transition-all duration-300 flex items-center justify-center gap-2 ${
+              className={`flex-1 py-2.5 rounded-xl text-xs font-bold btn-tap transition-all flex items-center justify-center gap-1.5 ${
                 addMode === 'schedule'
-                  ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg ring-1 ring-white/15'
-                  : 'text-slate-400 hover:bg-white/[0.05] hover:text-slate-100'
+                  ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg'
+                  : 'text-slate-400 hover:text-slate-200'
               }`}
             >
               📅 Ra lịch phim
@@ -1117,7 +1022,7 @@ export default function AdminPage() {
           </div>
 
           {addMode === 'movie' && (
-            <form onSubmit={handleSubmit} className="space-y-5">
+            <form onSubmit={handleSubmit} className="space-y-4">
               <MovieForm
                 movie={movie}
                 setMovie={setMovie}
@@ -1145,7 +1050,7 @@ export default function AdminPage() {
               </button>
 
               {msg && (
-                <div role="status" aria-live="polite" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-center text-sm text-slate-200 shadow-inner admin-panel-enter">
+                <div className="text-sm text-center py-2 rounded-xl card-bg">
                   {msg}
                 </div>
               )}
@@ -1154,14 +1059,14 @@ export default function AdminPage() {
 
           {addMode === 'schedule' && (
             <div>
-              <div className="mb-4 grid grid-cols-2 gap-1.5 rounded-xl border border-white/[0.07] bg-black/25 p-1.5">
+              <div className="flex gap-1.5 mb-4 p-1 rounded-xl bg-black/30">
                 <button
                   type="button"
                   onClick={() => setScheduleMode('existing')}
-                  className={`min-h-[40px] rounded-lg px-2 py-2 text-[10px] font-bold btn-tap transition-all duration-300 sm:text-xs ${
+                  className={`flex-1 py-2 rounded-lg text-[10px] font-bold btn-tap transition-all ${
                     scheduleMode === 'existing'
-                      ? 'bg-gradient-to-r from-sky-500 to-indigo-500 text-white shadow-lg'
-                      : 'text-slate-400 hover:bg-white/[0.05] hover:text-slate-100'
+                      ? 'bg-gradient-to-r from-sky-500 to-indigo-500 text-white'
+                      : 'text-slate-400'
                   }`}
                 >
                   🎬 Chọn phim có sẵn
@@ -1169,10 +1074,10 @@ export default function AdminPage() {
                 <button
                   type="button"
                   onClick={() => setScheduleMode('new')}
-                  className={`min-h-[40px] rounded-lg px-2 py-2 text-[10px] font-bold btn-tap transition-all duration-300 sm:text-xs ${
+                  className={`flex-1 py-2 rounded-lg text-[10px] font-bold btn-tap transition-all ${
                     scheduleMode === 'new'
-                      ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg'
-                      : 'text-slate-400 hover:bg-white/[0.05] hover:text-slate-100'
+                      ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white'
+                      : 'text-slate-400'
                   }`}
                 >
                   ➕ Tạo phim mới + Lên lịch
@@ -1182,7 +1087,7 @@ export default function AdminPage() {
               {scheduleMode === 'existing' && (
                 <form
                   onSubmit={handleScheduleSubmit}
-                  className="admin-card card-bg rounded-2xl border border-white/[0.08] p-4 sm:p-5 mb-5 space-y-4 shadow-lg"
+                  className="card-bg rounded-2xl p-4 mb-5 space-y-3"
                 >
                   <h3 className="text-sm font-bold text-amber-400 mb-2">
                     📅 Ra lịch chiếu (chọn phim có sẵn)
@@ -1297,7 +1202,7 @@ export default function AdminPage() {
                   </button>
 
                   {msg && (
-                    <div role="status" aria-live="polite" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-center text-xs text-slate-200 admin-panel-enter">
+                    <div className="text-xs text-center py-2 rounded-lg card-bg">
                       {msg}
                     </div>
                   )}
@@ -1307,13 +1212,13 @@ export default function AdminPage() {
               {scheduleMode === 'new' && (
                 <form
                   onSubmit={handleNewMovieSchedule}
-                  className="admin-card card-bg rounded-2xl border border-white/[0.08] p-4 sm:p-5 mb-5 space-y-4 shadow-lg"
+                  className="card-bg rounded-2xl p-4 mb-5 space-y-3"
                 >
                   <h3 className="text-sm font-bold text-amber-400 mb-2">
                     🎬➕📅 Tạo phim mới + Lên lịch
                   </h3>
 
-                  <div className="rounded-2xl border border-amber-500/25 bg-gradient-to-br from-amber-500/[0.10] to-orange-500/[0.04] p-4 space-y-3">
+                  <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-2">
                     <h4 className="text-xs font-bold text-amber-300">
                       📅 Thông tin lịch chiếu
                     </h4>
@@ -1377,7 +1282,7 @@ export default function AdminPage() {
                     </div>
                   </div>
 
-                  <div className="rounded-2xl border border-sky-500/25 bg-gradient-to-br from-sky-500/[0.10] to-indigo-500/[0.04] p-4">
+                  <div className="p-3 rounded-xl bg-sky-500/10 border border-sky-500/30">
                     <h4 className="text-xs font-bold text-sky-300 mb-3">
                       🎬 Thông tin phim
                     </h4>
@@ -1409,7 +1314,7 @@ export default function AdminPage() {
                   </button>
 
                   {msg && (
-                    <div role="status" aria-live="polite" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-center text-xs text-slate-200 admin-panel-enter">
+                    <div className="text-xs text-center py-2 rounded-lg card-bg">
                       {msg}
                     </div>
                   )}
@@ -1421,17 +1326,17 @@ export default function AdminPage() {
       )}
 
       {tab === 'edit' && (
-        <div className="admin-panel-enter">
-          <div className="mb-5 grid grid-cols-2 gap-2 rounded-2xl border border-white/[0.07] bg-black/20 p-1.5">
+        <div>
+          <div className="flex gap-2 mb-5 p-1 rounded-2xl card-bg">
             <button
               onClick={() => {
                 setEditMode('movie');
                 resetForm();
               }}
-              className={`min-h-[44px] rounded-xl px-3 py-2.5 text-xs font-bold btn-tap transition-all duration-300 flex items-center justify-center gap-2 ${
+              className={`flex-1 py-2.5 rounded-xl text-xs font-bold btn-tap transition-all flex items-center justify-center gap-1.5 ${
                 editMode === 'movie'
-                  ? 'bg-gradient-to-r from-sky-500 to-indigo-500 text-white shadow-lg ring-1 ring-white/15'
-                  : 'text-slate-400 hover:bg-white/[0.05] hover:text-slate-100'
+                  ? 'bg-gradient-to-r from-sky-500 to-indigo-500 text-white shadow-lg'
+                  : 'text-slate-400 hover:text-slate-200'
               }`}
             >
               🎬 Sửa phim
@@ -1441,10 +1346,10 @@ export default function AdminPage() {
                 setEditMode('schedule');
                 resetEditScheduleForm();
               }}
-              className={`min-h-[44px] rounded-xl px-3 py-2.5 text-xs font-bold btn-tap transition-all duration-300 flex items-center justify-center gap-2 ${
+              className={`flex-1 py-2.5 rounded-xl text-xs font-bold btn-tap transition-all flex items-center justify-center gap-1.5 ${
                 editMode === 'schedule'
-                  ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg ring-1 ring-white/15'
-                  : 'text-slate-400 hover:bg-white/[0.05] hover:text-slate-100'
+                  ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg'
+                  : 'text-slate-400 hover:text-slate-200'
               }`}
             >
               📅 Sửa lịch chiếu
@@ -1460,26 +1365,14 @@ export default function AdminPage() {
                     Chọn phim cần sửa:
                   </p>
 
-                  <div className="relative mb-3">
-                    <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">⌕</span>
-                    <input
-                      type="search"
-                      value={movieSearch}
-                      onChange={(e) => handleMovieSearch(e.target.value)}
-                      placeholder="Tìm theo tên phim, tên gốc hoặc ID..."
-                      aria-label="Tìm phim cần sửa"
-                      className="admin-field h-11 w-full rounded-xl bg-black/20 pl-10 pr-4 text-sm text-white placeholder:text-slate-500"
-                    />
-                  </div>
-
                   {loadingMovies && movies.length === 0 && (
-                    <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.02] py-14 text-center text-sm text-slate-400">
+                    <div className="text-center py-12 text-slate-500 text-sm">
                       Đang tải danh sách...
                     </div>
                   )}
 
                   {!loadingMovies && movies.length === 0 && (
-                    <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.02] py-14 text-center">
+                    <div className="text-center py-12">
                       <div className="text-4xl mb-3 opacity-30">🎬</div>
                       <p className="text-sm text-slate-500">
                         Chưa có phim nào trong database
@@ -1488,21 +1381,16 @@ export default function AdminPage() {
                   )}
 
                   <div className="space-y-2">
-                    {visibleMovies.map((m) => (
+                    {movies.map((m) => (
                       <button
                         key={m.id}
                         onClick={() => startEdit(m)}
-                        className="admin-card group w-full card-bg rounded-2xl border border-white/[0.07] p-3.5 flex items-center gap-3.5 text-left btn-tap hover:-translate-y-0.5 hover:border-sky-400/40 hover:bg-white/[0.025] hover:shadow-xl transition-all duration-300"
+                        className="w-full card-bg rounded-xl p-3 flex items-center gap-3 hover:border-sky-400/50 transition-colors btn-tap text-left"
                       >
                         <img
                           src={m.poster}
                           alt={m.title}
-                          width="56"
-                          height="76"
-                          loading="lazy"
-                          decoding="async"
-                          fetchPriority="low"
-                          className="h-[76px] w-[56px] object-cover rounded-xl shrink-0 bg-[#1e293b] ring-1 ring-white/10 shadow-lg"
+                          className="w-12 h-16 object-cover rounded-lg shrink-0 bg-[#1e293b]"
                         />
                         <div className="flex-1 min-w-0">
                           <h3 className="text-sm font-bold text-white line-clamp-1">
@@ -1519,26 +1407,11 @@ export default function AdminPage() {
                       </button>
                     ))}
                   </div>
-                  {!loadingMovies && filteredMovies.length === 0 && movies.length > 0 && (
-                    <div className="rounded-xl border border-dashed border-white/10 py-8 text-center text-sm text-slate-500">
-                      Không tìm thấy phim phù hợp.
-                    </div>
-                  )}
-                  {visibleMovieCount < filteredMovies.length && (
-                    <button
-                      type="button"
-                      onClick={showMoreMovies}
-                      className="btn-tap mt-3 min-h-11 w-full rounded-xl border border-sky-400/25 bg-sky-500/10 px-4 py-2.5 text-sm font-bold text-sky-200 hover:border-sky-300/40 hover:bg-sky-500/15"
-                    >
-                      Hiển thị thêm {Math.min(12, filteredMovies.length - visibleMovieCount)} phim
-                      <span className="ml-1 text-sky-300/70">({visibleMovieCount}/{filteredMovies.length})</span>
-                    </button>
-                  )}
                 </div>
               )}
 
               {editingId && (
-                <form onSubmit={handleSubmit} className="space-y-5">
+                <form onSubmit={handleSubmit} className="space-y-4">
                   <div className="flex items-center justify-between mb-4 p-3 rounded-xl bg-sky-500/10 border border-sky-500/30">
                     <div className="text-xs text-sky-300">
                       ✏️ Đang sửa: <span className="font-bold">{editingOriginalTitle}</span>
@@ -1579,7 +1452,7 @@ export default function AdminPage() {
                   </button>
 
                   {msg && (
-                    <div role="status" aria-live="polite" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-center text-sm text-slate-200 shadow-inner admin-panel-enter">
+                    <div className="text-sm text-center py-2 rounded-xl card-bg">
                       {msg}
                     </div>
                   )}
@@ -1598,13 +1471,13 @@ export default function AdminPage() {
                   </p>
 
                   {loadingSchedule && scheduleItems.length === 0 && (
-                    <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.02] py-14 text-center text-sm text-slate-400">
+                    <div className="text-center py-12 text-slate-500 text-sm">
                       Đang tải danh sách...
                     </div>
                   )}
 
                   {!loadingSchedule && scheduleItems.length === 0 && (
-                    <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.02] py-14 text-center">
+                    <div className="text-center py-12">
                       <div className="text-4xl mb-3 opacity-30">📅</div>
                       <p className="text-sm text-slate-500">
                         Chưa có lịch chiếu nào
@@ -1617,21 +1490,16 @@ export default function AdminPage() {
                       <button
                         key={item.id}
                         onClick={() => startEditSchedule(item)}
-                        className="admin-card group w-full card-bg rounded-2xl border border-white/[0.07] p-3.5 flex items-center gap-3.5 text-left btn-tap hover:-translate-y-0.5 hover:border-amber-400/40 hover:bg-white/[0.025] hover:shadow-xl transition-all duration-300"
+                        className="w-full card-bg rounded-xl p-3 flex items-center gap-3 hover:border-amber-400/50 transition-colors btn-tap text-left"
                       >
                         {item.poster ? (
                           <img
                             src={item.poster}
                             alt=""
-                            width="56"
-                            height="76"
-                            loading="lazy"
-                            decoding="async"
-                            fetchPriority="low"
-                            className="h-[76px] w-[56px] object-cover rounded-xl shrink-0 bg-[#1e293b] ring-1 ring-white/10 shadow-lg"
+                            className="w-12 h-16 object-cover rounded-lg shrink-0 bg-[#1e293b]"
                           />
                         ) : (
-                          <div className="h-[76px] w-[56px] rounded-xl bg-slate-700/70 flex items-center justify-center text-slate-400 text-xl shrink-0 ring-1 ring-white/10">
+                          <div className="w-12 h-16 rounded-lg bg-slate-700 flex items-center justify-center text-slate-500 text-xl shrink-0">
                             🎬
                           </div>
                         )}
@@ -1671,7 +1539,7 @@ export default function AdminPage() {
               )}
 
               {editingScheduleId && (
-                <form onSubmit={handleEditScheduleSubmit} className="space-y-5">
+                <form onSubmit={handleEditScheduleSubmit} className="space-y-4">
                   <div className="flex items-center justify-between mb-4 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30">
                     <div className="text-xs text-amber-300">
                       ✏️ Đang sửa lịch: <span className="font-bold">{editScheduleForm.title}</span>
@@ -1686,7 +1554,7 @@ export default function AdminPage() {
                   </div>
 
                   {/* 📅 THÔNG TIN LỊCH CHIẾU — CARD VÀNG */}
-                  <div className="admin-card rounded-2xl border border-amber-500/25 bg-gradient-to-br from-amber-500/[0.08] to-orange-500/[0.025] p-4 sm:p-5 space-y-4 shadow-lg">
+                  <div className="p-4 rounded-2xl bg-amber-500/5 border border-amber-500/30 space-y-3">
                     <h3 className="text-sm font-bold text-amber-300">
                       📅 Thông tin lịch chiếu
                     </h3>
@@ -1753,7 +1621,7 @@ export default function AdminPage() {
                   </div>
 
                   {/* 🎬 + 🔗 + 🎞 — CARD XANH DƯƠNG */}
-                  <div className="admin-card rounded-2xl border border-sky-500/25 bg-gradient-to-br from-sky-500/[0.07] to-indigo-500/[0.025] p-4 sm:p-5 shadow-lg">
+                  <div className="p-4 rounded-2xl bg-sky-500/5 border border-sky-500/30">
                     <MovieForm
                       movie={{
                         title: editScheduleForm.title,
@@ -1844,7 +1712,7 @@ export default function AdminPage() {
                   </button>
 
                   {msg && (
-                    <div role="status" aria-live="polite" className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 text-center text-sm text-slate-200 shadow-inner admin-panel-enter">
+                    <div className="text-sm text-center py-2 rounded-xl card-bg">
                       {msg}
                     </div>
                   )}
@@ -1856,11 +1724,10 @@ export default function AdminPage() {
       )}
 
       {tab === 'manage' && (
-        <div className="admin-panel-enter">
-          <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <div className="flex items-center justify-between mb-4">
             <p className="text-xs text-slate-500">
-              Đang hiển thị <span className="font-bold text-amber-400">{Math.min(visibleMovieCount, filteredMovies.length)}</span> / <span className="font-bold text-amber-400">{filteredMovies.length}</span> phim
-              {normalizedMovieSearch && <span className="ml-1 text-slate-600">(lọc từ {movies.length} phim)</span>}
+              Tổng: <span className="text-amber-400 font-bold">{movies.length}</span> phim
             </p>
             <button
               onClick={loadMovies}
@@ -1871,43 +1738,26 @@ export default function AdminPage() {
             </button>
           </div>
 
-          <div className="relative mb-4">
-            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">⌕</span>
-            <input
-              type="search"
-              value={movieSearch}
-              onChange={(e) => handleMovieSearch(e.target.value)}
-              placeholder="Tìm phim theo tên, tên gốc hoặc ID..."
-              aria-label="Tìm kiếm phim trong danh sách quản lý"
-              className="admin-field h-12 w-full rounded-xl bg-black/20 pl-10 pr-4 text-sm text-white placeholder:text-slate-500"
-            />
-          </div>
-
           {loadingMovies && movies.length === 0 && (
-            <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.02] py-14 text-center text-sm text-slate-400">
+            <div className="text-center py-12 text-slate-500 text-sm">
               Đang tải danh sách...
             </div>
           )}
 
           {!loadingMovies && movies.length === 0 && (
-            <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.02] py-14 text-center">
+            <div className="text-center py-12">
               <div className="text-4xl mb-3 opacity-30">🎬</div>
               <p className="text-sm text-slate-500">Chưa có phim nào</p>
             </div>
           )}
 
           <div className="space-y-2">
-            {visibleMovies.map((m) => (
-              <div key={m.id} className="admin-card card-bg rounded-2xl border border-white/[0.07] p-3.5 flex min-w-0 items-center gap-3 transition-all duration-300 hover:border-rose-400/25">
+            {movies.map((m) => (
+              <div key={m.id} className="card-bg rounded-xl p-3 flex items-center gap-3">
                 <img
                   src={m.poster}
                   alt={m.title}
-                  width="56"
-                  height="76"
-                  loading="lazy"
-                  decoding="async"
-                  fetchPriority="low"
-                  className="h-[76px] w-[56px] object-cover rounded-xl shrink-0 bg-[#1e293b] ring-1 ring-white/10 shadow-lg"
+                  className="w-12 h-16 object-cover rounded-lg shrink-0 bg-[#1e293b]"
                 />
                 <div className="flex-1 min-w-0">
                   <h3 className="text-sm font-bold text-white line-clamp-1">
@@ -1928,29 +1778,12 @@ export default function AdminPage() {
               </div>
             ))}
           </div>
-          {!loadingMovies && filteredMovies.length === 0 && movies.length > 0 && (
-            <div className="rounded-2xl border border-dashed border-white/10 bg-white/[0.02] py-10 text-center text-sm text-slate-500">
-              Không tìm thấy phim phù hợp với từ khoá “{movieSearch}”.
-            </div>
-          )}
-          {visibleMovieCount < filteredMovies.length && (
-            <button
-              type="button"
-              onClick={showMoreMovies}
-              className="btn-tap mt-4 min-h-12 w-full rounded-xl border border-amber-400/25 bg-amber-500/10 px-4 py-3 text-sm font-bold text-amber-200 hover:border-amber-300/40 hover:bg-amber-500/15"
-            >
-              ＋ Hiển thị thêm {Math.min(12, filteredMovies.length - visibleMovieCount)} phim
-              <span className="ml-1 text-amber-300/70">({visibleMovieCount}/{filteredMovies.length})</span>
-            </button>
-          )}
         </div>
       )}
 
-        </main>
-
       {confirmDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#030712]/80 p-4 backdrop-blur-md anim-fadeIn">
-          <div className="admin-modal-enter w-full max-w-sm rounded-[26px] border border-white/10 bg-[#101a2d] p-6 shadow-[0_30px_100px_rgba(0,0,0,0.65)]">
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 anim-fadeIn">
+          <div className="card-bg rounded-2xl p-5 max-w-sm w-full anim-fadeInUp">
             <div className="text-center mb-4">
               <div className="text-4xl mb-2">⚠️</div>
               <h3 className="text-lg font-bold text-white mb-1">Xoá phim?</h3>
@@ -1978,12 +1811,11 @@ export default function AdminPage() {
       )}
 
       {toast && (
-        <div className="admin-toast-enter fixed bottom-6 left-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-2xl border border-white/10 bg-[#172238]/95 px-4 py-3 shadow-[0_18px_50px_rgba(0,0,0,0.5)] backdrop-blur-xl sm:bottom-8">
+        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 card-bg rounded-xl px-4 py-3 shadow-2xl anim-fadeInUp max-w-sm">
           <p className="text-sm text-white text-center">{toast}</p>
         </div>
       )}
-        </div>
-      </div>
+    </div>
   );
 }
 
@@ -2007,7 +1839,6 @@ function MovieForm({
 }) {
   return (
     <>
-      <section className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-4">
       <div>
         <label className={label}>Tên phim *</label>
         <input
@@ -2029,7 +1860,7 @@ function MovieForm({
         />
       </div>
 
-      <div className="sm:col-span-2">
+      <div>
         <label className={label}>Link ảnh poster *</label>
         <input
           required
@@ -2038,23 +1869,6 @@ function MovieForm({
           className={input}
           placeholder="https://... hoặc /posters/abc.jpg"
         />
-        {movie.poster && (
-          <div className="mt-3 flex items-center gap-3 rounded-2xl border border-white/[0.08] bg-black/20 p-3">
-            <img
-              src={movie.poster}
-              alt="Xem trước poster"
-              width="56"
-              height="80"
-              decoding="async"
-              className="h-20 w-14 shrink-0 rounded-lg bg-[#1e293b] object-cover shadow-lg ring-1 ring-white/10"
-              onError={(e) => { e.currentTarget.style.opacity = '0.25'; }}
-            />
-            <div className="min-w-0">
-              <p className="text-xs font-bold text-slate-200">Xem trước poster</p>
-              <p className="mt-1 break-all text-[10px] leading-5 text-slate-500">Ảnh sẽ được sử dụng làm ảnh đại diện cho phim.</p>
-            </div>
-          </div>
-        )}
       </div>
 
       <div>
@@ -2076,9 +1890,7 @@ function MovieForm({
           placeholder="28h 48p"
         />
       </div>
-      </section>
 
-      <section className="space-y-3.5">
       <div>
         <div className="flex items-center justify-between mb-1.5">
           <label className="text-xs font-bold text-slate-400">
@@ -2119,7 +1931,7 @@ function MovieForm({
           </div>
         )}
 
-        <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 gap-1.5 max-h-[220px] overflow-y-auto no-scrollbar p-2 rounded-xl bg-black/30 border border-white/5">
+        <div className="grid grid-cols-3 sm:grid-cols-4 gap-1.5 max-h-[200px] overflow-y-auto no-scrollbar p-2 rounded-xl bg-black/30 border border-white/5">
           {GENRE_PRESETS.map((tag) => {
             const isSelected = movie.tags
               .split(',')
@@ -2151,13 +1963,12 @@ function MovieForm({
           value={movie.overview}
           onChange={(e) => setMovie({ ...movie, overview: e.target.value })}
           rows={3}
-          className="admin-field w-full rounded-xl card-bg px-4 py-3 text-sm leading-6 focus:outline-none focus:border-rose-400/70 focus:ring-4 focus:ring-rose-400/10"
+          className="w-full rounded-xl card-bg px-4 py-2 text-sm focus:outline-none focus:border-rose-400/50"
           placeholder="Nội dung phim..."
         />
       </div>
-      </section>
 
-      <hr className="my-5 border-white/10" />
+      <hr className="border-[#1e293b]" />
 
       <div className="flex items-center justify-between mb-3">
         <h2 className="text-sm font-bold text-sky-400">
@@ -2175,13 +1986,13 @@ function MovieForm({
       {customLinks.map((link, i) => {
         const selectedColor = LINK_COLORS.find((c) => c.id === link.color);
         return (
-          <div key={i} className="admin-card card-bg rounded-2xl border border-white/[0.07] p-4 space-y-3 shadow-sm transition-all duration-300 hover:border-white/[0.14]">
+          <div key={i} className="card-bg rounded-xl p-3 space-y-2">
             <div className="flex items-center gap-2">
               <input
                 value={link.name}
                 onChange={(e) => updateCustomLink(i, 'name', e.target.value)}
                 placeholder="Tên (VD: Vào nhóm Discord...)"
-                className="admin-field h-10 flex-1 rounded-xl bg-black/25 px-3 text-sm font-semibold"
+                className="flex-1 h-9 rounded-lg bg-black/30 px-3 text-sm font-bold"
               />
               {customLinks.length > 1 && (
                 <button
@@ -2198,14 +2009,14 @@ function MovieForm({
               value={link.url}
               onChange={(e) => updateCustomLink(i, 'url', e.target.value)}
               placeholder="https://..."
-              className="admin-field h-10 w-full rounded-xl bg-black/25 px-3 text-xs"
+              className="w-full h-9 rounded-lg bg-black/30 px-3 text-xs"
             />
 
             <div>
               <label className="text-[10px] font-bold text-slate-500 mb-1.5 block">
                 Icon
               </label>
-              <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
+              <div className="grid grid-cols-4 gap-2">
                 {ICON_PRESETS.map((ic, idx) => {
                   const isSelected = link.icon === ic.path;
                   return (
@@ -2239,7 +2050,7 @@ function MovieForm({
                   value={link.icon || ''}
                   onChange={(e) => updateCustomLink(i, 'icon', e.target.value)}
                   placeholder="https://..."
-                  className="admin-field h-9 w-full rounded-xl bg-black/30 px-3 text-xs"
+                  className="w-full h-8 rounded-lg bg-black/40 px-3 text-xs"
                 />
               </div>
             </div>
@@ -2281,7 +2092,7 @@ function MovieForm({
         );
       })}
 
-      <hr className="my-5 border-white/10" />
+      <hr className="border-[#1e293b]" />
 
       <div className="flex items-center justify-between mb-3">
         <h2 className="text-sm font-bold text-amber-400">
@@ -2297,13 +2108,13 @@ function MovieForm({
       </div>
 
       {seasons.map((s, i) => (
-        <div key={i} className="admin-card card-bg rounded-2xl border border-white/[0.07] p-4 space-y-3 shadow-sm transition-all duration-300 hover:border-white/[0.14]">
+        <div key={i} className="card-bg rounded-xl p-3 space-y-2">
           <div className="flex items-center gap-2">
             <input
               value={s.name}
               onChange={(e) => updateSeason(i, 'name', e.target.value)}
               placeholder="Tên tập"
-              className="admin-field h-10 flex-1 rounded-xl bg-black/25 px-3 text-sm"
+              className="flex-1 h-9 rounded-lg bg-black/30 px-3 text-sm"
             />
             {seasons.length > 1 && (
               <button
@@ -2319,13 +2130,13 @@ function MovieForm({
             value={s.facebook}
             onChange={(e) => updateSeason(i, 'facebook', e.target.value)}
             placeholder="Link Facebook"
-            className="admin-field h-10 w-full rounded-xl bg-black/25 px-3 text-xs"
+            className="w-full h-9 rounded-lg bg-black/30 px-3 text-xs"
           />
           <input
             value={s.youtube}
             onChange={(e) => updateSeason(i, 'youtube', e.target.value)}
             placeholder="Link YouTube (nếu có)"
-            className="admin-field h-10 w-full rounded-xl bg-black/25 px-3 text-xs"
+            className="w-full h-9 rounded-lg bg-black/30 px-3 text-xs"
           />
         </div>
       ))}
