@@ -40,10 +40,27 @@ function CalendarIcon({ className = 'w-4 h-4' }) {
   );
 }
 
+function DonateIcon({ className = 'w-4 h-4' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M12 20.4 4.8 13.5a4.8 4.8 0 0 1 6.8-6.8L12 7.1l.4-.4a4.8 4.8 0 0 1 6.8 6.8L12 20.4Z" />
+    </svg>
+  );
+}
+
 const NAV = [
   { href: '/', icon: <FilmIcon className="w-4 h-4" />, label: 'Phim hay' },
   { href: '/lich-chieu', icon: <CalendarIcon className="w-4 h-4" />, label: 'Lịch chiếu', dot: true },
-  { href: '/donate', icon: '♡', label: 'Donate' },
+  { href: '/donate', icon: <DonateIcon className="w-4 h-4" />, label: 'Donate' },
 ];
 
 export default function TopHeader() {
