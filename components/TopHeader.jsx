@@ -3,8 +3,26 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 
+function FilmIcon({ className = 'w-4 h-4' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <rect x="2" y="4" width="20" height="16" rx="2.5" />
+      <path d="M7 4v16M17 4v16M2 9h5M2 15h5M17 9h5M17 15h5" />
+    </svg>
+  );
+}
+
 const NAV = [
-  { href: '/', icon: '🎞', label: 'Phim hay' },
+  { href: '/', icon: <FilmIcon className="w-4 h-4" />, label: 'Phim hay' },
   { href: '/lich-chieu', icon: '📅', label: 'Lịch chiếu', dot: true },
   { href: '/donate', icon: '♡', label: 'Donate' },
 ];
@@ -94,7 +112,7 @@ export default function TopHeader() {
                     active ? 'text-white' : 'text-slate-400 hover:text-slate-200'
                   }`}
                 >
-                  <span className="relative text-sm leading-none">
+                  <span className="relative text-sm leading-none flex items-center justify-center">
                     {item.icon}
                     {item.dot && !active && (
                       <span className="absolute -top-1 -right-1.5 w-1.5 h-1.5 rounded-full bg-amber-400">
