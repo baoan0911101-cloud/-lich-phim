@@ -21,9 +21,28 @@ function FilmIcon({ className = 'w-4 h-4' }) {
   );
 }
 
+function CalendarIcon({ className = 'w-4 h-4' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <rect x="3" y="4" width="18" height="17" rx="2.5" />
+      <path d="M8 2v4M16 2v4M3 10h18" />
+      <rect x="7" y="13.5" width="2.5" height="2.5" rx="0.5" />
+    </svg>
+  );
+}
+
 const NAV = [
   { href: '/', icon: <FilmIcon className="w-4 h-4" />, label: 'Phim hay' },
-  { href: '/lich-chieu', icon: '📅', label: 'Lịch chiếu', dot: true },
+  { href: '/lich-chieu', icon: <CalendarIcon className="w-4 h-4" />, label: 'Lịch chiếu', dot: true },
   { href: '/donate', icon: '♡', label: 'Donate' },
 ];
 
