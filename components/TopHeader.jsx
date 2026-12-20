@@ -114,7 +114,7 @@ export default function TopHeader() {
           : 'bg-transparent border-transparent'
       }`}
     >
-      <div className="relative w-full max-w-md md:max-w-none mx-auto px-4 md:px-6 h-[60px] flex items-center gap-3">
+      <div className="relative w-full max-w-md md:max-w-none mx-auto px-4 md:px-6 h-[65px] flex items-center gap-3">
         <Link href="/" className="flex items-center gap-2 group shrink-0">
           <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-rose-400 to-orange-500 flex items-center justify-center text-white text-sm font-black group-hover:rotate-12 transition-transform duration-500">
             ▶
