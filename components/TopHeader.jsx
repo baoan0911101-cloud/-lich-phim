@@ -44,9 +44,9 @@ function DonateIcon({ className = 'w-4 h-4' }) {
 }
 
 const NAV = [
-  { href: '/', icon: <FilmIcon className="w-5 h-5" />, label: 'Phim hay' },
-  { href: '/lich-chieu', icon: <CalendarIcon className="w-5 h-5" />, label: 'Lịch chiếu', dot: true },
-  { href: '/donate', icon: <DonateIcon className="w-5 h-5" />, label: 'Donate' },
+  { href: '/', icon: <FilmIcon className="w-4 h-4" />, label: 'Phim hay' },
+  { href: '/lich-chieu', icon: <CalendarIcon className="w-4 h-4" />, label: 'Lịch chiếu', dot: true },
+  { href: '/donate', icon: <DonateIcon className="w-4 h-4" />, label: 'Donate' },
 ];
 
 export default function TopHeader() {
@@ -87,38 +87,38 @@ export default function TopHeader() {
         scrolled ? 'shadow-[0_5px_24px_rgba(0,0,0,0.42)]' : 'shadow-[0_2px_12px_rgba(0,0,0,0.18)]'
       }`}
     >
-      <div className="relative mx-auto grid h-14 w-full max-w-[1920px] grid-cols-[1fr_auto] items-center gap-3 px-4 sm:px-6 lg:h-[82px] lg:grid-cols-[1fr_auto_1fr] lg:gap-5 lg:px-8 xl:px-10">
+      <div className="relative mx-auto grid h-14 w-full max-w-[1920px] grid-cols-[1fr_auto] items-center gap-3 px-4 sm:px-6 lg:h-[72px] lg:grid-cols-[1fr_auto_1fr] lg:gap-4 lg:px-6 xl:px-8">
         {/* Thương hiệu và số người online */}
-        <div className="flex min-w-0 items-center gap-2.5 lg:gap-3.5">
+        <div className="flex min-w-0 items-center gap-2.5 lg:gap-3">
           <Link href="/" className="group flex shrink-0 items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-rose-400 to-orange-500 text-sm font-black text-white transition-transform duration-300 group-hover:rotate-6 lg:h-11 lg:w-11 lg:rounded-2xl lg:text-lg">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-rose-400 to-orange-500 text-sm font-black text-white transition-transform duration-300 group-hover:rotate-6 lg:h-9 lg:w-9 lg:rounded-xl lg:text-base">
               ▶
             </div>
-            <span className="grad-text text-lg font-black tracking-tight sm:text-xl lg:text-[23px]">
+            <span className="grad-text text-lg font-black tracking-tight sm:text-xl lg:text-xl">
               XemVietSub
             </span>
           </Link>
 
-          <div className="flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 lg:gap-2 lg:px-3.5 lg:py-1.5">
+          <div className="flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 lg:gap-1.5 lg:px-3 lg:py-1">
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
             </span>
-            <span className="whitespace-nowrap text-[10px] font-bold text-emerald-400 lg:text-xs">
+            <span className="whitespace-nowrap text-[10px] font-bold text-emerald-400 lg:text-[11px]">
               {onlineCount} online
             </span>
           </div>
         </div>
 
         {/* Menu chính: căn giữa header trên màn hình PC */}
-        <nav className="relative hidden h-[58px] w-[min(560px,50vw)] items-center overflow-hidden rounded-2xl border border-white/[0.07] bg-black/45 shadow-[0_5px_22px_rgba(0,0,0,0.35)] lg:flex">
+        <nav className="relative hidden h-[46px] w-[min(440px,42vw)] items-center overflow-hidden rounded-xl border border-white/[0.07] bg-black/45 shadow-[0_3px_14px_rgba(0,0,0,0.28)] lg:flex">
           <div className="pointer-events-none absolute left-0 right-0 top-0 z-10 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
 
           <div
-            className="absolute bottom-1.5 top-1.5 rounded-xl bg-gradient-to-br from-rose-400/85 to-orange-500/85 shadow-[0_3px_13px_rgba(251,113,133,0.34),inset_0_1px_0_rgba(255,255,255,0.22)] transition-all duration-300 ease-out"
+            className="absolute bottom-1 top-1 rounded-lg bg-gradient-to-br from-rose-400/85 to-orange-500/85 shadow-[0_3px_13px_rgba(251,113,133,0.34),inset_0_1px_0_rgba(255,255,255,0.22)] transition-all duration-300 ease-out"
             style={{
-              left: `calc(${(activeIndex * 100) / NAV.length}% + 6px)`,
-              width: `calc(${100 / NAV.length}% - 12px)`,
+              left: `calc(${(activeIndex * 100) / NAV.length}% + 4px)`,
+              width: `calc(${100 / NAV.length}% - 8px)`,
               opacity: activeIndex === -1 ? 0 : 1,
             }}
           />
@@ -130,7 +130,7 @@ export default function TopHeader() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`relative z-10 flex h-full flex-1 items-center justify-center gap-2.5 whitespace-nowrap px-3 text-sm transition-colors duration-200 ${
+                  className={`relative z-10 flex h-full flex-1 items-center justify-center gap-2 whitespace-nowrap px-2 text-[13px] transition-colors duration-200 ${
                     active ? 'font-bold text-white' : 'font-medium text-slate-400 hover:text-slate-100'
                   }`}
                 >
@@ -154,7 +154,7 @@ export default function TopHeader() {
         <div className="flex items-center justify-end">
           <Link
             href="/admin"
-            className="btn-tap flex h-9 w-9 items-center justify-center rounded-xl border border-[#1e293b] bg-[#151d2e] text-base text-slate-300 transition-colors hover:border-rose-400/50 hover:text-white lg:h-11 lg:w-11 lg:rounded-2xl lg:text-lg"
+            className="btn-tap flex h-9 w-9 items-center justify-center rounded-xl border border-[#1e293b] bg-[#151d2e] text-base text-slate-300 transition-colors hover:border-rose-400/50 hover:text-white lg:h-9 lg:w-9 lg:rounded-xl lg:text-base"
             title="Quản trị"
             aria-label="Quản trị"
           >
