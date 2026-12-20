@@ -108,8 +108,8 @@ export default function ChatWidget() {
       setFloatingPos((pos) => {
         if (!pos) return pos;
         const next = {
-          x: Math.max(8, Math.min(pos.x, window.innerWidth - 72)),
-          y: Math.max(8, Math.min(pos.y, window.innerHeight - 72)),
+          x: Math.max(8, Math.min(pos.x, window.innerWidth - 88)),
+          y: Math.max(8, Math.min(pos.y, window.innerHeight - 88)),
         };
         if (next.x !== pos.x || next.y !== pos.y) {
           localStorage.setItem('chat_widget_position', JSON.stringify(next));
@@ -145,8 +145,8 @@ export default function ChatWidget() {
     if (Math.abs(dx) > 5 || Math.abs(dy) > 5) drag.moved = true;
     if (!drag.moved) return;
 
-    const x = Math.max(8, Math.min(drag.left + dx, window.innerWidth - 68));
-    const y = Math.max(8, Math.min(drag.top + dy, window.innerHeight - 68));
+    const x = Math.max(8, Math.min(drag.left + dx, window.innerWidth - 88));
+    const y = Math.max(8, Math.min(drag.top + dy, window.innerHeight - 88));
     setFloatingPos({ x, y });
   };
 
@@ -247,25 +247,39 @@ export default function ChatWidget() {
           from { opacity: 0; transform: translateY(12px) scale(.97); }
           to { opacity: 1; transform: translateY(0) scale(1); }
         }
-        @keyframes chat-glow {
-          0%, 100% { box-shadow: 0 8px 26px rgba(16,185,129,.28), 0 0 0 0 rgba(16,185,129,.18); }
-          50% { box-shadow: 0 8px 30px rgba(16,185,129,.4), 0 0 0 8px rgba(16,185,129,0); }
+        @keyframes chat-float {
+          0%, 100% { transform: translateY(0) scale(1); }
+          50% { transform: translateY(-6px) scale(1.03); }
+        }
+        @keyframes chat-sparkle {
+          0%, 100% {
+            filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.65)) drop-shadow(0 0 24px rgba(251, 191, 36, 0.35));
+          }
+          50% {
+            filter: drop-shadow(0 0 20px rgba(56, 189, 248, 0.95)) drop-shadow(0 0 36px rgba(251, 191, 36, 0.7));
+          }
         }
         .chat-widget-panel { animation: chat-pop-in .22s ease-out both; }
         .chat-widget-scroll { scrollbar-width: thin; scrollbar-color: #334155 transparent; }
         .chat-widget-scroll::-webkit-scrollbar { width: 5px; }
         .chat-widget-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 20px; }
-        .chat-widget-bubble { animation: chat-glow 3s ease-in-out infinite; touch-action: none; }
+        .chat-widget-bubble {
+          animation: chat-float 3.2s ease-in-out infinite;
+          touch-action: none;
+        }
+        .chat-widget-bubble-img {
+          animation: chat-sparkle 3s ease-in-out infinite;
+        }
         .chat-widget-bubble:active { cursor: grabbing; }
         @media (prefers-reduced-motion: reduce) {
-          .chat-widget-panel, .chat-widget-bubble { animation: none !important; transition: none !important; }
+          .chat-widget-panel, .chat-widget-bubble, .chat-widget-bubble-img { animation: none !important; transition: none !important; }
         }
       `}</style>
 
       <div
         className={isOpen
           ? `fixed z-[90] bottom-3 sm:bottom-5 ${panelSide === 'left' ? 'left-3 sm:left-5' : 'right-3 sm:right-5'}`
-          : `fixed z-[90] ${floatingPos ? '' : 'bottom-6 right-5'}`}
+          : `fixed z-[90] ${floatingPos ? '' : 'bottom-5 right-5'}`}
         style={isOpen ? undefined : positionStyle}
       >
         {!isOpen && (
@@ -279,15 +293,20 @@ export default function ChatWidget() {
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerUp}
             onClick={handleBubbleClick}
-            className="chat-widget-bubble group relative flex h-[62px] w-[62px] select-none items-center justify-center rounded-[23px] border border-emerald-200/30 bg-gradient-to-br from-emerald-300 via-emerald-500 to-teal-600 text-white shadow-2xl transition duration-300 hover:scale-105 hover:rounded-full focus:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300/30"
+            className="chat-widget-bubble group relative flex h-[78px] w-[78px] select-none items-center justify-center border-0 bg-transparent p-0 focus:outline-none focus-visible:ring-4 focus-visible:ring-sky-400/30"
           >
-            <span className="absolute inset-[5px] rounded-[18px] border border-white/20 group-hover:rounded-full transition-all" />
-            <svg className="relative h-7 w-7 drop-shadow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M20.2 11.5a7.7 7.7 0 0 1-8 7.7 8.8 8.8 0 0 1-3.5-.7L4 20l1.3-4.1a7.5 7.5 0 0 1-1.2-4.1A7.9 7.9 0 0 1 12.2 4a7.8 7.8 0 0 1 8 7.5Z" />
-              <path d="M8.5 11.8h.01M12 11.8h.01M15.5 11.8h.01" strokeWidth="2.6" />
-            </svg>
-            <span className="absolute -right-1 -top-1 h-4 w-4 rounded-full border-[3px] border-slate-950 bg-rose-500" />
-            <span className="absolute -bottom-7 whitespace-nowrap rounded-full border border-white/10 bg-slate-950/90 px-2.5 py-1 text-[10px] font-semibold tracking-wide text-emerald-200 opacity-0 shadow-lg transition group-hover:opacity-100">
+            <img
+              src="/chat-icon.png"
+              alt="Trò chuyện"
+              draggable={false}
+              className="chat-widget-bubble-img h-full w-full object-contain transition-transform duration-300 group-hover:scale-110 active:scale-95"
+            />
+
+            {/* Chấm đỏ thông báo */}
+            <span className="absolute right-2 top-2 h-3.5 w-3.5 rounded-full border-[2.5px] border-slate-950 bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.9)]" />
+
+            {/* Tooltip khi hover */}
+            <span className="pointer-events-none absolute -bottom-7 whitespace-nowrap rounded-full border border-white/10 bg-slate-950/90 px-2.5 py-1 text-[10px] font-semibold tracking-wide text-sky-200 opacity-0 shadow-lg transition group-hover:opacity-100">
               Trò chuyện · kéo để di chuyển
             </span>
           </button>
