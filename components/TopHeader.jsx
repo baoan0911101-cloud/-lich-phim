@@ -114,7 +114,7 @@ export default function TopHeader() {
           : 'bg-transparent border-transparent'
       }`}
     >
-      <div className="w-full max-w-md md:max-w-none mx-auto px-4 md:px-6 h-[52px] flex items-center gap-3">
+      <div className="relative w-full max-w-md md:max-w-none mx-auto px-4 md:px-6 h-[72px] flex items-center gap-3">
         <Link href="/" className="flex items-center gap-2 group shrink-0">
           <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-rose-400 to-orange-500 flex items-center justify-center text-white text-sm font-black group-hover:rotate-12 transition-transform duration-500">
             ▶
@@ -136,13 +136,13 @@ export default function TopHeader() {
         </div>
 
         {/* MENU ĐIỀU HƯỚNG TRÊN HEADER (PC) */}
-        <nav className="ml-auto hidden lg:flex relative items-center w-[330px] rounded-2xl overflow-hidden bg-black/60 backdrop-blur-2xl border border-white/[0.06] shadow-[0_8px_32px_rgba(0,0,0,0.6)]">
+        <nav className="absolute left-1/2 top-1/2 z-20 hidden h-12 w-[380px] -translate-x-1/2 -translate-y-1/2 lg:flex xl:w-[440px] items-center rounded-[22px] overflow-hidden bg-black/60 backdrop-blur-2xl border border-white/[0.06] shadow-[0_8px_32px_rgba(0,0,0,0.6)]">
           {/* Viền sáng trên cùng, giữ hiệu ứng của menu gốc */}
           <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none z-10" />
 
           {/* Nền gradient chạy theo mục đang chọn */}
           <div
-            className="absolute top-1 bottom-1 rounded-xl bg-gradient-to-br from-rose-400/80 to-orange-500/80 shadow-[0_4px_16px_rgba(251,113,133,0.5),inset_0_1px_0_rgba(255,255,255,0.25)] transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
+            className="absolute top-1 bottom-1 rounded-[17px] bg-gradient-to-br from-rose-400/80 to-orange-500/80 shadow-[0_4px_16px_rgba(251,113,133,0.5),inset_0_1px_0_rgba(255,255,255,0.25)] transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
             style={{
               left: `calc(${(activeIndex * 100) / NAV.length}% + 4px)`,
               width: `calc(${100 / NAV.length}% - 8px)`,
@@ -157,7 +157,7 @@ export default function TopHeader() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`relative z-10 flex flex-1 items-center justify-center gap-2 px-2 py-2.5 whitespace-nowrap transition-colors duration-300 ${
+                  className={`relative z-10 flex flex-1 items-center justify-center gap-2 px-3 py-3 whitespace-nowrap transition-colors duration-300 ${
                     active ? 'text-white' : 'text-slate-400 hover:text-slate-200'
                   }`}
                 >
@@ -169,7 +169,7 @@ export default function TopHeader() {
                       </span>
                     )}
                   </span>
-                  <span className={`text-xs ${active ? 'font-bold' : 'font-medium'}`}>
+                  <span className={`text-sm ${active ? 'font-bold' : 'font-medium'}`}>
                     {item.label}
                   </span>
                   {active && (
