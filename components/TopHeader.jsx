@@ -44,14 +44,13 @@ function DonateIcon({ className = 'w-4 h-4' }) {
 }
 
 const NAV = [
-  { href: '/', icon: <FilmIcon className="w-4 h-4" />, label: 'Phim hay' },
-  { href: '/lich-chieu', icon: <CalendarIcon className="w-4 h-4" />, label: 'Lịch chiếu', dot: true },
-  { href: '/donate', icon: <DonateIcon className="w-4 h-4" />, label: 'Donate' },
+  { href: '/', icon: <FilmIcon className="h-[15px] w-[15px]" />, label: 'Phim hay' },
+  { href: '/lich-chieu', icon: <CalendarIcon className="h-[15px] w-[15px]" />, label: 'Lịch chiếu', dot: true },
+  { href: '/donate', icon: <DonateIcon className="h-[15px] w-[15px]" />, label: 'Donate' },
 ];
 
 export default function TopHeader() {
   const pathname = usePathname();
-  const activeIndex = NAV.findIndex((item) => item.href === pathname);
   const [scrolled, setScrolled] = useState(false);
   const [onlineCount, setOnlineCount] = useState(1);
 
@@ -111,43 +110,31 @@ export default function TopHeader() {
         </div>
 
         {/* Menu chính: căn giữa header trên màn hình PC */}
-        <nav className="relative hidden h-[46px] w-[min(440px,42vw)] items-center overflow-hidden rounded-xl border border-white/[0.07] bg-black/45 shadow-[0_3px_14px_rgba(0,0,0,0.28)] lg:flex">
-          <div className="pointer-events-none absolute left-0 right-0 top-0 z-10 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
-
-          <div
-            className="absolute bottom-1 top-1 rounded-lg bg-gradient-to-br from-rose-400/85 to-orange-500/85 shadow-[0_3px_13px_rgba(251,113,133,0.34),inset_0_1px_0_rgba(255,255,255,0.22)] transition-all duration-300 ease-out"
-            style={{
-              left: `calc(${(activeIndex * 100) / NAV.length}% + 4px)`,
-              width: `calc(${100 / NAV.length}% - 8px)`,
-              opacity: activeIndex === -1 ? 0 : 1,
-            }}
-          />
-
-          <div className="relative flex h-full w-full items-center">
-            {NAV.map((item) => {
-              const active = pathname === item.href;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`relative z-10 flex h-full flex-1 items-center justify-center gap-2 whitespace-nowrap px-2 text-[13px] transition-colors duration-200 ${
-                    active ? 'font-bold text-white' : 'font-medium text-slate-400 hover:text-slate-100'
-                  }`}
-                >
-                  <span className="relative flex items-center justify-center">
-                    {item.icon}
-                    {item.dot && !active && (
-                      <span className="absolute -right-1.5 -top-1 h-1.5 w-1.5 rounded-full bg-amber-400">
-                        <span className="absolute inset-0 animate-ping rounded-full bg-amber-400" />
-                      </span>
-                    )}
-                  </span>
-                  <span>{item.label}</span>
-                  {active && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
-                </Link>
-              );
-            })}
-          </div>
+        <nav className="hidden items-center gap-1 rounded-2xl border border-white/5 bg-zinc-900/70 p-1 shadow-inner lg:flex">
+          {NAV.map((item) => {
+            const active = pathname === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`relative flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-1.5 text-xs font-bold transition-colors duration-200 xl:px-4 xl:text-[13px] ${
+                  active
+                    ? 'bg-gradient-to-r from-rose-500 to-orange-500 text-white shadow-md shadow-rose-500/20'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <span className="relative flex items-center justify-center">
+                  {item.icon}
+                  {item.dot && !active && (
+                    <span className="absolute -right-1.5 -top-1 h-1.5 w-1.5 rounded-full bg-amber-400">
+                      <span className="absolute inset-0 animate-ping rounded-full bg-amber-400" />
+                    </span>
+                  )}
+                </span>
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
         </nav>
 
         {/* Công cụ bên phải */}
