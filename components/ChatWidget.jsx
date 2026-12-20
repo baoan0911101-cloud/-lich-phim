@@ -17,7 +17,7 @@ export default function ChatWidget() {
   const [replyTo, setReplyTo] = useState(null);
   const [floatingPos, setFloatingPos] = useState(null);
   const [panelSide, setPanelSide] = useState('right');
-  
+
   // State lưu số người online thực tế
   const [onlineCount, setOnlineCount] = useState(1);
 
@@ -53,7 +53,7 @@ export default function ChatWidget() {
         .then((d) => setOnlineCount(d.online || 1))
         .catch(() => {});
     };
-    
+
     fetchOnline();
     const interval = setInterval(fetchOnline, 30000);
     return () => clearInterval(interval);
@@ -80,10 +80,15 @@ export default function ChatWidget() {
       setMessages((prev) => {
         // Kiểm tra xem tin nhắn này đã có trong danh sách chưa (tránh bị lặp)
         if (data?.id && prev.some((item) => item.id === data.id)) return prev;
-        
+
         // Xoá tin nhắn "tạm" nếu nội dung trùng khớp với tin nhắn thật vừa về
         const withoutTemp = prev.filter(
-          (item) => !(item.id.toString().startsWith('temp_') && item.content === data.content && item.user_id === data.user_id)
+          (item) =>
+            !(
+              item.id.toString().startsWith('temp_') &&
+              item.content === data.content &&
+              item.user_id === data.user_id
+            )
         );
 
         return [...withoutTemp, data];
@@ -158,7 +163,9 @@ export default function ChatWidget() {
         if (pos) localStorage.setItem('chat_widget_position', JSON.stringify(pos));
         return pos;
       });
-      window.setTimeout(() => { dragRef.current.moved = false; }, 0);
+      window.setTimeout(() => {
+        dragRef.current.moved = false;
+      }, 0);
     }
   };
 
@@ -177,7 +184,7 @@ export default function ChatWidget() {
 
     const replyName = replyTo?.name || null;
     const replyContent = replyTo?.content || null;
-    
+
     // 1. Tạo tin nhắn "tạm" hiển thị ngay lên màn hình
     const tempMessage = {
       id: 'temp_' + Date.now(),
@@ -188,7 +195,7 @@ export default function ChatWidget() {
       reply_to_name: replyName,
       reply_to_content: replyContent,
       created_at: new Date().toISOString(),
-      isPending: true
+      isPending: true,
     };
 
     // 2. Hiển thị lên UI ngay lập tức
@@ -201,14 +208,19 @@ export default function ChatWidget() {
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId, content, replyToName: replyName, replyToContent: replyContent }),
+        body: JSON.stringify({
+          userId,
+          content,
+          replyToName: replyName,
+          replyToContent: replyContent,
+        }),
       });
       if (!response.ok) throw new Error('Lỗi gửi');
     } catch (error) {
       // Nếu lỗi, xoá tin nhắn tạm và trả lại chữ
-      setMessages((prev) => prev.filter(m => m.id !== tempMessage.id));
+      setMessages((prev) => prev.filter((m) => m.id !== tempMessage.id));
       setNewMsg(content);
-      alert("Không thể gửi tin nhắn, vui lòng thử lại!");
+      alert('Không thể gửi tin nhắn, vui lòng thử lại!');
     }
   };
 
@@ -244,25 +256,49 @@ export default function ChatWidget() {
     <>
       <style jsx global>{`
         @keyframes chat-pop-in {
-          from { opacity: 0; transform: translateY(12px) scale(.97); }
-          to { opacity: 1; transform: translateY(0) scale(1); }
+          from {
+            opacity: 0;
+            transform: translateY(12px) scale(0.97);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+          }
         }
         @keyframes chat-float {
-          0%, 100% { transform: translateY(0) scale(1); }
-          50% { transform: translateY(-6px) scale(1.03); }
-        }
-        @keyframes chat-sparkle {
-          0%, 100% {
-            filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.65)) drop-shadow(0 0 24px rgba(251, 191, 36, 0.35));
+          0%,
+          100% {
+            transform: translateY(0) scale(1);
           }
           50% {
-            filter: drop-shadow(0 0 20px rgba(56, 189, 248, 0.95)) drop-shadow(0 0 36px rgba(251, 191, 36, 0.7));
+            transform: translateY(-6px) scale(1.03);
           }
         }
-        .chat-widget-panel { animation: chat-pop-in .22s ease-out both; }
-        .chat-widget-scroll { scrollbar-width: thin; scrollbar-color: #334155 transparent; }
-        .chat-widget-scroll::-webkit-scrollbar { width: 5px; }
-        .chat-widget-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 20px; }
+        @keyframes chat-sparkle {
+          0%,
+          100% {
+            filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.65))
+              drop-shadow(0 0 24px rgba(251, 191, 36, 0.35));
+          }
+          50% {
+            filter: drop-shadow(0 0 20px rgba(56, 189, 248, 0.95))
+              drop-shadow(0 0 36px rgba(251, 191, 36, 0.7));
+          }
+        }
+        .chat-widget-panel {
+          animation: chat-pop-in 0.22s ease-out both;
+        }
+        .chat-widget-scroll {
+          scrollbar-width: thin;
+          scrollbar-color: #334155 transparent;
+        }
+        .chat-widget-scroll::-webkit-scrollbar {
+          width: 5px;
+        }
+        .chat-widget-scroll::-webkit-scrollbar-thumb {
+          background: #334155;
+          border-radius: 20px;
+        }
         .chat-widget-bubble {
           animation: chat-float 3.2s ease-in-out infinite;
           touch-action: none;
@@ -270,16 +306,19 @@ export default function ChatWidget() {
         .chat-widget-bubble-img {
           animation: chat-sparkle 3s ease-in-out infinite;
         }
-        .chat-widget-bubble:active { cursor: grabbing; }
-        @media (prefers-reduced-motion: reduce) {
-          .chat-widget-panel, .chat-widget-bubble, .chat-widget-bubble-img { animation: none !important; transition: none !important; }
+        .chat-widget-bubble:active {
+          cursor: grabbing;
         }
       `}</style>
 
       <div
-        className={isOpen
-          ? `fixed z-[90] bottom-3 sm:bottom-5 ${panelSide === 'left' ? 'left-3 sm:left-5' : 'right-3 sm:right-5'}`
-          : `fixed z-[90] ${floatingPos ? '' : 'bottom-5 right-5'}`}
+        className={
+          isOpen
+            ? `fixed z-[90] bottom-3 sm:bottom-5 ${
+                panelSide === 'left' ? 'left-3 sm:left-5' : 'right-3 sm:right-5'
+              }`
+            : `fixed z-[90] ${floatingPos ? '' : 'bottom-5 right-5'}`
+        }
         style={isOpen ? undefined : positionStyle}
       >
         {!isOpen && (
@@ -323,15 +362,35 @@ export default function ChatWidget() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <h3 className="truncate text-sm font-bold tracking-wide text-white">{profile.name || 'Trò chuyện'}</h3>
-                    <span className="rounded-full border border-emerald-300/20 bg-emerald-300/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-200">Live</span>
+                    <h3 className="truncate text-sm font-bold tracking-wide text-white">
+                      {profile.name || 'Trò chuyện'}
+                    </h3>
+                    <span className="rounded-full border border-emerald-300/20 bg-emerald-300/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-emerald-200">
+                      Live
+                    </span>
                   </div>
-                  <button onClick={() => setShowEditProfile(true)} className="mt-0.5 text-[11px] text-emerald-300/80 transition hover:text-emerald-200 hover:underline">
+                  <button
+                    onClick={() => setShowEditProfile(true)}
+                    className="mt-0.5 text-[11px] text-emerald-300/80 transition hover:text-emerald-200 hover:underline"
+                  >
                     Chỉnh sửa hồ sơ
                   </button>
                 </div>
-                <button onClick={() => setIsOpen(false)} aria-label="Đóng chat" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-slate-400 transition hover:border-white/20 hover:bg-white/10 hover:text-white">
-                  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m18 6-12 12M6 6l12 12" /></svg>
+                <button
+                  onClick={() => setIsOpen(false)}
+                  aria-label="Đóng chat"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-slate-400 transition hover:border-white/20 hover:bg-white/10 hover:text-white"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="h-4 w-4"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  >
+                    <path d="m18 6-12 12M6 6l12 12" />
+                  </svg>
                 </button>
               </div>
             </header>
@@ -345,53 +404,119 @@ export default function ChatWidget() {
                   </span>
                   <span className="text-xs font-semibold text-emerald-200">Toàn Web</span>
                 </div>
-                <span className="rounded-lg border border-emerald-300/15 bg-black/20 px-2 py-1 text-[10px] font-bold tabular-nums text-emerald-100">{onlineCount} thành viên</span>
+                <span className="rounded-lg border border-emerald-300/15 bg-black/20 px-2 py-1 text-[10px] font-bold tabular-nums text-emerald-100">
+                  {onlineCount} thành viên
+                </span>
               </div>
             </div>
 
             <div className="chat-widget-scroll flex-1 space-y-4 overflow-y-auto px-3 pb-4 pt-1">
               {messages.length === 0 && (
                 <div className="flex h-full min-h-40 flex-col items-center justify-center px-8 text-center">
-                  <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-300/15 bg-emerald-300/[0.07] text-2xl">✦</div>
-                  <p className="text-sm font-semibold text-slate-200">Bắt đầu cuộc trò chuyện</p>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-500">Gửi lời chào đến mọi người trong cộng đồng nhé.</p>
+                  <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-300/15 bg-emerald-300/[0.07] text-2xl">
+                    ✦
+                  </div>
+                  <p className="text-sm font-semibold text-slate-200">
+                    Bắt đầu cuộc trò chuyện
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                    Gửi lời chào đến mọi người trong cộng đồng nhé.
+                  </p>
                 </div>
               )}
               {messages.map((msg, i) => {
                 const isMe = msg.user_id === userId;
-                const userAvatar = isMe ? profile.avatar : (msg.avatar || '👤');
+                const userAvatar = isMe ? profile.avatar : msg.avatar || '👤';
                 const isPending = msg.isPending;
-                
+
                 return (
-                  <div key={msg.id || i} className={`group flex items-end gap-2.5 ${isMe ? 'flex-row-reverse' : ''}`}>
-                    <div className={`mb-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border text-sm shadow-sm ${isMe ? 'border-emerald-300/20 bg-emerald-400/10' : 'border-white/[0.08] bg-gradient-to-br from-slate-700/80 to-slate-800/80'}`}>
+                  <div
+                    key={msg.id || i}
+                    className={`group flex items-end gap-2.5 ${isMe ? 'flex-row-reverse' : ''}`}
+                  >
+                    <div
+                      className={`mb-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border text-sm shadow-sm ${
+                        isMe
+                          ? 'border-emerald-300/20 bg-emerald-400/10'
+                          : 'border-white/[0.08] bg-gradient-to-br from-slate-700/80 to-slate-800/80'
+                      }`}
+                    >
                       {userAvatar}
                     </div>
-                    <div className={`flex max-w-[78%] flex-col ${isMe ? 'items-end' : 'items-start'}`}>
+                    <div
+                      className={`flex max-w-[78%] flex-col ${
+                        isMe ? 'items-end' : 'items-start'
+                      }`}
+                    >
                       <div className="mb-1 flex items-center gap-2 px-1">
-                        {!isMe && <span className="max-w-[150px] truncate text-[10px] font-semibold text-slate-400">{msg.name || 'Khách'}</span>}
-                        <span className={`text-[9px] tabular-nums ${isPending ? 'text-amber-400 animate-pulse' : 'text-slate-600'}`}>
-                          {isPending ? 'Đang gửi...' : (msg.created_at && !Number.isNaN(new Date(msg.created_at).getTime())
-                            ? new Date(msg.created_at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
-                            : '')}
+                        {!isMe && (
+                          <span className="max-w-[150px] truncate text-[10px] font-semibold text-slate-400">
+                            {msg.name || 'Khách'}
+                          </span>
+                        )}
+                        <span
+                          className={`text-[9px] tabular-nums ${
+                            isPending ? 'text-amber-400 animate-pulse' : 'text-slate-600'
+                          }`}
+                        >
+                          {isPending
+                            ? 'Đang gửi...'
+                            : msg.created_at &&
+                              !Number.isNaN(new Date(msg.created_at).getTime())
+                            ? new Date(msg.created_at).toLocaleTimeString('vi-VN', {
+                                hour: '2-digit',
+                                minute: '2-digit',
+                              })
+                            : ''}
                         </span>
                       </div>
-                      <div className={`relative whitespace-pre-wrap break-words rounded-[19px] px-3.5 py-2.5 text-[13px] leading-relaxed shadow-sm ${isMe ? 'rounded-br-md border border-emerald-300/20 bg-gradient-to-br from-emerald-400 to-emerald-600 text-white shadow-emerald-950/30' : 'rounded-bl-md border border-white/[0.07] bg-gradient-to-br from-[#202b3b] to-[#172130] text-slate-100'} ${isPending ? 'opacity-70' : ''}`}>
+                      <div
+                        className={`relative whitespace-pre-wrap break-words rounded-[19px] px-3.5 py-2.5 text-[13px] leading-relaxed shadow-sm ${
+                          isMe
+                            ? 'rounded-br-md border border-emerald-300/20 bg-gradient-to-br from-emerald-400 to-emerald-600 text-white shadow-emerald-950/30'
+                            : 'rounded-bl-md border border-white/[0.07] bg-gradient-to-br from-[#202b3b] to-[#172130] text-slate-100'
+                        } ${isPending ? 'opacity-70' : ''}`}
+                      >
                         {msg.reply_to_name && (
-                          <div className={`mb-2 rounded-lg border-l-2 px-2.5 py-1.5 text-[10px] ${isMe ? 'border-emerald-100/70 bg-black/10 text-emerald-50' : 'border-emerald-400 bg-emerald-400/[0.08] text-emerald-200'}`}>
-                            <span className="block truncate font-bold">↳ {msg.reply_to_name}</span>
-                            <span className="block truncate opacity-75">{msg.reply_to_content}</span>
+                          <div
+                            className={`mb-2 rounded-lg border-l-2 px-2.5 py-1.5 text-[10px] ${
+                              isMe
+                                ? 'border-emerald-100/70 bg-black/10 text-emerald-50'
+                                : 'border-emerald-400 bg-emerald-400/[0.08] text-emerald-200'
+                            }`}
+                          >
+                            <span className="block truncate font-bold">
+                              ↳ {msg.reply_to_name}
+                            </span>
+                            <span className="block truncate opacity-75">
+                              {msg.reply_to_content}
+                            </span>
                           </div>
                         )}
                         {msg.content}
                         {!isPending && (
                           <button
-                            onClick={() => setReplyTo({ name: msg.name || 'Khách', content: msg.content })}
+                            onClick={() =>
+                              setReplyTo({ name: msg.name || 'Khách', content: msg.content })
+                            }
                             title="Trả lời tin nhắn"
                             aria-label="Trả lời tin nhắn"
-                            className={`absolute top-1/2 z-10 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg border border-white/10 bg-[#0b1220] text-slate-300 opacity-0 shadow-lg transition hover:bg-emerald-500 hover:text-white focus:opacity-100 group-hover:opacity-100 ${isMe ? '-left-9' : '-right-9'}`}
+                            className={`absolute top-1/2 z-10 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg border border-white/10 bg-[#0b1220] text-slate-300 opacity-0 shadow-lg transition hover:bg-emerald-500 hover:text-white focus:opacity-100 group-hover:opacity-100 ${
+                              isMe ? '-left-9' : '-right-9'
+                            }`}
                           >
-                            <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 10 4 15l5 5" /><path d="M4 15h9a7 7 0 0 0 7-7V5" /></svg>
+                            <svg
+                              viewBox="0 0 24 24"
+                              className="h-3.5 w-3.5"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            >
+                              <path d="M9 10 4 15l5 5" />
+                              <path d="M4 15h9a7 7 0 0 0 7-7V5" />
+                            </svg>
                           </button>
                         )}
                       </div>
@@ -406,24 +531,53 @@ export default function ChatWidget() {
               <div className="mx-3 mb-2 flex items-center gap-3 rounded-xl border border-emerald-400/20 bg-emerald-400/[0.07] px-3 py-2.5">
                 <div className="h-8 w-1 shrink-0 rounded-full bg-emerald-400" />
                 <div className="min-w-0 flex-1">
-                  <p className="text-[10px] font-bold text-emerald-300">Đang trả lời {replyTo.name}</p>
-                  <p className="mt-0.5 truncate text-[11px] text-slate-400">{replyTo.content}</p>
+                  <p className="text-[10px] font-bold text-emerald-300">
+                    Đang trả lời {replyTo.name}
+                  </p>
+                  <p className="mt-0.5 truncate text-[11px] text-slate-400">
+                    {replyTo.content}
+                  </p>
                 </div>
-                <button onClick={() => setReplyTo(null)} aria-label="Hủy trả lời" className="rounded-lg p-1.5 text-slate-500 transition hover:bg-white/10 hover:text-white">✕</button>
+                <button
+                  onClick={() => setReplyTo(null)}
+                  aria-label="Hủy trả lời"
+                  className="rounded-lg p-1.5 text-slate-500 transition hover:bg-white/10 hover:text-white"
+                >
+                  ✕
+                </button>
               </div>
             )}
 
             <div className="border-t border-white/[0.08] bg-[#0c121e]/95 px-3 pb-3 pt-2.5">
               <div className="mb-2 flex items-center justify-between">
-                <span className="text-[10px] font-semibold uppercase tracking-[.16em] text-slate-500">Phản ứng nhanh</span>
-                <span className={`text-[10px] tabular-nums ${newMsg.length >= 140 ? 'text-amber-300' : 'text-slate-600'}`}>{newMsg.length}/150</span>
+                <span className="text-[10px] font-semibold uppercase tracking-[.16em] text-slate-500">
+                  Phản ứng nhanh
+                </span>
+                <span
+                  className={`text-[10px] tabular-nums ${
+                    newMsg.length >= 140 ? 'text-amber-300' : 'text-slate-600'
+                  }`}
+                >
+                  {newMsg.length}/150
+                </span>
               </div>
               <div className="mb-2.5 flex items-center justify-between gap-1">
                 {QUICK_EMOJIS.map((emoji) => (
-                  <button key={emoji} type="button" onClick={() => addEmoji(emoji)} className="flex h-8 min-w-0 flex-1 items-center justify-center rounded-lg border border-white/[0.04] bg-white/[0.025] text-base transition hover:-translate-y-0.5 hover:border-emerald-300/20 hover:bg-emerald-300/10 active:scale-90" aria-label={`Thêm ${emoji}`}>{emoji}</button>
+                  <button
+                    key={emoji}
+                    type="button"
+                    onClick={() => addEmoji(emoji)}
+                    className="flex h-8 min-w-0 flex-1 items-center justify-center rounded-lg border border-white/[0.04] bg-white/[0.025] text-base transition hover:-translate-y-0.5 hover:border-emerald-300/20 hover:bg-emerald-300/10 active:scale-90"
+                    aria-label={`Thêm ${emoji}`}
+                  >
+                    {emoji}
+                  </button>
                 ))}
               </div>
-              <form onSubmit={handleSend} className="flex items-center gap-2 rounded-2xl border border-white/[0.10] bg-[#080d16] p-1.5 pl-3 shadow-inner transition focus-within:border-emerald-400/50 focus-within:shadow-[0_0_0_3px_rgba(16,185,129,.08)]">
+              <form
+                onSubmit={handleSend}
+                className="flex items-center gap-2 rounded-2xl border border-white/[0.10] bg-[#080d16] p-1.5 pl-3 shadow-inner transition focus-within:border-emerald-400/50 focus-within:shadow-[0_0_0_3px_rgba(16,185,129,.08)]"
+              >
                 <input
                   type="text"
                   value={newMsg}
@@ -433,29 +587,66 @@ export default function ChatWidget() {
                   aria-label="Nội dung tin nhắn"
                   className="h-9 min-w-0 flex-1 bg-transparent text-xs text-white outline-none placeholder:text-slate-600"
                 />
-                <button type="submit" disabled={!newMsg.trim()} className="flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 px-3.5 text-xs font-bold text-white shadow-lg shadow-emerald-950/40 transition hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40">
+                <button
+                  type="submit"
+                  disabled={!newMsg.trim()}
+                  className="flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 px-3.5 text-xs font-bold text-white shadow-lg shadow-emerald-950/40 transition hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+                >
                   Gửi
-                  <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m22 2-7 20-4-9-9-4Z" /><path d="M22 2 11 13" /></svg>
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="h-3.5 w-3.5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="m22 2-7 20-4-9-9-4Z" />
+                    <path d="M22 2 11 13" />
+                  </svg>
                 </button>
               </form>
-              <p className="mt-2 text-center text-[9px] text-slate-600">Enter để gửi · Tối đa 150 ký tự</p>
+              <p className="mt-2 text-center text-[9px] text-slate-600">
+                Enter để gửi · Tối đa 150 ký tự
+              </p>
             </div>
           </section>
         )}
       </div>
 
       {showEditProfile && (
-        <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/70 p-4 backdrop-blur-md" onMouseDown={(e) => { if (e.target === e.currentTarget) setShowEditProfile(false); }}>
+        <div
+          className="fixed inset-0 z-[110] flex items-center justify-center bg-black/70 p-4 backdrop-blur-md"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) setShowEditProfile(false);
+          }}
+        >
           <div className="w-full max-w-sm overflow-hidden rounded-[26px] border border-white/10 bg-gradient-to-b from-[#172333] to-[#0b111c] p-5 shadow-[0_30px_100px_rgba(0,0,0,.7)]">
             <div className="mb-5 flex items-start justify-between">
               <div>
-                <div className="mb-1 text-[10px] font-bold uppercase tracking-[.2em] text-emerald-300">Tài khoản</div>
+                <div className="mb-1 text-[10px] font-bold uppercase tracking-[.2em] text-emerald-300">
+                  Tài khoản
+                </div>
                 <h2 className="text-lg font-bold text-white">Chỉnh sửa hồ sơ</h2>
-                <p className="mt-1 text-xs text-slate-400">Cá nhân hóa cách mọi người nhìn thấy bạn.</p>
+                <p className="mt-1 text-xs text-slate-400">
+                  Cá nhân hóa cách mọi người nhìn thấy bạn.
+                </p>
               </div>
-              <button onClick={() => setShowEditProfile(false)} aria-label="Đóng" className="rounded-xl border border-white/10 bg-white/5 p-2 text-slate-400 hover:text-white">✕</button>
+              <button
+                onClick={() => setShowEditProfile(false)}
+                aria-label="Đóng"
+                className="rounded-xl border border-white/10 bg-white/5 p-2 text-slate-400 hover:text-white"
+              >
+                ✕
+              </button>
             </div>
-            <label className="mb-2 block text-xs font-semibold text-slate-300" htmlFor="chat-profile-name">Tên hiển thị</label>
+            <label
+              className="mb-2 block text-xs font-semibold text-slate-300"
+              htmlFor="chat-profile-name"
+            >
+              Tên hiển thị
+            </label>
             <input
               id="chat-profile-name"
               type="text"
@@ -467,14 +658,34 @@ export default function ChatWidget() {
             <p className="mb-2.5 text-xs font-semibold text-slate-300">Chọn avatar</p>
             <div className="mb-6 grid grid-cols-5 gap-2">
               {AVATARS.map((av) => (
-                <button key={av} type="button" onClick={() => setProfile({ ...profile, avatar: av })} aria-label={`Chọn avatar ${av}`} className={`flex aspect-square items-center justify-center rounded-2xl border text-2xl transition hover:-translate-y-0.5 ${profile.avatar === av ? 'border-emerald-300/70 bg-emerald-400/15 shadow-[0_0_0_3px_rgba(16,185,129,.08)]' : 'border-white/[0.07] bg-white/[0.035] hover:border-white/20 hover:bg-white/[0.07]'}`}>
+                <button
+                  key={av}
+                  type="button"
+                  onClick={() => setProfile({ ...profile, avatar: av })}
+                  aria-label={`Chọn avatar ${av}`}
+                  className={`flex aspect-square items-center justify-center rounded-2xl border text-2xl transition hover:-translate-y-0.5 ${
+                    profile.avatar === av
+                      ? 'border-emerald-300/70 bg-emerald-400/15 shadow-[0_0_0_3px_rgba(16,185,129,.08)]'
+                      : 'border-white/[0.07] bg-white/[0.035] hover:border-white/20 hover:bg-white/[0.07]'
+                  }`}
+                >
                   {av}
                 </button>
               ))}
             </div>
             <div className="flex gap-2">
-              <button onClick={() => setShowEditProfile(false)} className="flex-1 rounded-xl border border-white/10 bg-white/[0.04] py-2.5 text-sm font-semibold text-slate-300 transition hover:bg-white/[0.08]">Hủy</button>
-              <button onClick={() => handleSaveProfile(profile.name, profile.avatar)} className="flex-1 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 py-2.5 text-sm font-bold text-[#05231d] shadow-lg shadow-emerald-950/40 transition hover:brightness-110 active:scale-[.98]">Lưu hồ sơ</button>
+              <button
+                onClick={() => setShowEditProfile(false)}
+                className="flex-1 rounded-xl border border-white/10 bg-white/[0.04] py-2.5 text-sm font-semibold text-slate-300 transition hover:bg-white/[0.08]"
+              >
+                Hủy
+              </button>
+              <button
+                onClick={() => handleSaveProfile(profile.name, profile.avatar)}
+                className="flex-1 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 py-2.5 text-sm font-bold text-[#05231d] shadow-lg shadow-emerald-950/40 transition hover:brightness-110 active:scale-[.98]"
+              >
+                Lưu hồ sơ
+              </button>
             </div>
           </div>
         </div>
