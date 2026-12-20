@@ -114,7 +114,7 @@ export default function TopHeader() {
           : 'bg-transparent border-transparent'
       }`}
     >
-      <div className="relative w-full max-w-md md:max-w-none mx-auto px-4 md:px-6 h-[72px] flex items-center gap-3">
+      <div className="relative w-full max-w-md md:max-w-none mx-auto px-4 md:px-6 h-[56px] flex items-center gap-3">
         <Link href="/" className="flex items-center gap-2 group shrink-0">
           <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-rose-400 to-orange-500 flex items-center justify-center text-white text-sm font-black group-hover:rotate-12 transition-transform duration-500">
             ▶
@@ -136,7 +136,7 @@ export default function TopHeader() {
         </div>
 
         {/* MENU ĐIỀU HƯỚNG TRÊN HEADER (PC) */}
-        <nav className="absolute left-1/2 top-1/2 z-20 hidden h-12 w-[380px] -translate-x-1/2 -translate-y-1/2 lg:flex xl:w-[330px] items-center rounded-[22px] overflow-hidden bg-black/60 backdrop-blur-2xl border border-white/[0.06] shadow-[0_8px_32px_rgba(0,0,0,0.6)]">
+        <nav className="absolute left-1/2 top-1/2 z-20 hidden h-12 w-[380px] -translate-x-1/2 -translate-y-1/2 lg:flex xl:w-[440px] items-center rounded-[22px] overflow-hidden bg-black/60 backdrop-blur-2xl border border-white/[0.06] shadow-[0_8px_32px_rgba(0,0,0,0.6)]">
           {/* Viền sáng trên cùng, giữ hiệu ứng của menu gốc */}
           <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none z-10" />
 
