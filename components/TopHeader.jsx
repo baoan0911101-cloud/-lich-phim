@@ -71,9 +71,9 @@ function DonateIcon({ className = 'w-4 h-4' }) {
 }
 
 const NAV = [
-  { href: '/', icon: <FilmIcon className="w-4 h-4" />, label: 'Phim hay' },
-  { href: '/lich-chieu', icon: <CalendarIcon className="w-4 h-4" />, label: 'Lịch chiếu', dot: true },
-  { href: '/donate', icon: <DonateIcon className="w-4 h-4" />, label: 'Donate' },
+  { href: '/', icon: <FilmIcon className="h-[15px] w-[15px]" />, label: 'Phim hay' },
+  { href: '/lich-chieu', icon: <CalendarIcon className="h-[15px] w-[15px]" />, label: 'Lịch chiếu', dot: true },
+  { href: '/donate', icon: <DonateIcon className="h-[15px] w-[15px]" />, label: 'Donate' },
 ];
 
 export default function TopHeader() {
