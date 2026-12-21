@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect, useMemo } from 'react';
+import ImageUploader from '@/components/ImageUploader';
 
 // 🎨 BẢNG MÀU
 const LINK_COLORS = [
@@ -1060,6 +1061,7 @@ export default function AdminPage() {
                 removeCustomLink={removeCustomLink}
                 updateCustomLink={updateCustomLink}
                 toggleTag={toggleTag}
+                password={password}
                 input={input}
                 label={label}
               />
@@ -1323,6 +1325,7 @@ export default function AdminPage() {
                       removeCustomLink={removeCustomLink}
                       updateCustomLink={updateCustomLink}
                       toggleTag={toggleTag}
+                password={password}
                       input={input}
                       label={label}
                     />
@@ -1492,6 +1495,7 @@ export default function AdminPage() {
                     removeCustomLink={removeCustomLink}
                     updateCustomLink={updateCustomLink}
                     toggleTag={toggleTag}
+                password={password}
                     input={input}
                     label={label}
                   />
@@ -1755,6 +1759,7 @@ export default function AdminPage() {
                           });
                         }
                       }}
+                      password={password}
                       input={input}
                       label={label}
                     />
@@ -1923,6 +1928,7 @@ function MovieForm({
   removeCustomLink,
   updateCustomLink,
   toggleTag,
+  password,
   input,
   label,
 }) {
@@ -1949,16 +1955,16 @@ function MovieForm({
         />
       </div>
 
-      <div>
-        <label className={label}>Link ảnh poster *</label>
-        <input
-          required
-          value={movie.poster}
-          onChange={(e) => setMovie({ ...movie, poster: e.target.value })}
-          className={input}
-          placeholder="https://... hoặc /posters/abc.jpg"
-        />
-      </div>
+      <ImageUploader
+        value={movie.poster}
+        onChange={(url) => setMovie({ ...movie, poster: url })}
+        password={password}
+        folder="posters"
+        label="Ảnh poster *"
+        input={input}
+        labelClass={label}
+        required
+      />
 
       <div>
         <label className={label}>Mùa (VD: Mùa 9, Phần 2...)</label>
