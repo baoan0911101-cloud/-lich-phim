@@ -182,78 +182,92 @@ export default function ImageUploader({
         {label}
       </label>
 
-      {preview && (
-        <div className="relative mb-3 w-full aspect-video overflow-hidden rounded-xl border border-white/10 bg-[#111a2a]">
-          <img
-            src={preview}
-            alt="Xem trước ảnh poster"
-            className="h-full w-full object-contain"
-            onError={(event) => {
-              event.currentTarget.style.display = 'none';
-            }}
-          />
-          {uploading && (
-            <div className="absolute inset-0 flex items-center justify-center bg-black/60">
-              <div className="text-sm font-bold text-white animate-pulse">
-                Đang tối ưu và tải ảnh lên...
-              </div>
+      <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1.15fr)_minmax(220px,0.85fr)] gap-3 items-stretch">
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/svg+xml"
+          onChange={handleFileChange}
+          disabled={uploading}
+          className="hidden"
+        />
+
+        <button
+          type="button"
+          disabled={uploading}
+          onClick={() => fileRef.current?.click()}
+          onDragOver={(event) => {
+            event.preventDefault();
+            if (!uploading) setDragging(true);
+          }}
+          onDragLeave={() => setDragging(false)}
+          onDrop={handleDrop}
+          className={`group flex min-h-[154px] md:min-h-[190px] w-full flex-col items-center justify-center rounded-2xl border border-dashed px-4 py-5 text-center transition-all ${
+            dragging
+              ? 'border-sky-400 bg-sky-500/15'
+              : 'border-slate-500/70 bg-[#151f32]/70 hover:border-sky-400/80 hover:bg-sky-500/5'
+          } ${uploading ? 'cursor-wait opacity-60' : 'cursor-pointer'}`}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            className="mb-2 h-8 w-8 text-sky-300 transition-transform group-hover:-translate-y-0.5"
+            aria-hidden="true"
+          >
+            <path
+              d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14.5v4A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-4"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <span className="text-sm font-bold text-slate-100">
+            {uploading ? 'Đang tối ưu và tải ảnh lên...' : 'Kéo thả file vào đây'}
+          </span>
+          <span className="mt-1 text-sm text-slate-400">
+            hoặc nhấn để chọn file từ máy tính
+          </span>
+          <span className="mt-3 text-sm font-medium text-sky-200">
+            Chưa chọn tệp
+          </span>
+          <span className="mt-2 text-[11px] text-slate-500">
+            JPG, PNG, WEBP, AVIF · Tối đa 10 MB
+          </span>
+        </button>
+
+        <div className="relative min-h-[154px] md:min-h-[190px] overflow-hidden rounded-xl border border-white/10 bg-[#111a2a]">
+          {preview ? (
+            <>
+              <img
+                src={preview}
+                alt="Xem trước ảnh poster"
+                className="absolute inset-0 h-full w-full object-contain p-1.5"
+                onError={(event) => {
+                  event.currentTarget.style.display = 'none';
+                }}
+              />
+              {uploading && (
+                <div className="absolute inset-0 flex items-center justify-center bg-black/60">
+                  <div className="text-sm font-bold text-white animate-pulse">
+                    Đang tối ưu ảnh...
+                  </div>
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="absolute inset-0 flex flex-col items-center justify-center px-4 text-center">
+              <svg viewBox="0 0 24 24" fill="none" className="mb-2 h-8 w-8 text-slate-500" aria-hidden="true">
+                <rect x="3.5" y="4.5" width="17" height="15" rx="2" stroke="currentColor" strokeWidth="1.5"/>
+                <circle cx="9" cy="10" r="1.5" stroke="currentColor" strokeWidth="1.5"/>
+                <path d="m5 17 4.5-4 3 2 2.5-2 4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+              <span className="text-xs font-medium text-slate-400">Ảnh xem trước</span>
+              <span className="mt-1 text-[11px] text-slate-500">Ảnh sẽ hiển thị tại đây</span>
             </div>
           )}
         </div>
-      )}
-
-      <input
-        ref={fileRef}
-        type="file"
-        accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/svg+xml"
-        onChange={handleFileChange}
-        disabled={uploading}
-        className="hidden"
-      />
-
-      <button
-        type="button"
-        disabled={uploading}
-        onClick={() => fileRef.current?.click()}
-        onDragOver={(event) => {
-          event.preventDefault();
-          if (!uploading) setDragging(true);
-        }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={handleDrop}
-        className={`group flex min-h-[194px] w-full flex-col items-center justify-center rounded-2xl border border-dashed px-5 py-6 text-center transition-all ${
-          dragging
-            ? 'border-sky-400 bg-sky-500/15'
-            : 'border-slate-500/70 bg-[#151f32]/70 hover:border-sky-400/80 hover:bg-sky-500/5'
-        } ${uploading ? 'cursor-wait opacity-60' : 'cursor-pointer'}`}
-      >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          className="mb-3 h-9 w-9 text-sky-300 transition-transform group-hover:-translate-y-0.5"
-          aria-hidden="true"
-        >
-          <path
-            d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14.5v4A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-4"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-        <span className="text-sm font-bold text-slate-100">
-          {uploading ? 'Đang tối ưu và tải ảnh lên...' : 'Kéo thả file vào đây'}
-        </span>
-        <span className="mt-1 text-sm text-slate-400">
-          hoặc nhấn để chọn file từ máy tính
-        </span>
-        <span className="mt-3 text-sm font-medium text-sky-200">
-          Chưa chọn tệp
-        </span>
-        <span className="mt-2 text-[11px] text-slate-500">
-          JPG, PNG, WEBP, AVIF · Tối đa 10 MB
-        </span>
-      </button>
+      </div>
 
       {optimizationNote && (
         <p className="mt-2 text-[11px] font-medium text-emerald-300">
