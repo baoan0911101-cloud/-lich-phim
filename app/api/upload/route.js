@@ -50,28 +50,33 @@ export async function POST(request) {
     const requestedFolder = String(formData.get('folder') || 'posters');
     const folder = requestedFolder === 'posters' ? '/posters' : '/posters';
 
-    const originalName = String(file.name || 'poster');
-    const extension = originalName.includes('.')
-      ? originalName.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8)
-      : 'jpg';
-    const baseName = originalName
-      .replace(/\.[^.]+$/, '')
-      .normalize('NFKD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[^a-zA-Z0-9_-]+/g, '-')
-      .replace(/^-+|-+$/g, '')
-      .slice(0, 70) || 'poster';
-    const fileName = `${baseName}.${extension || 'jpg'}`;
+    const fileBuffer = Buffer.from(await file.arrayBuffer());
+    const extension = file.type === 'image/jpeg' ? 'jpg'
+      : file.type === 'image/png' ? 'png'
+      : file.type === 'image/webp' ? 'webp'
+      : file.type === 'image/gif' ? 'gif'
+      : file.type === 'image/avif' ? 'avif'
+      : 'img';
+
+    // Hash nội dung thực tế của ảnh (sau bước tối ưu ở trình duyệt).
+    // Cùng một nội dung ảnh sẽ luôn có cùng tên trong thư mục /posters.
+    const contentHash = require('node:crypto')
+      .createHash('sha256')
+      .update(fileBuffer)
+      .digest('hex');
+    const fileName = `${contentHash}.${extension}`;
 
     const imageKitForm = new FormData();
     imageKitForm.append(
       'file',
-      new Blob([await file.arrayBuffer()], { type: file.type }),
+      new Blob([fileBuffer], { type: file.type }),
       fileName
     );
     imageKitForm.append('fileName', fileName);
     imageKitForm.append('folder', folder);
-    imageKitForm.append('useUniqueFileName', 'true');
+    // Không tạo hậu tố ngẫu nhiên và không cho phép ghi đè file trùng tên.
+    imageKitForm.append('useUniqueFileName', 'false');
+    imageKitForm.append('overwriteFile', 'false');
 
     const authorization = Buffer
       .from(`${privateKey}:`, 'utf8')
@@ -94,6 +99,19 @@ export async function POST(request) {
         result.help ||
         result.error ||
         'ImageKit không thể nhận ảnh lúc này.';
+
+      // ImageKit từ chối file cùng tên khi overwriteFile=false.
+      // Tên file được tạo từ SHA-256 nên trường hợp này là nội dung trùng.
+      if (
+        uploadResponse.status === 409 ||
+        /already exists|file exists|duplicate/i.test(String(providerMessage))
+      ) {
+        return jsonError(
+          'Ảnh này đã tồn tại trên ImageKit nên hệ thống không tải lên lần nữa. Hãy dùng URL ảnh đã có hoặc chọn ảnh khác.',
+          409
+        );
+      }
+
       return jsonError(`Upload ImageKit thất bại: ${providerMessage}`, uploadResponse.status || 502);
     }
 
