@@ -99,6 +99,8 @@ export default function MovieCard({ movie, index = 0, onClick }) {
           src={movie.poster || 'https://placehold.co/300x450/151d2e/475569?text=No+Image'} 
           alt={movie.title}
           fill
+          priority={index < 4}
+          loading={index < 4 ? 'eager' : 'lazy'}
           sizes="(max-width: 768px) 33vw, 300px"
           onLoad={() => setIsImgLoaded(true)}
           className={`object-cover transition-transform duration-500 ease-out z-10 ${
