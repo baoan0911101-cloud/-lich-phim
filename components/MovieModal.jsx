@@ -172,6 +172,8 @@ export default function MovieModal({ movie, onClose }) {
             <img
               src={movie.poster}
               alt={movie.title}
+              loading="eager"
+              decoding="async"
               className="w-full h-full object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#0f1729] via-[#0f1729]/40 to-transparent" />
