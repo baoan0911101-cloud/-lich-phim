@@ -1,12 +1,72 @@
 'use client';
-import { useState, useRef, useEffect } from 'react';
+
+import { useEffect, useRef, useState } from 'react';
+
+const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+const MAX_IMAGE_EDGE = 1800;
+const WEBP_QUALITY = 0.84;
+
+async function optimizeImage(file) {
+  // Keep vector images and animated GIFs intact.
+  if (
+    file.type === 'image/svg+xml' ||
+    file.type === 'image/gif' ||
+    !['image/jpeg', 'image/png', 'image/webp', 'image/avif'].includes(file.type)
+  ) {
+    return file;
+  }
+
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, MAX_IMAGE_EDGE / Math.max(bitmap.width, bitmap.height));
+    const width = Math.max(1, Math.round(bitmap.width * scale));
+    const height = Math.max(1, Math.round(bitmap.height * scale));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+
+    const context = canvas.getContext('2d', { alpha: true });
+    if (!context) {
+      bitmap.close?.();
+      return file;
+    }
+
+    context.drawImage(bitmap, 0, 0, width, height);
+    bitmap.close?.();
+
+    const optimizedBlob = await new Promise((resolve) => {
+      canvas.toBlob(resolve, 'image/webp', WEBP_QUALITY);
+    });
+
+    // Use the optimized file only when the browser produced a smaller image.
+    if (!optimizedBlob || optimizedBlob.size >= file.size) return file;
+
+    const baseName = file.name.replace(/\.[^.]+$/, '') || 'poster';
+    return new File([optimizedBlob], `${baseName}.webp`, {
+      type: 'image/webp',
+      lastModified: Date.now(),
+    });
+  } catch (error) {
+    console.warn('Không thể tối ưu ảnh ở trình duyệt, sẽ tải ảnh gốc:', error);
+    return file;
+  }
+}
+
+function optimizedDeliveryUrl(url) {
+  if (!url || !url.includes('ik.imagekit.io/')) return url;
+  if (url.includes('tr=')) return url;
+
+  // ImageKit applies automatic format and quality at delivery time.
+  return `${url}${url.includes('?') ? '&' : '?'}tr=f-auto,q-auto`;
+}
 
 export default function ImageUploader({
   value,
   onChange,
   password,
   folder = 'posters',
-  label = 'Link ảnh poster *',
+  label = 'Ảnh poster *',
   input,
   labelClass,
   required = false,
@@ -14,121 +74,206 @@ export default function ImageUploader({
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
   const [preview, setPreview] = useState(value || '');
+  const [dragging, setDragging] = useState(false);
+  const [optimizationNote, setOptimizationNote] = useState('');
   const fileRef = useRef(null);
+  const localPreviewRef = useRef(null);
 
-  // Đồng bộ ảnh xem trước khi form được reset hoặc đổi phim.
   useEffect(() => {
     setPreview(value || '');
   }, [value]);
 
-  // Cập nhật preview khi value thay đổi từ bên ngoài
-  const handleUrlChange = (e) => {
-    const url = e.target.value;
+  useEffect(() => {
+    return () => {
+      if (localPreviewRef.current) {
+        URL.revokeObjectURL(localPreviewRef.current);
+      }
+    };
+  }, []);
+
+  const handleUrlChange = (event) => {
+    const url = event.target.value;
     setPreview(url);
     onChange(url);
+    setError('');
+    setOptimizationNote('');
   };
 
-  const handleFileChange = async (e) => {
-    const file = e.target.files?.[0];
+  const uploadFile = async (file) => {
     if (!file) return;
 
+    if (!file.type.startsWith('image/')) {
+      setError('Vui lòng chọn một tệp hình ảnh.');
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_BYTES) {
+      setError('Ảnh gốc vượt quá 10 MB. Vui lòng chọn ảnh nhỏ hơn.');
+      return;
+    }
+
     setError('');
+    setOptimizationNote('');
     setUploading(true);
 
-    // Hiển thị preview local ngay lập tức
+    if (localPreviewRef.current) {
+      URL.revokeObjectURL(localPreviewRef.current);
+    }
     const localPreview = URL.createObjectURL(file);
+    localPreviewRef.current = localPreview;
     setPreview(localPreview);
 
     try {
-      const fd = new FormData();
-      fd.append('file', file);
-      fd.append('password', password || '');
-      fd.append('folder', folder);
-
-      const res = await fetch('/api/upload', {
-        method: 'POST',
-        body: fd,
-      });
-
-      const data = await res.json();
-
-      if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Upload thất bại');
+      const optimizedFile = await optimizeImage(file);
+      const savedBytes = Math.max(0, file.size - optimizedFile.size);
+      if (savedBytes > 0) {
+        const percent = Math.round((savedBytes / file.size) * 100);
+        setOptimizationNote(`Đã tối ưu ảnh, giảm ${percent}% dung lượng trước khi tải lên.`);
+      } else {
+        setOptimizationNote('Ảnh đã được kiểm tra; giữ nguyên vì bản nén không nhẹ hơn.');
       }
 
-      onChange(data.url);
-      setPreview(data.url);
-    } catch (err) {
-      setError('❌ ' + (err.message || 'Upload thất bại'));
+      const formData = new FormData();
+      formData.append('file', optimizedFile);
+      formData.append('password', password || '');
+      formData.append('folder', folder);
+
+      const response = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
+
+      const data = await response.json();
+      if (!response.ok || !data.success || !data.url) {
+        throw new Error(data.error || 'Upload thất bại.');
+      }
+
+      const deliveryUrl = optimizedDeliveryUrl(data.url);
+      onChange(deliveryUrl);
+      setPreview(deliveryUrl);
+    } catch (uploadError) {
+      setError(uploadError.message || 'Upload thất bại. Vui lòng thử lại.');
       setPreview(value || '');
       onChange(value || '');
+      setOptimizationNote('');
     } finally {
-      URL.revokeObjectURL(localPreview);
+      if (localPreviewRef.current) {
+        URL.revokeObjectURL(localPreviewRef.current);
+        localPreviewRef.current = null;
+      }
       setUploading(false);
       if (fileRef.current) fileRef.current.value = '';
     }
   };
 
+  const handleFileChange = (event) => {
+    uploadFile(event.target.files?.[0]);
+  };
+
+  const handleDrop = (event) => {
+    event.preventDefault();
+    setDragging(false);
+    uploadFile(event.dataTransfer.files?.[0]);
+  };
+
   return (
-    <div>
+    <div className="w-full">
       <label className={labelClass || 'text-xs font-bold text-slate-400 mb-1.5 block'}>
         {label}
       </label>
 
-      {/* Preview ảnh */}
       {preview && (
-        <div className="mb-2 relative rounded-xl overflow-hidden border border-white/10 bg-[#151d2e] aspect-[2/3] w-28">
+        <div className="relative mb-3 w-full aspect-video overflow-hidden rounded-xl border border-white/10 bg-[#111a2a]">
           <img
             src={preview}
-            alt="Preview"
-            className="w-full h-full object-cover"
-            onError={(e) => {
-              e.target.style.display = 'none';
+            alt="Xem trước ảnh poster"
+            className="h-full w-full object-contain"
+            onError={(event) => {
+              event.currentTarget.style.display = 'none';
             }}
           />
           {uploading && (
-            <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-              <div className="text-2xl animate-pulse">⏳</div>
+            <div className="absolute inset-0 flex items-center justify-center bg-black/60">
+              <div className="text-sm font-bold text-white animate-pulse">
+                Đang tối ưu và tải ảnh lên...
+              </div>
             </div>
           )}
         </div>
       )}
 
-      {/* Nút chọn file */}
-      <div className="flex gap-2 mb-2">
-        <input
-          ref={fileRef}
-          type="file"
-          accept="image/*"
-          onChange={handleFileChange}
-          disabled={uploading}
-          className="hidden"
-          id={`upload-${folder}-${Math.random().toString(36).slice(2)}`}
-        />
-        <button
-          type="button"
-          onClick={() => fileRef.current?.click()}
-          disabled={uploading}
-          className={`flex-1 h-11 rounded-xl bg-sky-500/20 border border-sky-500/40 text-sky-300 text-xs font-bold btn-tap flex items-center justify-center gap-2 ${
-            uploading ? 'opacity-50' : ''
-          }`}
-        >
-          {uploading ? '⏳ Đang upload...' : '📤 Upload ảnh từ máy'}
-        </button>
-      </div>
+      <input
+        ref={fileRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/svg+xml"
+        onChange={handleFileChange}
+        disabled={uploading}
+        className="hidden"
+      />
 
-      {/* Hoặc nhập URL */}
+      <button
+        type="button"
+        disabled={uploading}
+        onClick={() => fileRef.current?.click()}
+        onDragOver={(event) => {
+          event.preventDefault();
+          if (!uploading) setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={handleDrop}
+        className={`group flex min-h-[194px] w-full flex-col items-center justify-center rounded-2xl border border-dashed px-5 py-6 text-center transition-all ${
+          dragging
+            ? 'border-sky-400 bg-sky-500/15'
+            : 'border-slate-500/70 bg-[#151f32]/70 hover:border-sky-400/80 hover:bg-sky-500/5'
+        } ${uploading ? 'cursor-wait opacity-60' : 'cursor-pointer'}`}
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          className="mb-3 h-9 w-9 text-sky-300 transition-transform group-hover:-translate-y-0.5"
+          aria-hidden="true"
+        >
+          <path
+            d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14.5v4A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-4"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+        <span className="text-sm font-bold text-slate-100">
+          {uploading ? 'Đang tối ưu và tải ảnh lên...' : 'Kéo thả file vào đây'}
+        </span>
+        <span className="mt-1 text-sm text-slate-400">
+          hoặc nhấn để chọn file từ máy tính
+        </span>
+        <span className="mt-3 text-sm font-medium text-sky-200">
+          Chưa chọn tệp
+        </span>
+        <span className="mt-2 text-[11px] text-slate-500">
+          JPG, PNG, WEBP, AVIF · Tối đa 10 MB
+        </span>
+      </button>
+
+      {optimizationNote && (
+        <p className="mt-2 text-[11px] font-medium text-emerald-300">
+          ✓ {optimizationNote}
+        </p>
+      )}
+
+      {error && (
+        <p className="mt-2 text-[11px] font-bold text-rose-300">
+          ❌ {error}
+        </p>
+      )}
+
       <input
         required={required && !preview}
         value={value || ''}
         onChange={handleUrlChange}
-        className={input}
-        placeholder="Hoặc dán URL: https://... hoặc /posters/abc.jpg"
+        className={`${input || ''} mt-3`}
+        placeholder="Hoặc dán URL ảnh: https://..."
       />
-
-      {error && (
-        <p className="text-[11px] text-rose-300 mt-1.5 font-bold">{error}</p>
-      )}
     </div>
   );
 }
