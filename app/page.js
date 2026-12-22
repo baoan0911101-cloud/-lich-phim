@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import MovieCard from '@/components/MovieCard';
 import MovieModal from '@/components/MovieModal';
+import { getImageKitSrcSet, getImageKitUrl } from '@/lib/imageOptimization';
 
 export default function HomePage() {
   const [movies, setMovies] = useState([]);
@@ -239,8 +240,15 @@ export default function HomePage() {
               >
                 <div className="absolute inset-0">
                   <img
-                    src={featured.poster}
+                    src={getImageKitUrl(featured.poster, 960, 80)}
+                    srcSet={getImageKitSrcSet(featured.poster, [480, 640, 960, 1280], 80)}
+                    sizes="(max-width: 768px) 66vw, 960px"
                     alt={featured.title}
+                    width="960"
+                    height="1440"
+                    loading="eager"
+                    fetchPriority="high"
+                    decoding="async"
                     onError={(e) => {
                       e.target.style.display = 'none';
                       if (e.target.nextSibling) {
@@ -294,8 +302,14 @@ export default function HomePage() {
                 >
                   <div className="aspect-[2/3] relative">
                     <img
-                      src={m.poster}
+                      src={getImageKitUrl(m.poster, 480, 80)}
+                      srcSet={getImageKitSrcSet(m.poster, [320, 480, 640], 80)}
+                      sizes="(max-width: 768px) 25vw, 240px"
                       alt={m.title}
+                      width="480"
+                      height="720"
+                      loading="eager"
+                      decoding="async"
                       onError={(e) => {
                         e.target.style.display = 'none';
                         if (e.target.nextSibling) {
@@ -334,6 +348,7 @@ export default function HomePage() {
                   key={m.id}
                   movie={m}
                   index={i}
+                  priority={false}
                   onClick={setSelectedMovie}
                 />
               ))}
@@ -389,6 +404,7 @@ export default function HomePage() {
                   key={m.id}
                   movie={m}
                   index={i}
+                  priority={i === 0}
                   onClick={setSelectedMovie}
                 />
               ))}
