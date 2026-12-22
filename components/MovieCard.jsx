@@ -2,8 +2,9 @@
 import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { formatRelativeDate, formatFullDate, getDateBadgeColor } from '@/lib/formatDate';
+import { imageKitLoader, isImageKitUrl } from '@/lib/imageOptimization';
 
-export default function MovieCard({ movie, index = 0, onClick }) {
+export default function MovieCard({ movie, index = 0, onClick, priority = index === 0 }) {
   const delay = Math.min(index * 0.05, 0.4);
   const [liked, setLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(movie.likes || 0);
@@ -71,6 +72,7 @@ export default function MovieCard({ movie, index = 0, onClick }) {
     if (onClick) onClick(movie);
   };
 
+  const isImageKitPoster = isImageKitUrl(movie.poster);
   const dateColor = getDateBadgeColor(movie.updated_at || movie.created_at);
   const displayLikeCount = likeCount > 999 ? (likeCount / 1000).toFixed(1) + 'k' : likeCount;
 
@@ -99,9 +101,12 @@ export default function MovieCard({ movie, index = 0, onClick }) {
           src={movie.poster || 'https://placehold.co/300x450/151d2e/475569?text=No+Image'} 
           alt={movie.title}
           fill
-          priority={index < 4}
-          loading={index < 4 ? 'eager' : 'lazy'}
-          sizes="(max-width: 768px) 33vw, 300px"
+          loader={isImageKitPoster ? imageKitLoader : undefined}
+          quality={80}
+          priority={priority}
+          loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : 'auto'}
+          sizes="(max-width: 768px) 33vw, (max-width: 1280px) 25vw, 300px"
           onLoad={() => setIsImgLoaded(true)}
           className={`object-cover transition-transform duration-500 ease-out z-10 ${
             isHover ? 'scale-110' : 'scale-100'
