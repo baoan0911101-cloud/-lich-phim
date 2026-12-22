@@ -163,7 +163,7 @@ export default function MovieCard({ movie, index = 0, onClick, priority = index 
           </svg>
           <span className="text-[9px] font-bold text-white pr-0.5">
             {displayLikeCount}
-          </span>
+          </span>9--
         </button>
       </div>
 
