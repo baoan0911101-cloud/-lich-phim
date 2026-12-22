@@ -4,6 +4,7 @@ import Link from 'next/link';
 import MovieCard from '@/components/MovieCard';
 import MovieModal from '@/components/MovieModal';
 import { getImageKitSrcSet, getImageKitUrl } from '@/lib/imageOptimization';
+import { useIncrementalList } from '@/lib/useIncrementalList';
 
 export default function HomePage() {
   const [movies, setMovies] = useState([]);
@@ -94,6 +95,13 @@ export default function HomePage() {
   const featured = filtered[0];
   const sideMovies = filtered.slice(1, 3);
   const newest = filtered;
+  const {
+    visibleItems: visibleFiltered,
+    sentinelRef: movieListSentinelRef,
+    hasMore: hasMoreMovies,
+    visibleCount: visibleMovieCount,
+    totalCount: totalMovieCount,
+  } = useIncrementalList(filtered, `${filter}|${showSaved}|${search}`);
 
   const handleFilterClick = (f) => {
     setFilter(f);
@@ -399,16 +407,30 @@ export default function HomePage() {
             </h2>
 
             <div className="grid grid-cols-3 lg:grid-cols-4 gap-2.5 md:gap-3">
-              {filtered.map((m, i) => (
+              {visibleFiltered.map((m, i) => (
                 <MovieCard
                   key={m.id}
                   movie={m}
                   index={i}
-                  priority={i === 0}
+                  priority={i < 4}
                   onClick={setSelectedMovie}
                 />
               ))}
             </div>
+            {hasMoreMovies && (
+              <div
+                ref={movieListSentinelRef}
+                className="h-12 flex items-center justify-center text-[11px] text-slate-500"
+                aria-live="polite"
+              >
+                Đang chuẩn bị thêm phim…
+              </div>
+            )}
+            {!hasMoreMovies && totalMovieCount > 30 && (
+              <p className="text-center text-[10px] text-slate-600 mt-5">
+                Đã hiển thị {visibleMovieCount}/{totalMovieCount} phim
+              </p>
+            )}
           </section>
         )}
 
