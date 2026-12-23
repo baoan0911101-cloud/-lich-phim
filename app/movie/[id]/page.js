@@ -363,7 +363,7 @@ export default function MoviePage() {
         </div>
 
         {/* Khối ảnh và thông tin: không còn poster bé nằm cạnh chữ */}
-        <div className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 items-center gap-5 px-4 pb-9 pt-6 sm:gap-7 sm:px-6 sm:pb-12 sm:pt-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-12 xl:gap-14 lg:px-8 lg:pb-14 lg:pt-10">
+        <div className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 items-center gap-5 px-4 pb-9 pt-6 sm:gap-7 sm:px-6 sm:pb-12 sm:pt-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-9 lg:px-8 lg:pb-14 lg:pt-10">
           {/* Ảnh ngang 16:9 */}
           <div className="relative w-full overflow-hidden rounded-xl border border-white/15 bg-[#151d2e] shadow-[0_22px_65px_rgba(0,0,0,0.45)] sm:rounded-2xl">
             <div className="aspect-video w-full">
@@ -389,8 +389,8 @@ export default function MoviePage() {
           </div>
 
           {/* Thông tin phim nằm riêng, không đè lên ảnh */}
-          <div className="min-w-0 py-1 sm:py-2 lg:py-8 xl:py-10 lg:pl-1">
-            <div className="mb-3 flex flex-wrap items-center gap-2 lg:mb-6">
+          <div className="min-w-0 py-1 sm:py-2 lg:py-4">
+            <div className="mb-3 flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-400/25 bg-rose-400/10 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.16em] text-rose-300 sm:text-[10px]">
                 <span className="h-1.5 w-1.5 rounded-full bg-rose-400 shadow-[0_0_8px_rgba(251,113,133,0.8)]" />
                 Phim nổi bật
@@ -403,19 +403,19 @@ export default function MoviePage() {
               )}
             </div>
 
-            <h1 className="break-words text-2xl font-black leading-[1.12] tracking-tight text-white [text-shadow:0_3px_25px_rgba(0,0,0,0.4)] sm:text-3xl lg:text-[clamp(1.75rem,3vw,3rem)] lg:leading-[1.2]">
+            <h1 className="break-words text-2xl font-black leading-[1.12] tracking-tight text-white [text-shadow:0_3px_25px_rgba(0,0,0,0.4)] sm:text-3xl lg:text-[clamp(1.75rem,3vw,3rem)]">
               {movie.title}
             </h1>
 
             {movie.title_goc && (
-              <p className="mt-2 line-clamp-2 text-xs font-medium leading-relaxed tracking-wide text-slate-300/60 sm:text-sm lg:mt-4 lg:text-[15px]">
+              <p className="mt-2 line-clamp-2 text-xs font-medium tracking-wide text-slate-300/60 sm:text-sm">
                 {movie.title_goc}
               </p>
             )}
 
-            <div className="my-4 h-px w-full bg-gradient-to-r from-white/15 via-white/[0.06] to-transparent sm:my-5 lg:my-7 xl:my-8" />
+            <div className="my-4 h-px w-full bg-gradient-to-r from-white/15 via-white/[0.06] to-transparent sm:my-5" />
 
-            <div className="flex flex-wrap items-center gap-2 lg:gap-3">
+            <div className="flex flex-wrap items-center gap-2">
               {movie.season && (
                 <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.07] px-2.5 py-1.5 text-[10px] font-semibold text-slate-200 backdrop-blur-md sm:text-xs">
                   <Icon name="film" className="h-3.5 w-3.5 text-rose-300" />
@@ -435,7 +435,7 @@ export default function MoviePage() {
             </div>
 
             {isTimeLocked && (
-              <div className="mt-4 flex items-center gap-2 rounded-xl border border-amber-400/15 bg-amber-400/[0.06] px-3 py-2.5 lg:mt-6">
+              <div className="mt-4 flex items-center gap-2 rounded-xl border border-amber-400/15 bg-amber-400/[0.06] px-3 py-2.5">
                 <Icon name="clock" className="h-4 w-4 shrink-0 text-amber-300" />
                 <div className="min-w-0">
                   <p className="text-[10px] text-amber-200/70">Thời gian phát hành</p>
