@@ -1002,7 +1002,7 @@ export default function ChatWidget() {
                     {/* AVATAR: NÂNG LÊN 2PX ĐỂ CĂN VỚI TÊN VÀ THỜI GIAN */}
 
                     <div
-                      className={`-mt-[2px] flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[11px] border text-[15px] ${
+                      className={`-mt-[2px] flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-[13px] border text-[19px] ${
                         isMe
                           ? 'border-violet-300/20 bg-gradient-to-br from-violet-500/20 to-indigo-500/10'
                           : 'border-white/[0.07] bg-gradient-to-br from-slate-700/80 to-slate-800/80'
