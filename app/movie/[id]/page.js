@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { formatRelativeDate } from '@/lib/formatDate';
+import { getImageKitSrcSet, getImageKitUrl } from '@/lib/imageOptimization';
 
 // 🎯 HÀM PARSE GIỜ TỪ DB (giờ VN, không convert timezone)
 const parseShowAt = (showAt) => {
@@ -146,8 +147,15 @@ export default function MoviePage() {
     <div className="min-h-screen">
       <div className="relative aspect-[16/10] anim-fadeIn bg-[#151d2e]">
         <img
-          src={movie.poster}
+          src={getImageKitUrl(movie.poster, 1280, 80)}
+          srcSet={getImageKitSrcSet(movie.poster, [640, 960, 1280, 1600], 80)}
+          sizes="100vw"
           alt={movie.title}
+          width="1280"
+          height="800"
+          loading="eager"
+          fetchPriority="high"
+          decoding="async"
           className="w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#0b1120] via-[#0b1120]/40 to-transparent" />
@@ -162,8 +170,14 @@ export default function MoviePage() {
       <div className="px-4 -mt-16 relative z-10">
         <div className="flex gap-4 anim-fadeInUp d-1">
           <img
-            src={movie.poster}
+            src={getImageKitUrl(movie.poster, 320, 78)}
+            srcSet={getImageKitSrcSet(movie.poster, [240, 320, 480], 78)}
+            sizes="96px"
             alt={movie.title}
+            width="320"
+            height="480"
+            loading="eager"
+            decoding="async"
             className="w-24 h-36 object-cover rounded-xl shadow-2xl border border-[#1e293b]"
           />
           <div className="flex-1 pt-2">
