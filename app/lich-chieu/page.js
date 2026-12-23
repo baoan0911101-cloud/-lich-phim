@@ -2,6 +2,8 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import MovieModal from '@/components/MovieModal';
+import { getImageKitSrcSet, getImageKitUrl } from '@/lib/imageOptimization';
+import { useIncrementalList } from '@/lib/useIncrementalList';
 
 // 🎯 PARSE GIỜ TỪ DB (giờ VN, không convert timezone)
 const parseShowAt = (showAt) => {
@@ -215,6 +217,13 @@ export default function LichChieuPage() {
   };
 
   const items = getItems();
+  const {
+    visibleItems: visibleScheduleItems,
+    sentinelRef: scheduleSentinelRef,
+    hasMore: hasMoreScheduleItems,
+    visibleCount: visibleScheduleCount,
+    totalCount: totalScheduleCount,
+  } = useIncrementalList(items, activeDay);
 
   if (loading) {
     return (
@@ -312,7 +321,7 @@ export default function LichChieuPage() {
           )}
 
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-            {items.map((item, i) => {
+            {visibleScheduleItems.map((item, i) => {
               const movieData = movies.find((m) => m.id === item.movie_id);
               const isAvailable = !!item.movie_id;
               const showAtInfo = parseShowAt(item.show_at);
@@ -332,9 +341,15 @@ export default function LichChieuPage() {
                   <div className="relative aspect-[16/9] rounded-xl overflow-hidden card-bg">
                     {item.poster ? (
                       <img
-                        src={item.poster}
+                        src={getImageKitUrl(item.poster, 640, 80)}
+                        srcSet={getImageKitSrcSet(item.poster, [320, 480, 640, 960], 80)}
+                        sizes="(max-width: 768px) 50vw, (max-width: 1280px) 33vw, 25vw"
                         alt={item.title}
-                        loading="lazy"
+                        width="640"
+                        height="360"
+                        loading={i < 4 ? 'eager' : 'lazy'}
+                        fetchPriority={i === 0 ? 'high' : 'auto'}
+                        decoding="async"
                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                       />
                     ) : (
@@ -387,6 +402,20 @@ export default function LichChieuPage() {
               );
             })}
           </div>
+          {hasMoreScheduleItems && (
+            <div
+              ref={scheduleSentinelRef}
+              className="h-12 flex items-center justify-center text-[11px] text-slate-500"
+              aria-live="polite"
+            >
+              Đang tải thêm lịch chiếu…
+            </div>
+          )}
+          {!hasMoreScheduleItems && totalScheduleCount > 30 && (
+            <p className="text-center text-[10px] text-slate-600 mt-5">
+              Đã hiển thị {visibleScheduleCount}/{totalScheduleCount} lịch chiếu
+            </p>
+          )}
         </div>
       )}
 
