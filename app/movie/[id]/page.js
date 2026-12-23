@@ -403,13 +403,7 @@ export default function MoviePage() {
               )}
             </div>
 
-            <h1
-              className={`break-words text-2xl font-black leading-[1.12] tracking-tight text-white [text-shadow:0_3px_25px_rgba(0,0,0,0.4)] sm:text-3xl lg:text-[clamp(1.75rem,3vw,3rem)] ${
-                movie.title?.trim() === 'Ai Dám Cản Đường Tu Tiên Của Ta'
-                  ? 'lg:leading-[1.32]'
-                  : ''
-              }`}
-            >
+            <h1 className="break-words text-2xl font-black leading-[1.12] tracking-tight text-white [text-shadow:0_3px_25px_rgba(0,0,0,0.4)] sm:text-3xl lg:text-[clamp(1.75rem,3vw,3rem)]">
               {movie.title}
             </h1>
 
