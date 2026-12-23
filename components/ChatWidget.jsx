@@ -4,7 +4,10 @@
 import { useState, useEffect, useRef } from 'react';
 import Pusher from 'pusher-js';
 
-const AVATARS = ['👤', '🐱', '🐶', '🦊', '🐼', '🐯', '🦁', '🐸', '🐵', '🐧'];
+const AVATARS = [
+  '👤', '🐱', '🐶', '🦊', '🐼',
+  '🐯', '🦁', '🐸', '🐵', '🐧',
+];
 
 const QUICK_EMOJIS = [
   '😂', '😭', '🔥', '👏', '❤️',
@@ -52,8 +55,20 @@ export default function ChatWidget() {
 
   const [onlineCount, setOnlineCount] = useState(1);
 
+  // Tính năng mới
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [showSearch, setShowSearch] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [newBelowCount, setNewBelowCount] = useState(0);
+  const [copiedId, setCopiedId] = useState(null);
+
+  // Refs
   const messagesEndRef = useRef(null);
+  const chatScrollRef = useRef(null);
   const bubbleRef = useRef(null);
+
+  const isOpenRef = useRef(false);
+  const nearBottomRef = useRef(true);
 
   const dragRef = useRef({
     active: false,
@@ -66,15 +81,21 @@ export default function ChatWidget() {
 
   const suppressClickRef = useRef(false);
 
-  // -----------------------------------------
+  // Ghi nhớ ID tin nhắn đã nhận để tránh đếm trùng.
+  const seenMessageIdsRef = useRef(new Set());
+
+  isOpenRef.current = isOpen;
+
+  // =========================================
   // KHỞI TẠO TÀI KHOẢN VÀ HỒ SƠ
-  // -----------------------------------------
+  // =========================================
 
   useEffect(() => {
     let id = localStorage.getItem('chat_userId');
 
     if (!id) {
       id = 'user_' + Math.random().toString(36).substring(2, 9);
+
       localStorage.setItem('chat_userId', id);
     }
 
@@ -108,16 +129,18 @@ export default function ChatWidget() {
         setDraftProfile(fallbackProfile);
       }
 
-      const savedPosition = localStorage.getItem('chat_widget_position');
+      const savedPosition = localStorage.getItem(
+        'chat_widget_position'
+      );
 
       if (savedPosition) {
-        const parsedPosition = JSON.parse(savedPosition);
+        const parsed = JSON.parse(savedPosition);
 
         if (
-          Number.isFinite(parsedPosition?.x) &&
-          Number.isFinite(parsedPosition?.y)
+          Number.isFinite(parsed?.x) &&
+          Number.isFinite(parsed?.y)
         ) {
-          setFloatingPos(parsedPosition);
+          setFloatingPos(parsed);
         }
       }
     } catch {
@@ -126,17 +149,19 @@ export default function ChatWidget() {
     }
   }, []);
 
-  // -----------------------------------------
-  // ĐỒNG BỘ SỐ NGƯỜI ONLINE
-  // -----------------------------------------
+  // =========================================
+  // CẬP NHẬT SỐ NGƯỜI ONLINE
+  // =========================================
 
   useEffect(() => {
     const fetchOnline = () => {
       fetch('/api/online')
         .then((response) => response.json())
         .then((data) => {
-          if (Number.isFinite(Number(data?.online))) {
-            setOnlineCount(Math.max(0, Number(data.online)));
+          const count = Number(data?.online);
+
+          if (Number.isFinite(count)) {
+            setOnlineCount(Math.max(0, count));
           }
         })
         .catch(() => {});
@@ -149,9 +174,9 @@ export default function ChatWidget() {
     return () => clearInterval(interval);
   }, []);
 
-  // -----------------------------------------
-  // LẤY TIN NHẮN VÀ KẾT NỐI PUSHER
-  // -----------------------------------------
+  // =========================================
+  // TẢI TIN NHẮN VÀ KẾT NỐI PUSHER
+  // =========================================
 
   useEffect(() => {
     if (!userId) return;
@@ -159,7 +184,13 @@ export default function ChatWidget() {
     let mounted = true;
 
     fetch('/api/chat')
-      .then((response) => response.json())
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error('Không tải được tin nhắn');
+        }
+
+        return response.json();
+      })
       .then((data) => {
         if (!mounted) return;
 
@@ -167,8 +198,15 @@ export default function ChatWidget() {
           ? data.messages
           : [];
 
+        serverMessages.forEach((item) => {
+          if (item?.id != null) {
+            seenMessageIdsRef.current.add(String(item.id));
+          }
+        });
+
         setMessages((previous) => {
           const merged = [...serverMessages];
+
           const knownIds = new Set(
             serverMessages
               .filter((item) => item?.id != null)
@@ -176,7 +214,8 @@ export default function ChatWidget() {
           );
 
           previous.forEach((item) => {
-            const id = item?.id != null ? String(item.id) : null;
+            const id =
+              item?.id != null ? String(item.id) : null;
 
             if (!id || !knownIds.has(id)) {
               merged.push(item);
@@ -196,10 +235,13 @@ export default function ChatWidget() {
       .catch(() => {});
 
     const pusherKey = process.env.NEXT_PUBLIC_PUSHER_KEY;
-    const pusherCluster = process.env.NEXT_PUBLIC_PUSHER_CLUSTER;
+
+    const pusherCluster =
+      process.env.NEXT_PUBLIC_PUSHER_CLUSTER;
 
     if (!pusherKey) {
       setPusherStatus('unavailable');
+
       return () => {
         mounted = false;
       };
@@ -223,35 +265,69 @@ export default function ChatWidget() {
       }
     };
 
-    pusher.connection.bind('state_change', handleConnection);
+    pusher.connection.bind(
+      'state_change',
+      handleConnection
+    );
 
     const channel = pusher.subscribe('chat-global');
 
     const onNewMessage = (data) => {
       if (!data || typeof data !== 'object') return;
 
+      // Kiểm tra tin nhắn trùng.
+      const messageId =
+        data.id != null ? String(data.id) : null;
+
+      if (
+        messageId &&
+        seenMessageIdsRef.current.has(messageId)
+      ) {
+        return;
+      }
+
+      if (messageId) {
+        seenMessageIdsRef.current.add(messageId);
+      }
+
       setMessages((previous) => {
-        // Tránh tin nhắn bị lặp.
         if (
-          data.id != null &&
-          previous.some((item) => String(item.id) === String(data.id))
+          messageId &&
+          previous.some(
+            (item) => String(item.id) === messageId
+          )
         ) {
           return previous;
         }
 
-        // Thay tin nhắn tạm bằng tin nhắn thật.
+        // Xóa tin nhắn tạm trùng với tin thật.
         const withoutTemp = previous.filter((item) => {
-          const isTemp = String(item.id || '').startsWith('temp_');
+          const isTemp = String(item.id || '').startsWith(
+            'temp_'
+          );
 
           return !(
             isTemp &&
             item.content === data.content &&
-            item.user_id === data.user_id
+            String(item.user_id) === String(data.user_id)
           );
         });
 
         return [...withoutTemp, data];
       });
+
+      // Không thông báo tin nhắn do chính mình gửi.
+      if (String(data.user_id) !== String(userId)) {
+        if (!isOpenRef.current) {
+          setUnreadCount((count) =>
+            Math.min(99, count + 1)
+          );
+        } else if (!nearBottomRef.current) {
+          setNewBelowCount((count) =>
+            Math.min(99, count + 1)
+          );
+        }
+      }
     };
 
     channel.bind('new-message', onNewMessage);
@@ -261,19 +337,22 @@ export default function ChatWidget() {
 
       channel.unbind('new-message', onNewMessage);
 
-      pusher.connection.unbind('state_change', handleConnection);
+      pusher.connection.unbind(
+        'state_change',
+        handleConnection
+      );
 
       pusher.unsubscribe('chat-global');
       pusher.disconnect();
     };
   }, [userId]);
 
-  // -----------------------------------------
-  // TỰ ĐỘNG CUỘN XUỐNG TIN NHẮN MỚI NHẤT
-  // -----------------------------------------
+  // =========================================
+  // CUỘN TIN NHẮN THÔNG MINH
+  // =========================================
 
   useEffect(() => {
-    if (isOpen) {
+    if (isOpen && nearBottomRef.current) {
       messagesEndRef.current?.scrollIntoView({
         behavior: 'smooth',
         block: 'end',
@@ -281,9 +360,39 @@ export default function ChatWidget() {
     }
   }, [messages, isOpen]);
 
-  // -----------------------------------------
+  const handleMessagesScroll = () => {
+    const element = chatScrollRef.current;
+
+    if (!element) return;
+
+    const distance =
+      element.scrollHeight -
+      element.scrollTop -
+      element.clientHeight;
+
+    const nearBottom = distance < 90;
+
+    nearBottomRef.current = nearBottom;
+
+    if (nearBottom) {
+      setNewBelowCount(0);
+    }
+  };
+
+  const jumpToLatest = () => {
+    nearBottomRef.current = true;
+
+    setNewBelowCount(0);
+
+    messagesEndRef.current?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'end',
+    });
+  };
+
+  // =========================================
   // GIỮ VỊ TRÍ NÚT CHAT TRONG MÀN HÌNH
-  // -----------------------------------------
+  // =========================================
 
   useEffect(() => {
     if (!floatingPos) return;
@@ -295,15 +404,24 @@ export default function ChatWidget() {
         const next = {
           x: Math.max(
             8,
-            Math.min(position.x, Math.max(8, window.innerWidth - 88))
+            Math.min(
+              position.x,
+              Math.max(8, window.innerWidth - 88)
+            )
           ),
           y: Math.max(
             8,
-            Math.min(position.y, Math.max(8, window.innerHeight - 88))
+            Math.min(
+              position.y,
+              Math.max(8, window.innerHeight - 88)
+            )
           ),
         };
 
-        if (next.x !== position.x || next.y !== position.y) {
+        if (
+          next.x !== position.x ||
+          next.y !== position.y
+        ) {
           localStorage.setItem(
             'chat_widget_position',
             JSON.stringify(next)
@@ -318,15 +436,22 @@ export default function ChatWidget() {
 
     window.addEventListener('resize', handleResize);
 
-    return () => window.removeEventListener('resize', handleResize);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+    };
   }, [floatingPos]);
 
-  // -----------------------------------------
+  // =========================================
   // KÉO THẢ NÚT CHAT
-  // -----------------------------------------
+  // =========================================
 
   const handlePointerDown = (event) => {
-    if (event.button !== undefined && event.button !== 0) return;
+    if (
+      event.button !== undefined &&
+      event.button !== 0
+    ) {
+      return;
+    }
 
     const rect = bubbleRef.current?.getBoundingClientRect();
 
@@ -341,7 +466,9 @@ export default function ChatWidget() {
       top: rect.top,
     };
 
-    event.currentTarget.setPointerCapture?.(event.pointerId);
+    event.currentTarget.setPointerCapture?.(
+      event.pointerId
+    );
   };
 
   const handlePointerMove = (event) => {
@@ -402,17 +529,24 @@ export default function ChatWidget() {
     const rect = bubbleRef.current?.getBoundingClientRect();
 
     setPanelSide(
-      rect && rect.left + rect.width / 2 < window.innerWidth / 2
+      rect &&
+        rect.left + rect.width / 2 <
+          window.innerWidth / 2
         ? 'left'
         : 'right'
     );
 
+    setUnreadCount(0);
+    setNewBelowCount(0);
+
+    nearBottomRef.current = true;
+
     setIsOpen(true);
   };
 
-  // -----------------------------------------
+  // =========================================
   // GỬI TIN NHẮN
-  // -----------------------------------------
+  // =========================================
 
   const handleSend = async (event) => {
     event.preventDefault();
@@ -439,10 +573,15 @@ export default function ChatWidget() {
     };
 
     // Hiển thị ngay lập tức.
-    setMessages((previous) => [...previous, tempMessage]);
+    setMessages((previous) => [
+      ...previous,
+      tempMessage,
+    ]);
 
     setNewMsg('');
     setReplyTo(null);
+
+    nearBottomRef.current = true;
 
     try {
       const response = await fetch('/api/chat', {
@@ -462,8 +601,7 @@ export default function ChatWidget() {
         throw new Error('Không thể gửi tin nhắn');
       }
 
-      // Không để tin nhắn thành công bị treo ở trạng thái đang gửi
-      // trong trường hợp Pusher không nhận được sự kiện.
+      // Đánh dấu tin nhắn gửi thành công.
       setMessages((previous) =>
         previous.map((item) =>
           item.id === tempId
@@ -476,16 +614,76 @@ export default function ChatWidget() {
         previous.filter((item) => item.id !== tempId)
       );
 
-      // Không ghi đè nội dung mới người dùng đang nhập.
-      setNewMsg((current) => current.trim() ? current : content);
+      setNewMsg((current) =>
+        current.trim() ? current : content
+      );
 
-      alert('Không thể gửi tin nhắn. Vui lòng thử lại!');
+      alert(
+        'Không thể gửi tin nhắn. Vui lòng thử lại!'
+      );
     }
   };
 
-  // -----------------------------------------
+  // =========================================
+  // TÌM KIẾM TIN NHẮN
+  // =========================================
+
+  const normalizedSearch = searchQuery
+    .trim()
+    .toLocaleLowerCase('vi');
+
+  const filteredMessages = normalizedSearch
+    ? messages.filter((msg) =>
+        `${msg.name || ''} ${msg.content || ''}`
+          .toLocaleLowerCase('vi')
+          .includes(normalizedSearch)
+      )
+    : messages;
+
+  const handleSearchToggle = () => {
+    setShowSearch((previous) => !previous);
+    setSearchQuery('');
+  };
+
+  // =========================================
+  // SAO CHÉP TIN NHẮN
+  // =========================================
+
+  const handleCopyMessage = async (msg) => {
+    try {
+      await navigator.clipboard.writeText(
+        String(msg.content || '')
+      );
+
+      setCopiedId(String(msg.id));
+
+      window.setTimeout(() => {
+        setCopiedId((current) =>
+          current === String(msg.id) ? null : current
+        );
+      }, 1500);
+    } catch {
+      alert(
+        'Không thể sao chép. Hãy kiểm tra quyền clipboard của trình duyệt.'
+      );
+    }
+  };
+
+  // =========================================
+  // EMOJI
+  // =========================================
+
+  const addEmoji = (emoji) => {
+    setNewMsg((current) => {
+      if (current.length >= 150) return current;
+
+      return (current + emoji).slice(0, 150);
+    });
+  };
+
+  // =========================================
   // CHỈNH SỬA HỒ SƠ
-  // -----------------------------------------
+  // =========================================
 
   const openProfileEditor = () => {
     setDraftProfile({ ...profile });
@@ -503,6 +701,7 @@ export default function ChatWidget() {
     };
 
     setIsSavingProfile(true);
+
     setProfile(nextProfile);
 
     try {
@@ -526,28 +725,16 @@ export default function ChatWidget() {
         throw new Error('Không thể đồng bộ hồ sơ');
       }
     } catch {
-      // Hồ sơ vẫn được lưu ở thiết bị.
+      // Hồ sơ vẫn được lưu trên thiết bị.
     } finally {
       setIsSavingProfile(false);
       setShowEditProfile(false);
     }
   };
 
-  // -----------------------------------------
-  // EMOJI
-  // -----------------------------------------
-
-  const addEmoji = (emoji) => {
-    setNewMsg((current) => {
-      if (current.length >= 150) return current;
-
-      return (current + emoji).slice(0, 150);
-    });
-  };
-
-  // -----------------------------------------
-  // TRẠNG THÁI KẾT NỐI
-  // -----------------------------------------
+  // =========================================
+  // TRẠNG THÁI PUSHER
+  // =========================================
 
   const connectionInfo = {
     connected: {
@@ -585,13 +772,17 @@ export default function ChatWidget() {
       }
     : undefined;
 
+  // =========================================
+  // GIAO DIỆN
+  // =========================================
+
   return (
     <>
       <style jsx global>{`
         @keyframes aurora-chat-in {
           from {
             opacity: 0;
-            transform: translateY(14px) scale(0.96);
+            transform: translateY(14px) scale(.96);
           }
           to {
             opacity: 1;
@@ -621,19 +812,19 @@ export default function ChatWidget() {
 
         @keyframes aurora-glow {
           0%, 100% {
-            box-shadow:
-              0 0 18px rgba(139, 92, 246, 0.28),
-              0 0 35px rgba(34, 211, 238, 0.12);
+            filter:
+              drop-shadow(0 0 12px rgba(139, 92, 246, .48))
+              drop-shadow(0 0 24px rgba(34, 211, 238, .20));
           }
           50% {
-            box-shadow:
-              0 0 28px rgba(139, 92, 246, 0.48),
-              0 0 48px rgba(34, 211, 238, 0.24);
+            filter:
+              drop-shadow(0 0 22px rgba(139, 92, 246, .75))
+              drop-shadow(0 0 40px rgba(34, 211, 238, .42));
           }
         }
 
         .chat-widget-panel {
-          animation: aurora-chat-in 0.25s cubic-bezier(.2,.8,.2,1) both;
+          animation: aurora-chat-in .25s cubic-bezier(.2,.8,.2,1) both;
           transform-origin: bottom right;
         }
 
@@ -641,6 +832,9 @@ export default function ChatWidget() {
           animation: aurora-float 3.4s ease-in-out infinite;
           touch-action: none;
           cursor: grab;
+          background: transparent !important;
+          border: none !important;
+          outline: none;
         }
 
         .chat-widget-bubble:active {
@@ -649,11 +843,13 @@ export default function ChatWidget() {
 
         .chat-widget-bubble-img {
           animation: aurora-glow 3s ease-in-out infinite;
+          border: none !important;
+          border-radius: 0 !important;
         }
 
         .chat-scroll {
           scrollbar-width: thin;
-          scrollbar-color: rgba(148, 163, 184, .24) transparent;
+          scrollbar-color: rgba(148,163,184,.24) transparent;
           overscroll-behavior: contain;
         }
 
@@ -666,12 +862,12 @@ export default function ChatWidget() {
         }
 
         .chat-scroll::-webkit-scrollbar-thumb {
-          background: rgba(148, 163, 184, .24);
+          background: rgba(148,163,184,.24);
           border-radius: 20px;
         }
 
         .chat-scroll::-webkit-scrollbar-thumb:hover {
-          background: rgba(148, 163, 184, .42);
+          background: rgba(148,163,184,.42);
         }
 
         .chat-message {
@@ -700,7 +896,9 @@ export default function ChatWidget() {
                   ? 'left-3 sm:left-5'
                   : 'right-3 sm:right-5'
               }`
-            : `fixed z-[90] ${floatingPos ? '' : 'bottom-5 right-5'}`
+            : `fixed z-[90] ${
+                floatingPos ? '' : 'bottom-5 right-5'
+              }`
         }
         style={isOpen ? undefined : positionStyle}
       >
@@ -717,22 +915,32 @@ export default function ChatWidget() {
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerUp}
             onClick={handleBubbleClick}
-            className="chat-widget-bubble group relative flex h-[76px] w-[76px] select-none items-center justify-center rounded-[25px] border-0 bg-transparent p-1 outline-none focus-visible:ring-4 focus-visible:ring-violet-400/30"
+            className="chat-widget-bubble group relative flex h-[76px] w-[76px] select-none items-center justify-center p-1"
           >
-            <span className="pointer-events-none absolute inset-1 rounded-[25px] bg-gradient-to-br from-violet-500 via-indigo-500 to-cyan-400 opacity-80 blur-xl transition-opacity duration-300 group-hover:opacity-100" />
-
-            <span className="absolute inset-1 rounded-[24px] border border-white/20 bg-gradient-to-br from-[#1b2440] to-[#10172b] shadow-2xl" />
+            {/* Chỉ giữ hiệu ứng phát sáng, không có khung viền. */}
 
             <img
               src="/chat-icon.png"
               alt="Trò chuyện"
               draggable={false}
-              className="chat-widget-bubble-img relative z-10 h-full w-full rounded-[20px] object-contain transition-transform duration-300 group-hover:scale-110 group-active:scale-95"
+              className="chat-widget-bubble-img relative z-10 h-full w-full object-contain transition-transform duration-300 group-hover:scale-110 group-active:scale-95"
             />
 
-            <span className="absolute right-1.5 top-1.5 z-20 flex h-4 w-4 items-center justify-center rounded-full border-[2.5px] border-[#11182c] bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,.8)]">
+            {/* Chấm trạng thái */}
+
+            <span className="absolute right-1.5 top-1.5 z-20 flex h-4 w-4 items-center justify-center rounded-full border-2 border-[#0b1020] bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,.8)]">
               <span className="h-1.5 w-1.5 rounded-full bg-white" />
             </span>
+
+            {/* Số tin nhắn chưa đọc */}
+
+            {unreadCount > 0 && (
+              <span className="absolute -right-1 -top-1 z-30 flex h-[23px] min-w-[23px] items-center justify-center rounded-full border-2 border-[#0b1020] bg-rose-500 px-1 text-[10px] font-black text-white shadow-[0_0_15px_rgba(244,63,94,.65)]">
+                {unreadCount > 99 ? '99+' : unreadCount}
+              </span>
+            )}
+
+            {/* Tooltip */}
 
             <span className="pointer-events-none absolute -bottom-9 left-1/2 z-30 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-xl border border-white/10 bg-[#111827]/95 px-3 py-1.5 text-[10px] font-semibold tracking-wide text-white opacity-0 shadow-xl backdrop-blur-xl transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100">
               ✦ Trò chuyện cộng đồng
@@ -744,6 +952,7 @@ export default function ChatWidget() {
 
         {isOpen && (
           <section className="chat-widget-panel relative flex h-[min(680px,calc(100dvh-24px))] w-[min(400px,calc(100vw-24px))] max-w-[calc(100vw-24px)] flex-col overflow-hidden rounded-[28px] border border-white/[0.11] bg-[#0b1020] text-white shadow-[0_30px_100px_rgba(0,0,0,.75)] ring-1 ring-black/30">
+
             {/* HEADER */}
 
             <header className="relative shrink-0 overflow-hidden border-b border-white/[0.07] bg-gradient-to-br from-[#22204a] via-[#171c39] to-[#101b31] px-4 pb-4 pt-4">
@@ -752,6 +961,7 @@ export default function ChatWidget() {
               <div className="pointer-events-none absolute -bottom-20 left-1/3 h-36 w-36 rounded-full bg-cyan-400/10 blur-[55px]" />
 
               <div className="relative flex items-center gap-3">
+
                 {/* AVATAR */}
 
                 <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-[17px] border border-white/15 bg-gradient-to-br from-violet-400/20 to-cyan-400/10 text-2xl shadow-lg shadow-violet-950/30">
@@ -782,7 +992,9 @@ export default function ChatWidget() {
                       {connectionInfo.label}
                     </span>
 
-                    <span className="text-[10px] text-slate-500">·</span>
+                    <span className="text-[10px] text-slate-500">
+                      ·
+                    </span>
 
                     <span className="max-w-[130px] truncate text-[10px] text-slate-400">
                       {profile.name || 'Khách'}
@@ -824,24 +1036,26 @@ export default function ChatWidget() {
             {/* ONLINE BAR */}
 
             <div className="shrink-0 px-3.5 pb-2.5 pt-3">
-              <div className="relative flex items-center justify-between overflow-hidden rounded-[17px] border border-violet-400/15 bg-gradient-to-r from-violet-500/[0.12] via-indigo-500/[0.08] to-cyan-500/[0.10] px-3.5 py-2.5">
-                <div className="flex items-center gap-2.5">
-                  <span className="relative flex h-2.5 w-2.5">
+              <div className="relative flex items-center justify-between gap-2 overflow-hidden rounded-[17px] border border-violet-400/15 bg-gradient-to-r from-violet-500/[0.12] via-indigo-500/[0.08] to-cyan-500/[0.10] px-3 py-2.5">
+
+                <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                  <span className="relative flex h-2.5 w-2.5 shrink-0">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-40" />
                     <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,.5)]" />
                   </span>
 
-                  <div>
-                    <p className="text-[11px] font-bold text-slate-100">
+                  <div className="min-w-0">
+                    <p className="truncate text-[11px] font-bold text-slate-100">
                       Cộng đồng đang hoạt động
                     </p>
+
                     <p className="mt-0.5 text-[9px] text-slate-500">
                       Cùng kết nối và trò chuyện
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1.5 rounded-xl border border-white/[0.07] bg-black/20 px-2.5 py-1.5">
+                <div className="flex shrink-0 items-center gap-1.5 rounded-xl border border-white/[0.07] bg-black/20 px-2.5 py-1.5">
                   <svg
                     viewBox="0 0 24 24"
                     className="h-3.5 w-3.5 text-cyan-300"
@@ -864,12 +1078,88 @@ export default function ChatWidget() {
                     Online
                   </span>
                 </div>
+
+                {/* NÚT TÌM KIẾM */}
+
+                <button
+                  type="button"
+                  onClick={handleSearchToggle}
+                  title="Tìm kiếm tin nhắn"
+                  aria-label="Tìm kiếm tin nhắn"
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border transition ${
+                    showSearch
+                      ? 'border-violet-400/40 bg-violet-400/20 text-violet-200'
+                      : 'border-white/[0.07] bg-white/[0.04] text-slate-400 hover:border-violet-400/30 hover:bg-violet-400/10 hover:text-violet-300'
+                  }`}
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="h-4 w-4"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  >
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-4-4" />
+                  </svg>
+                </button>
               </div>
             </div>
 
+            {/* SEARCH BAR */}
+
+            {showSearch && (
+              <div className="shrink-0 px-3.5 pb-2">
+                <div className="flex items-center gap-2 rounded-xl border border-violet-400/20 bg-[#080e1b] px-3 py-2.5 transition focus-within:border-violet-400/50">
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="h-4 w-4 shrink-0 text-violet-300"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  >
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-4-4" />
+                  </svg>
+
+                  <input
+                    autoFocus
+                    value={searchQuery}
+                    onChange={(event) =>
+                      setSearchQuery(event.target.value)
+                    }
+                    placeholder="Tìm tên hoặc nội dung tin nhắn..."
+                    className="min-w-0 flex-1 bg-transparent text-[11px] text-white outline-none placeholder:text-slate-600"
+                  />
+
+                  <span className="shrink-0 text-[9px] tabular-nums text-slate-500">
+                    {filteredMessages.length}/{messages.length}
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery('');
+                      setShowSearch(false);
+                    }}
+                    aria-label="Đóng tìm kiếm"
+                    className="shrink-0 text-xs text-slate-500 transition hover:text-white"
+                  >
+                    ✕
+                  </button>
+                </div>
+              </div>
+            )}
+
             {/* DANH SÁCH TIN NHẮN */}
 
-            <div className="chat-scroll relative flex-1 space-y-4 overflow-y-auto px-3.5 pb-4 pt-2">
+            <div
+              ref={chatScrollRef}
+              onScroll={handleMessagesScroll}
+              className="chat-scroll relative flex-1 space-y-4 overflow-y-auto px-3.5 pb-4 pt-2"
+            >
               {/* EMPTY STATE */}
 
               {messages.length === 0 && (
@@ -890,6 +1180,7 @@ export default function ChatWidget() {
 
                   <div className="mt-5 flex items-center gap-2 rounded-full border border-white/[0.07] bg-white/[0.025] px-3 py-1.5">
                     <span className="text-[10px]">💬</span>
+
                     <span className="text-[9px] font-medium text-slate-400">
                       Không gian trò chuyện chung
                     </span>
@@ -897,10 +1188,46 @@ export default function ChatWidget() {
                 </div>
               )}
 
+              {/* KHÔNG TÌM THẤY KẾT QUẢ */}
+
+              {messages.length > 0 &&
+                filteredMessages.length === 0 && (
+                  <div className="flex min-h-[180px] flex-col items-center justify-center text-center">
+                    <span className="text-3xl text-slate-500">
+                      ⌕
+                    </span>
+
+                    <p className="mt-3 text-sm font-bold text-slate-300">
+                      Không tìm thấy tin nhắn
+                    </p>
+
+                    <p className="mt-1 text-[10px] text-slate-500">
+                      Thử một từ khóa khác nhé.
+                    </p>
+                  </div>
+                )}
+
+              {/* NÚT TIN NHẮN MỚI */}
+
+              {!normalizedSearch && newBelowCount > 0 && (
+                <div className="sticky top-1 z-30 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={jumpToLatest}
+                    className="flex items-center gap-2 rounded-full border border-violet-400/25 bg-[#1a2040]/95 px-4 py-2 text-[10px] font-bold text-violet-200 shadow-xl backdrop-blur-xl transition hover:bg-violet-500/20"
+                  >
+                    <span>↓</span>
+
+                    {newBelowCount} tin nhắn mới
+                  </button>
+                </div>
+              )}
+
               {/* MESSAGE ITEMS */}
 
-              {messages.map((msg, index) => {
-                const isMe = String(msg.user_id) === String(userId);
+              {filteredMessages.map((msg, index) => {
+                const isMe =
+                  String(msg.user_id) === String(userId);
 
                 const userAvatar = isMe
                   ? profile.avatar
@@ -908,9 +1235,13 @@ export default function ChatWidget() {
 
                 const isPending = Boolean(msg.isPending);
 
+                const messageKey = String(
+                  msg.id ?? `message-${index}`
+                );
+
                 return (
                   <div
-                    key={msg.id || index}
+                    key={messageKey}
                     className={`chat-message group flex items-end gap-2.5 ${
                       isMe ? 'flex-row-reverse' : ''
                     }`}
@@ -957,7 +1288,7 @@ export default function ChatWidget() {
                       {/* BUBBLE */}
 
                       <div
-                        className={`group/bubble relative whitespace-pre-wrap break-words rounded-[19px] px-3.5 py-2.5 text-[12px] leading-[1.75] shadow-md ${
+                        className={`relative whitespace-pre-wrap break-words rounded-[19px] px-3.5 py-2.5 text-[12px] leading-[1.75] shadow-md ${
                           isMe
                             ? 'rounded-br-[6px] border border-violet-300/20 bg-gradient-to-br from-violet-500 to-indigo-600 text-white shadow-violet-950/25'
                             : 'rounded-bl-[6px] border border-white/[0.07] bg-gradient-to-br from-[#202a40] to-[#151d30] text-slate-100 shadow-black/10'
@@ -1021,17 +1352,34 @@ export default function ChatWidget() {
                           </button>
                         )}
                       </div>
+
+                      {/* COPY MESSAGE */}
+
+                      {!isPending && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleCopyMessage(msg)
+                          }
+                          className="mt-1 px-1 text-[9px] text-slate-500 transition hover:text-cyan-300"
+                        >
+                          {copiedId === messageKey
+                            ? '✓ Đã sao chép'
+                            : 'Sao chép'}
+                        </button>
+                      )}
                     </div>
                   </div>
                 );
               })}
 
-              <div ref={messagesEndRef} className="h-1" />
+              <div
+                ref={messagesEndRef}
+                className="h-1"
+              />
             </div>
 
-            {/* =================================
-                REPLY PREVIEW
-            ================================= */}
+            {/* REPLY PREVIEW */}
 
             {replyTo && (
               <div className="mx-3.5 mb-2 flex items-center gap-3 rounded-[15px] border border-violet-400/20 bg-gradient-to-r from-violet-500/[0.12] to-indigo-500/[0.07] px-3 py-2.5">
@@ -1058,16 +1406,16 @@ export default function ChatWidget() {
               </div>
             )}
 
-            {/* =================================
-                MESSAGE COMPOSER
-            ================================= */}
+            {/* MESSAGE COMPOSER */}
 
             <footer className="shrink-0 border-t border-white/[0.07] bg-[#0d1424] px-3.5 pb-3.5 pt-3">
+
               {/* EMOJI HEADER */}
 
               <div className="mb-2 flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
                   <span className="text-[12px]">✨</span>
+
                   <span className="text-[9px] font-extrabold uppercase tracking-[.15em] text-slate-400">
                     Emoji nhanh
                   </span>
@@ -1114,7 +1462,9 @@ export default function ChatWidget() {
                   type="text"
                   value={newMsg}
                   onChange={(event) =>
-                    setNewMsg(event.target.value.slice(0, 150))
+                    setNewMsg(
+                      event.target.value.slice(0, 150)
+                    )
                   }
                   placeholder="Viết lời nhắn của bạn..."
                   maxLength={150}
@@ -1156,13 +1506,21 @@ export default function ChatWidget() {
                   strokeLinejoin="round"
                 >
                   <path d="M12 11V7a2 2 0 0 0-4 0v4" />
-                  <rect x="5" y="11" width="14" height="10" rx="2" />
+                  <rect
+                    x="5"
+                    y="11"
+                    width="14"
+                    height="10"
+                    rx="2"
+                  />
                   <path d="M12 15v2" />
                 </svg>
 
                 <p className="text-[9px] text-slate-600">
                   Enter để gửi
-                  <span className="mx-1.5 text-slate-700">·</span>
+                  <span className="mx-1.5 text-slate-700">
+                    ·
+                  </span>
                   Tối đa 150 ký tự
                 </p>
               </div>
@@ -1292,7 +1650,8 @@ export default function ChatWidget() {
 
             <div className="mb-7 grid grid-cols-5 gap-2">
               {AVATARS.map((avatar) => {
-                const selected = draftProfile.avatar === avatar;
+                const selected =
+                  draftProfile.avatar === avatar;
 
                 return (
                   <button
@@ -1344,6 +1703,7 @@ export default function ChatWidget() {
                 {isSavingProfile ? (
                   <>
                     <span className="h-3 w-3 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+
                     Đang lưu...
                   </>
                 ) : (
