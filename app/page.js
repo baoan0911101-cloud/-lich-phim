@@ -230,7 +230,7 @@ function PosterFrame({
    Hai cột trên điện thoại: ảnh ngang phía trên, thông tin phía dưới.
 ===================================================== */
 
-function MobileMovieCard({ movie, onClick, onToggleSave, isSaved }) {
+function MobileMovieCard({ movie, onClick }) {
   const updatedDate = getMovieUpdatedDate(movie);
   const likeCount = getMovieLikeCount(movie);
 
@@ -259,53 +259,17 @@ function MobileMovieCard({ movie, onClick, onToggleSave, isSaved }) {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent pointer-events-none" />
 
-        <div className="absolute bottom-2 right-2 w-7 h-7 rounded-lg bg-black/65 backdrop-blur flex items-center justify-center text-white pointer-events-none">
-          <Icon name="play" size={13} />
-        </div>
-
-        {/* LƯỢT TIM — hiển thị theo dữ liệu phim */}
+        {/* LƯỢT TIM — đặt ở góc trên bên trái poster */}
         <div
-          className="absolute bottom-2 left-2 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-black/65 px-2.5 py-1.5 text-white shadow-lg backdrop-blur-md pointer-events-none"
+          className="absolute top-2 left-2 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/70 px-2.5 py-1.5 text-white shadow-lg backdrop-blur-md pointer-events-none"
           aria-label={`${formatLikeCount(likeCount)} lượt tim`}
         >
           <span className="text-[13px] leading-none text-rose-400">♥</span>
           <span className="text-[10px] font-bold tabular-nums">{formatLikeCount(likeCount)}</span>
         </div>
 
-        {/* LƯU PHIM — tách biệt với lượt tim */}
-        <button
-          type="button"
-          onClick={(event) => {
-            event.stopPropagation();
-            onToggleSave(movie);
-          }}
-          onKeyDown={(event) => event.stopPropagation()}
-          aria-label={isSaved ? `Bỏ lưu ${movie.title}` : `Lưu ${movie.title}`}
-          aria-pressed={isSaved}
-          title={isSaved ? 'Bỏ lưu phim' : 'Lưu phim'}
-          className={`absolute top-2 right-2 z-10 w-8 h-8 rounded-full backdrop-blur-md flex items-center justify-center border transition-all active:scale-90 ${
-            isSaved
-              ? 'bg-orange-500/95 border-orange-300/40 text-white'
-              : 'bg-black/65 border-white/15 text-white hover:bg-black/85'
-          }`}
-        >
-          <svg
-            width="15"
-            height="15"
-            viewBox="0 0 24 24"
-            fill={isSaved ? 'currentColor' : 'none'}
-            stroke="currentColor"
-            strokeWidth="1.9"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M6 4.75A1.75 1.75 0 0 1 7.75 3h8.5A1.75 1.75 0 0 1 18 4.75V21l-6-3.8L6 21V4.75Z" />
-          </svg>
-        </button>
-
         {movie.season && (
-          <span className="absolute top-2 left-2 max-w-[65%] truncate px-2 py-1 rounded-md bg-black/65 text-[9px] font-bold text-white">
+          <span className="absolute top-2 right-2 max-w-[55%] truncate px-2 py-1 rounded-md bg-black/65 text-[9px] font-bold text-white">
             {movie.season}
           </span>
         )}
@@ -641,21 +605,6 @@ export default function HomePage() {
 
   const handleSaved = () => setShowSaved((value) => !value);
 
-  const toggleSavedMovie = (movie) => {
-    const current = readSavedMovies();
-    const next = current.includes(movie.id)
-      ? current.filter((id) => id !== movie.id)
-      : [...current, movie.id];
-
-    try {
-      localStorage.setItem('savedMovies', JSON.stringify(next));
-      setSavedMovies(next);
-      window.dispatchEvent(new Event('savedMoviesChanged'));
-    } catch (error) {
-      console.error('Không thể cập nhật danh sách phim đã lưu:', error);
-    }
-  };
-
   const resetFilters = () => {
     setFilter('Tất cả');
     setSearch('');
@@ -847,8 +796,6 @@ export default function HomePage() {
                   key={movie.id}
                   movie={movie}
                   onClick={setSelectedMovie}
-                  onToggleSave={toggleSavedMovie}
-                  isSaved={savedMovies.includes(movie.id)}
                 />
               ))}
             </div>
