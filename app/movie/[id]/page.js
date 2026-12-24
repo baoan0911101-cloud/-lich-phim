@@ -321,13 +321,13 @@ export default function MoviePage() {
 
   /* GIAO DIỆN */
   return (
-    <div className="min-h-screen overflow-hidden bg-[#080d18] text-white">
+    <div className="min-h-screen bg-[#080d18] text-white">
       {/* =================================================
           HERO — GIỮ ẢNH NỀN, SẮP XẾP ẢNH NGANG HỢP LÝ HƠN
           Mobile: ảnh ngang full chiều rộng ở trên, thông tin dưới.
           Desktop: ảnh lớn bên trái, thông tin bên phải.
       ================================================== */}
-      <header className="relative isolate overflow-hidden border-b border-white/[0.06]">
+      <header className="relative isolate -mt-[60px] overflow-hidden border-b border-white/[0.06] pt-[60px]">
         {/* Ảnh nền làm nền trang trí */}
         {poster && (
           <img
