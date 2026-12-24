@@ -327,7 +327,7 @@ export default function MoviePage() {
           Mobile: ảnh ngang full chiều rộng ở trên, thông tin dưới.
           Desktop: ảnh lớn bên trái, thông tin bên phải.
       ================================================== */}
-      <header className="relative isolate overflow-hidden border-b border-white/[0.06]">
+      <header className="relative isolate -mt-[60px] overflow-hidden border-b border-white/[0.06] pt-[60px]">
         {/* Ảnh nền làm nền trang trí */}
         {poster && (
           <img
