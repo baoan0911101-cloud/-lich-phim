@@ -321,7 +321,7 @@ export default function MoviePage() {
 
   /* GIAO DIỆN */
   return (
-    <div className="min-h-screen overflow-hidden bg-[#080d18] text-white">
+    <div className="relative min-h-screen bg-[#080d18] text-white">
       {/* =================================================
           HERO — GIỮ ẢNH NỀN, SẮP XẾP ẢNH NGANG HỢP LÝ HƠN
           Mobile: ảnh ngang full chiều rộng ở trên, thông tin dưới.
