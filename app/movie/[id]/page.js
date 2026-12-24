@@ -341,7 +341,7 @@ export default function MoviePage() {
             fetchPriority="high"
             loading="eager"
             decoding="async"
-            className="absolute inset-0 h-full w-full scale-105 object-cover object-center opacity-35 blur-[2px]"
+            className="absolute inset-0 h-full w-full object-cover object-top opacity-35 blur-[2px]"
           />
         )}
         <div className="absolute inset-0 bg-[#080d18]/75" />
