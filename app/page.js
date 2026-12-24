@@ -134,6 +134,44 @@ function getMovieUpdatedDate(movie) {
   return String(value);
 }
 
+function getMovieLikeCount(movie) {
+  const candidates = [
+    movie?.likes_count,
+    movie?.like_count,
+    movie?.likeCount,
+    movie?.total_likes,
+    movie?.totalLikes,
+    movie?.heart_count,
+    movie?.heartCount,
+    movie?.luot_tim,
+    movie?.luot_thich,
+    movie?.likes,
+    movie?.stats?.likes,
+    movie?.stats?.like_count,
+  ];
+
+  for (const value of candidates) {
+    if (Array.isArray(value)) return value.length;
+    if (value && typeof value === 'object' && value.count !== undefined) {
+      const count = Number(value.count);
+      if (Number.isFinite(count) && count >= 0) return count;
+    }
+    if (value !== null && value !== undefined && value !== '') {
+      const count = Number(value);
+      if (Number.isFinite(count) && count >= 0) return count;
+    }
+  }
+
+  return 0;
+}
+
+function formatLikeCount(value) {
+  return new Intl.NumberFormat('vi-VN', {
+    notation: value >= 1000 ? 'compact' : 'standard',
+    maximumFractionDigits: 1,
+  }).format(value);
+}
+
 /* =====================================================
    SMART POSTER
 ===================================================== */
@@ -194,6 +232,7 @@ function PosterFrame({
 
 function MobileMovieCard({ movie, onClick, onToggleSave, isSaved }) {
   const updatedDate = getMovieUpdatedDate(movie);
+  const likeCount = getMovieLikeCount(movie);
 
   return (
     <div
@@ -224,6 +263,16 @@ function MobileMovieCard({ movie, onClick, onToggleSave, isSaved }) {
           <Icon name="play" size={13} />
         </div>
 
+        {/* LƯỢT TIM — hiển thị theo dữ liệu phim */}
+        <div
+          className="absolute bottom-2 left-2 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-black/65 px-2.5 py-1.5 text-white shadow-lg backdrop-blur-md pointer-events-none"
+          aria-label={`${formatLikeCount(likeCount)} lượt tim`}
+        >
+          <span className="text-[13px] leading-none text-rose-400">♥</span>
+          <span className="text-[10px] font-bold tabular-nums">{formatLikeCount(likeCount)}</span>
+        </div>
+
+        {/* LƯU PHIM — tách biệt với lượt tim */}
         <button
           type="button"
           onClick={(event) => {
@@ -233,13 +282,26 @@ function MobileMovieCard({ movie, onClick, onToggleSave, isSaved }) {
           onKeyDown={(event) => event.stopPropagation()}
           aria-label={isSaved ? `Bỏ lưu ${movie.title}` : `Lưu ${movie.title}`}
           aria-pressed={isSaved}
+          title={isSaved ? 'Bỏ lưu phim' : 'Lưu phim'}
           className={`absolute top-2 right-2 z-10 w-8 h-8 rounded-full backdrop-blur-md flex items-center justify-center border transition-all active:scale-90 ${
             isSaved
-              ? 'bg-rose-500/95 border-rose-300/40 text-white'
+              ? 'bg-orange-500/95 border-orange-300/40 text-white'
               : 'bg-black/65 border-white/15 text-white hover:bg-black/85'
           }`}
         >
-          <Icon name="heart" size={16} className={isSaved ? 'fill-current' : ''} />
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill={isSaved ? 'currentColor' : 'none'}
+            stroke="currentColor"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M6 4.75A1.75 1.75 0 0 1 7.75 3h8.5A1.75 1.75 0 0 1 18 4.75V21l-6-3.8L6 21V4.75Z" />
+          </svg>
         </button>
 
         {movie.season && (
