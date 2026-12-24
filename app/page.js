@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -152,10 +153,12 @@ function getMovieLikeCount(movie) {
 
   for (const value of candidates) {
     if (Array.isArray(value)) return value.length;
+
     if (value && typeof value === 'object' && value.count !== undefined) {
       const count = Number(value.count);
       if (Number.isFinite(count) && count >= 0) return count;
     }
+
     if (value !== null && value !== undefined && value !== '') {
       const count = Number(value);
       if (Number.isFinite(count) && count >= 0) return count;
@@ -227,12 +230,101 @@ function PosterFrame({
 
 /* =====================================================
    MOBILE MOVIE CARD
-   Hai cột trên điện thoại: ảnh ngang phía trên, thông tin phía dưới.
+   Hai cột trên điện thoại: ảnh ngang phía trên.
+   TIM HOẠT ĐỘNG GIỐNG PC.
 ===================================================== */
 
 function MobileMovieCard({ movie, onClick }) {
   const updatedDate = getMovieUpdatedDate(movie);
-  const likeCount = getMovieLikeCount(movie);
+
+  const [liked, setLiked] = useState(false);
+  const [likeCount, setLikeCount] = useState(() => getMovieLikeCount(movie));
+
+  // Đọc trạng thái tim giống MovieCard trên PC
+  useEffect(() => {
+    const saved = readSavedMovies();
+    setLiked(saved.includes(movie.id));
+  }, [movie.id]);
+
+  // Đồng bộ khi trạng thái lưu phim thay đổi
+  useEffect(() => {
+    const handleChange = () => {
+      const saved = readSavedMovies();
+      setLiked(saved.includes(movie.id));
+    };
+
+    window.addEventListener('savedMoviesChanged', handleChange);
+
+    return () => {
+      window.removeEventListener('savedMoviesChanged', handleChange);
+    };
+  }, [movie.id]);
+
+  // Đồng bộ số lượt tim từ dữ liệu phim
+  useEffect(() => {
+    setLikeCount(getMovieLikeCount(movie));
+  }, [
+    movie.likes,
+    movie.likes_count,
+    movie.like_count,
+    movie.likeCount,
+    movie.total_likes,
+    movie.totalLikes,
+    movie.heart_count,
+    movie.heartCount,
+    movie.luot_tim,
+    movie.luot_thich,
+  ]);
+
+  // LOGIC TIM — SAO CHÉP TỪ MOVIECARD PC
+  const toggleLike = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const isUnliking = liked;
+    const newLikedState = !liked;
+
+    const newCount = isUnliking
+      ? Math.max(likeCount - 1, 0)
+      : likeCount + 1;
+
+    // Cập nhật giao diện ngay lập tức
+    setLiked(newLikedState);
+    setLikeCount(newCount);
+
+    // Cập nhật danh sách đã lưu
+    const saved = readSavedMovies();
+    let newSaved;
+
+    if (isUnliking) {
+      newSaved = saved.filter((id) => id !== movie.id);
+    } else {
+      newSaved = [...saved, movie.id];
+    }
+
+    localStorage.setItem('savedMovies', JSON.stringify(newSaved));
+
+    window.dispatchEvent(new Event('savedMoviesChanged'));
+
+    // Gửi yêu cầu cập nhật lượt tim lên API cũ
+    try {
+      await fetch('/api/movies/like', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: movie.id,
+          action: isUnliking ? 'unlike' : 'like',
+        }),
+      });
+    } catch (err) {
+      console.error('Lỗi khi cập nhật lượt tim:', err);
+    }
+  };
+
+  const displayLikeCount =
+    likeCount > 999
+      ? (likeCount / 1000).toFixed(1) + 'k'
+      : likeCount;
 
   return (
     <div
@@ -257,16 +349,41 @@ function MobileMovieCard({ movie, onClick }) {
           sizes="50vw"
           className="absolute inset-0 w-full h-full"
         />
+
         <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent pointer-events-none" />
 
-        {/* TIM + LƯỢT TIM — góc trên bên phải poster, không thêm nút lưu/play */}
-        <div
-          className="absolute top-2 right-2 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/70 px-2.5 py-1.5 text-white shadow-lg backdrop-blur-md pointer-events-none"
-          aria-label={`${formatLikeCount(likeCount)} lượt tim`}
+        {/* NÚT TIM HOẠT ĐỘNG — GIỐNG HỆT PC */}
+        <button
+          type="button"
+          onClick={toggleLike}
+          aria-label={liked ? 'Bỏ thích phim' : 'Thích phim'}
+          aria-pressed={liked}
+          title={liked ? 'Bỏ thích' : 'Yêu thích'}
+          className="absolute top-1 right-1 z-30 h-6 px-1.5 rounded-full flex items-center gap-1 bg-black/60 backdrop-blur border border-white/20 hover:scale-110 active:scale-95 transition-transform"
         >
-          <span className="text-[13px] leading-none text-rose-400">♥</span>
-          <span className="text-[10px] font-bold tabular-nums">{formatLikeCount(likeCount)}</span>
-        </div>
+          <svg
+            width="11"
+            height="11"
+            viewBox="0 0 24 24"
+            fill={liked ? '#fb7185' : 'none'}
+            stroke={liked ? '#fb7185' : 'rgba(255, 255, 255, 0.9)'}
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            style={{
+              transition: 'all 0.3s',
+              filter: liked
+                ? 'drop-shadow(0 0 4px rgba(251,113,133,0.9))'
+                : 'none',
+            }}
+          >
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+          </svg>
+
+          <span className="text-[9px] font-bold text-white pr-0.5">
+            {displayLikeCount}
+          </span>
+        </button>
 
         {movie.season && (
           <span className="absolute top-2 left-2 max-w-[55%] truncate px-2 py-1 rounded-md bg-black/65 text-[9px] font-bold text-white">
@@ -555,6 +672,7 @@ export default function HomePage() {
     sync();
     window.addEventListener('savedMoviesChanged', sync);
     window.addEventListener('storage', sync);
+
     return () => {
       window.removeEventListener('savedMoviesChanged', sync);
       window.removeEventListener('storage', sync);
@@ -564,6 +682,7 @@ export default function HomePage() {
   const baseMovies = useMemo(() => {
     if (showSaved) return movies.filter((movie) => savedMovies.includes(movie.id));
     if (filter === 'Tất cả') return movies;
+
     return movies.filter((movie) =>
       Array.isArray(movie.tags) &&
       movie.tags.some((tag) => String(tag).toUpperCase().includes(filter.toUpperCase()))
@@ -573,6 +692,7 @@ export default function HomePage() {
   const filtered = useMemo(() => {
     const keyword = search.trim().toLowerCase();
     if (!keyword) return baseMovies;
+
     return baseMovies.filter((movie) => {
       const title = String(movie.title || '').toLowerCase();
       const original = String(movie.title_goc || '').toLowerCase();
@@ -647,6 +767,7 @@ export default function HomePage() {
           <div className="p-2 overflow-y-auto max-h-[calc(100vh-12rem)] no-scrollbar">
             {FILTERS.map((value) => {
               const active = !showSaved && filter === value;
+
               return (
                 <button
                   key={value}
@@ -674,11 +795,13 @@ export default function HomePage() {
             <span className="w-7 h-[2px] rounded-full bg-orange-400" />
             <p className="text-[9px] md:text-[10px] font-extrabold tracking-[0.2em] text-orange-400 uppercase">Movie Collection</p>
           </div>
+
           <div className="flex items-end justify-between gap-3">
             <div>
               <h1 className="text-[22px] md:text-3xl font-black tracking-tight text-white">Khám phá thế giới phim</h1>
               <p className="mt-1.5 text-[11px] md:text-sm text-slate-500">Thư viện phim dành riêng cho bạn.</p>
             </div>
+
             <div className="hidden md:flex items-center gap-2 rounded-xl bg-white/[0.035] px-3 py-2 border border-white/[0.06]">
               <span className="w-2 h-2 rounded-full bg-emerald-400" />
               <span className="text-[10px] text-slate-400">Kho phim đang hoạt động</span>
@@ -690,6 +813,7 @@ export default function HomePage() {
           <div className="flex gap-2.5">
             <div className="relative flex-1 min-w-0">
               <Icon name="search" size={19} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none" />
+
               <input
                 type="text"
                 value={search}
@@ -698,8 +822,13 @@ export default function HomePage() {
                 aria-label="Tìm kiếm phim"
                 className="w-full h-12 pl-11 pr-10 rounded-2xl bg-[#101a2b] border border-white/[0.07] text-sm text-white placeholder:text-slate-600 outline-none focus:border-orange-400/50 focus:ring-4 focus:ring-orange-400/[0.06] transition-all"
               />
+
               {search && (
-                <button onClick={() => setSearch('')} aria-label="Xóa tìm kiếm" className="absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center rounded-lg text-slate-500 hover:bg-white/10 hover:text-white">
+                <button
+                  onClick={() => setSearch('')}
+                  aria-label="Xóa tìm kiếm"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center rounded-lg text-slate-500 hover:bg-white/10 hover:text-white"
+                >
                   <Icon name="close" size={15} />
                 </button>
               )}
@@ -716,8 +845,11 @@ export default function HomePage() {
             >
               <Icon name="heart" size={17} />
               <span className="hidden sm:inline">Đã lưu</span>
+
               {savedMovies.length > 0 && (
-                <span className="min-w-5 h-5 flex items-center justify-center rounded-md bg-white/10 px-1 text-[9px]">{savedMovies.length}</span>
+                <span className="min-w-5 h-5 flex items-center justify-center rounded-md bg-white/10 px-1 text-[9px]">
+                  {savedMovies.length}
+                </span>
               )}
             </button>
           </div>
@@ -732,10 +864,12 @@ export default function HomePage() {
               </div>
               <span className="text-[9px] text-slate-600">Vuốt ngang để xem thêm</span>
             </div>
+
             <div className="overflow-x-auto no-scrollbar -mx-4 px-4">
               <div className="flex w-max gap-2 pb-1">
                 {FILTERS.map((value) => {
                   const active = filter === value;
+
                   return (
                     <button
                       key={value}
@@ -775,11 +909,13 @@ export default function HomePage() {
                 <div className="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl bg-orange-400/10 text-orange-400">
                   {showSaved ? <Icon name="heart" size={17} /> : search.trim() ? <Icon name="search" size={17} /> : <Icon name="film" size={17} />}
                 </div>
+
                 <div className="min-w-0">
                   <h2 className="text-sm md:text-base font-extrabold text-white truncate">{sectionTitle}</h2>
                   <p className="text-[9px] md:text-[10px] text-slate-500 mt-0.5">{filtered.length} bộ phim</p>
                 </div>
               </div>
+
               <span className="hidden md:flex items-center gap-1.5 text-[10px] text-slate-500">
                 <Icon name="grid" size={13} />
                 Danh sách phim
@@ -788,7 +924,7 @@ export default function HomePage() {
 
             {/* MOBILE: 2 CỘT, ẢNH NGANG */}
             <div className="md:hidden grid grid-cols-2 gap-x-3 gap-y-3">
-              {visibleItems.map((movie, index) => (
+              {visibleItems.map((movie) => (
                 <MobileMovieCard
                   key={movie.id}
                   movie={movie}
@@ -811,7 +947,11 @@ export default function HomePage() {
             </div>
 
             {hasMore && (
-              <div ref={sentinelRef} className="h-16 flex items-center justify-center gap-2 text-[10px] text-slate-500" aria-live="polite">
+              <div
+                ref={sentinelRef}
+                className="h-16 flex items-center justify-center gap-2 text-[10px] text-slate-500"
+                aria-live="polite"
+              >
                 <span className="w-4 h-4 rounded-full border-2 border-orange-400/20 border-t-orange-400 animate-spin" />
                 Đang tải thêm phim...
               </div>
@@ -833,9 +973,11 @@ export default function HomePage() {
             <div className="w-16 h-16 rounded-2xl bg-white/[0.04] flex items-center justify-center text-slate-600 mb-4">
               <Icon name={search.trim() ? 'search' : showSaved ? 'heart' : 'film'} size={30} />
             </div>
+
             <h3 className="text-sm font-bold text-slate-200">
               {search.trim() ? 'Không tìm thấy phim phù hợp' : showSaved ? 'Chưa có phim yêu thích' : 'Chưa có phim trong danh mục'}
             </h3>
+
             <p className="text-[11px] text-slate-500 mt-2 max-w-xs leading-relaxed">
               {search.trim()
                 ? `Không tìm thấy kết quả cho "${search}". Hãy thử từ khóa khác.`
@@ -843,8 +985,12 @@ export default function HomePage() {
                 ? 'Những bộ phim bạn lưu sẽ xuất hiện tại đây.'
                 : 'Danh mục này hiện chưa có phim.'}
             </p>
+
             {(search.trim() || showSaved || filter !== 'Tất cả') && (
-              <button onClick={resetFilters} className="mt-5 px-4 py-2.5 rounded-xl bg-orange-500/10 border border-orange-400/20 text-orange-400 text-xs font-bold hover:bg-orange-500 hover:text-white transition-colors">
+              <button
+                onClick={resetFilters}
+                className="mt-5 px-4 py-2.5 rounded-xl bg-orange-500/10 border border-orange-400/20 text-orange-400 text-xs font-bold hover:bg-orange-500 hover:text-white transition-colors"
+              >
                 Xem tất cả phim
               </button>
             )}
@@ -853,7 +999,10 @@ export default function HomePage() {
       </main>
 
       {selectedMovie && (
-        <MovieModal movie={selectedMovie} onClose={() => setSelectedMovie(null)} />
+        <MovieModal
+          movie={selectedMovie}
+          onClose={() => setSelectedMovie(null)}
+        />
       )}
     </div>
   );
