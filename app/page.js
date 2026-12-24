@@ -1,289 +1,185 @@
+
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
-
 import MovieCard from '@/components/MovieCard';
 import MovieModal from '@/components/MovieModal';
-
-import {
-  getImageKitSrcSet,
-  getImageKitUrl,
-} from '@/lib/imageOptimization';
-
+import { getImageKitUrl } from '@/lib/imageOptimization';
 import { useIncrementalList } from '@/lib/useIncrementalList';
 
-/* =====================================================
-   SVG ICON
-===================================================== */
+/* =========================================================
+   SVG ICONS
+========================================================= */
 
 function Icon({ name, size = 18, className = '' }) {
-  const paths = {
-    search: <>
-      <circle cx="11" cy="11" r="7" />
-      <path d="m20 20-4-4" />
-    </>,
-
-    close: <>
-      <path d="m18 6-12 12" />
-      <path d="m6 6 12 12" />
-    </>,
-
-    heart: <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" />,
-
-    flame: <path d="M12 22c4.4 0 7-3 7-7 0-3.5-2-6-5-9-.2 2.5-1.3 4-2.5 4.8C11.5 7.5 10 4.5 7 2 7.5 6 5 9 5 13c0 5.2 2.8 9 7 9Z" />,
-
-    play: <path d="m8 5 12 7-12 7V5Z" />,
-
-    clock: <>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 7v5l3 2" />
-    </>,
-
-    film: <>
-      <rect x="3" y="3" width="18" height="18" rx="2" />
-      <path d="M7 3v18M17 3v18M3 8h4M3 16h4M17 8h4M17 16h4" />
-    </>,
-
-    grid: <>
-      <rect x="3" y="3" width="7" height="7" rx="1.5" />
-      <rect x="14" y="3" width="7" height="7" rx="1.5" />
-      <rect x="3" y="14" width="7" height="7" rx="1.5" />
-      <rect x="14" y="14" width="7" height="7" rx="1.5" />
-    </>,
-
-    filter: <>
-      <path d="M4 6h16" />
-      <path d="M7 12h10" />
-      <path d="M10 18h4" />
-    </>,
-
-    arrow: <>
-      <path d="M5 12h14" />
-      <path d="m12 5 7 7-7 7" />
-    </>,
-
-    check: <path d="m5 12 4 4L19 6" />,
-
-    calendar: <>
-      <rect x="3" y="5" width="18" height="16" rx="2" />
-      <path d="M16 3v4M8 3v4M3 10h18" />
-    </>,
-
-    sparkle: <>
-      <path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" />
-      <path d="m19 14 1.1 2.9L23 18l-2.9 1.1L19 22l-1.1-2.9L15 18l2.9-1.1L19 14Z" />
-    </>,
+  const common = {
+    width: size,
+    height: size,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.8,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    className,
+    'aria-hidden': true,
   };
 
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-    >
-      {paths[name] || paths.film}
-    </svg>
-  );
+  const paths = {
+    search: (
+      <>
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-4-4" />
+      </>
+    ),
+    heart: (
+      <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />
+    ),
+    close: <path d="m18 6-12 12M6 6l12 12" />,
+    clock: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 2" />
+      </>
+    ),
+    play: <path d="m9 6 10 6-10 6V6Z" />,
+    arrow: <path d="M5 12h14m-6-6 6 6-6 6" />,
+    film: (
+      <>
+        <rect x="3" y="4" width="18" height="16" rx="2" />
+        <path d="M7 4v16M17 4v16M3 9h4m-4 6h4m10-6h4m-4 6h4" />
+      </>
+    ),
+    menu: (
+      <>
+        <path d="M4 6h16M4 12h16M4 18h16" />
+      </>
+    ),
+    flame: (
+      <path d="M12 22c4.4 0 7-3.2 7-7 0-3-1.7-5.5-4-8-.1 2-1.1 3.2-2 4-1-4-3-7-5-9 0 4-1 6-3 9-1.2 1.7-2 3.4-2 5 0 3.8 3 7 9 7Z" />
+    ),
+    check: <path d="m5 12 4 4L19 6" />,
+  };
+
+  return <svg {...common}>{paths[name] || paths.film}</svg>;
 }
 
-/* =====================================================
-   FILTERS
-===================================================== */
+/* =========================================================
+   IMAGE COMPONENT
+   - Không sử dụng srcSet để tránh ảnh bị tải sai nguồn.
+   - object-contain để không cắt mất poster.
+   - Có ảnh dự phòng khi URL lỗi.
+========================================================= */
 
-const FILTERS = [
-  'Tất cả',
-  'Hoàn Thành',
-  'Nữ Chính',
-  'Nam Chính',
-  'Tu Tiên',
-  'Vả mặt',
-  'Xuyên Không',
-  'Hài Hước',
-  'Tình Cảm',
-  'Main Có Não',
-  'Nghịch tập',
-  'Hệ Thống',
-  'Hiện Đại',
-  'Vô địch lưu',
-  'Xuyên Thư',
-  'Đô thị dị năng',
-  'Trọng sinh',
-  'Fantasy',
-  'Kinh Dị',
-  'Mạt thế',
-  'Võng du',
-  'Học đường',
-  'Võ hiệp',
-  'Vô hạn lưu',
-  '3D',
-  '2D',
-  'Huyền huyễn',
-  'Chiến đấu',
-  'Dị giới',
-];
-
-function readSavedMovies() {
-  try {
-    const saved = JSON.parse(
-      localStorage.getItem('savedMovies') || '[]'
-    );
-
-    return Array.isArray(saved) ? saved : [];
-  } catch {
-    return [];
-  }
-}
-
-/* =====================================================
-   SMART POSTER
-
-   - Khung hình luôn nằm ngang.
-   - Ảnh ngang: object-cover.
-   - Ảnh dọc: object-contain.
-   - Nền blur giúp khung ảnh không bị trống.
-===================================================== */
-
-function PosterFrame({
+function SafePoster({
   poster,
   title,
-  className = '',
   width = 640,
+  className = '',
+  imageClassName = '',
   loading = 'lazy',
-  sizes = '100vw',
+  quality = 85,
 }) {
   const [failed, setFailed] = useState(false);
-  const [landscape, setLandscape] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [poster]);
 
   if (!poster || failed) {
     return (
       <div
-        className={`
-          relative overflow-hidden
-          flex items-center justify-center
-          bg-[#111a2b] text-slate-600
-          ${className}
-        `}
+        className={`flex items-center justify-center bg-[#111b2c] text-slate-600 ${className}`}
       >
-        <Icon name="film" size={30} />
+        <Icon name="film" size={32} />
       </div>
     );
   }
 
-  const src = getImageKitUrl(poster, width, 80);
-
   return (
-    <div
-      className={`
-        relative overflow-hidden
-        bg-[#080e19]
-        ${className}
-      `}
-    >
-      {/* Background blurred */}
+    <div className={`relative overflow-hidden bg-[#0c1422] ${className}`}>
       <img
-        src={src}
-        alt=""
-        aria-hidden="true"
-        className="
-          absolute inset-0 w-full h-full
-          object-cover scale-125
-          blur-xl opacity-50
-        "
-      />
-
-      <div className="absolute inset-0 bg-black/25" />
-
-      {/* Main image */}
-      <img
-        src={src}
-        srcSet={getImageKitSrcSet(
-          poster,
-          [320, 480, 640, 960, 1280],
-          80
-        )}
-        sizes={sizes}
+        src={getImageKitUrl(poster, width, quality)}
         alt={title || 'Poster phim'}
         loading={loading}
         decoding="async"
+        draggable={false}
         onError={() => setFailed(true)}
-        onLoad={(event) => {
-          const image = event.currentTarget;
-
-          setLandscape(
-            image.naturalWidth >= image.naturalHeight * 1.15
-          );
-        }}
-        className={`
-          absolute inset-0 w-full h-full
-          transition-opacity duration-300
-          ${
-            landscape
-              ? 'object-cover'
-              : 'object-contain'
-          }
-        `}
+        className={`w-full h-full object-contain ${imageClassName}`}
       />
-
-      <div className="absolute inset-0 pointer-events-none bg-gradient-to-b from-black/[0.04] to-black/10" />
     </div>
   );
 }
 
-/* =====================================================
+/* =========================================================
    MOBILE MOVIE CARD
+   2 PHIM / 1 HÀNG - ẢNH NGANG 16:9
+========================================================= */
 
-   Giao diện riêng dành cho điện thoại.
-===================================================== */
-
-function MobileMovieCard({ movie, onClick, index }) {
+function MobileMovieCard({ movie, onClick }) {
   return (
     <button
       type="button"
       onClick={() => onClick(movie)}
-      aria-label={`Xem chi tiết ${movie.title}`}
       className="
-        group w-full
-        grid grid-cols-[116px_minmax(0,1fr)]
-        gap-3
-        p-2
-        rounded-2xl
-        text-left
-        bg-[#101a2b]
+        group w-full min-w-0 text-left
+        overflow-hidden rounded-2xl
+        bg-[#111a2a]
         border border-white/[0.055]
-        active:scale-[0.985]
-        hover:border-orange-400/25
+        shadow-[0_4px_15px_rgba(0,0,0,0.13)]
+        active:scale-[0.975]
         transition-all duration-200
       "
     >
-      {/* Landscape thumbnail */}
-      <div className="relative">
-        <PosterFrame
+      {/* ẢNH NGANG */}
+      <div className="relative aspect-video overflow-hidden bg-[#0a1220]">
+        <SafePoster
           poster={movie.poster}
           title={movie.title}
-          width={480}
-          sizes="116px"
-          className="w-full aspect-video rounded-xl"
+          width={640}
+          loading="lazy"
+          className="absolute inset-0 w-full h-full"
+          imageClassName="
+            transition-transform duration-500
+            group-hover:scale-[1.04]
+          "
         />
 
-        <div className="absolute bottom-1.5 left-1.5 flex items-center justify-center w-6 h-6 rounded-lg bg-black/65 backdrop-blur text-white">
-          <Icon name="play" size={12} />
+        {/* Lớp phủ nhẹ */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/25 to-transparent pointer-events-none" />
+
+        {/* Nút phát */}
+        <div className="
+          absolute bottom-2 right-2
+          w-7 h-7 rounded-lg
+          flex items-center justify-center
+          bg-black/60 backdrop-blur-md
+          border border-white/10
+          text-white
+        ">
+          <Icon name="play" size={13} />
         </div>
+
+        {movie.season && (
+          <div className="
+            absolute top-2 left-2
+            max-w-[75%] truncate
+            px-2 py-1 rounded-md
+            bg-black/65 backdrop-blur-md
+            text-[9px] font-bold text-white
+          ">
+            {movie.season}
+          </div>
+        )}
       </div>
 
-      {/* Movie information */}
-      <div className="min-w-0 flex flex-col justify-center py-0.5">
+      {/* THÔNG TIN */}
+      <div className="p-2.5">
         <h3 className="
-          text-[12px]
-          font-bold
-          leading-[1.5]
+          min-h-[34px]
+          text-[11px] font-bold
+          leading-[1.55]
           text-slate-100
           line-clamp-2
           group-hover:text-orange-300
@@ -293,42 +189,48 @@ function MobileMovieCard({ movie, onClick, index }) {
         </h3>
 
         {movie.title_goc && (
-          <p className="mt-1 text-[9px] text-slate-500 line-clamp-1">
+          <p className="mt-1 text-[9px] text-slate-500 truncate">
             {movie.title_goc}
           </p>
         )}
 
-        <div className="flex items-center flex-wrap gap-x-2.5 gap-y-1 mt-2">
-          {movie.total_duration && (
-            <span className="flex items-center gap-1 text-[9px] text-slate-400">
-              <Icon name="clock" size={11} />
-              {movie.total_duration}
-            </span>
-          )}
+        <div className="
+          flex items-center justify-between
+          gap-1 mt-2.5
+          pt-2 border-t border-white/[0.06]
+        ">
+          <span className="flex items-center gap-1 min-w-0 text-[9px] text-slate-400">
+            {movie.total_duration ? (
+              <>
+                <Icon name="clock" size={11} />
+                <span className="truncate">{movie.total_duration}</span>
+              </>
+            ) : (
+              <>
+                <Icon name="film" size={11} />
+                <span>Phim hoạt hình</span>
+              </>
+            )}
+          </span>
 
-          {movie.season && (
-            <span className="flex items-center gap-1 text-[9px] text-orange-300 font-semibold">
-              <Icon name="film" size={11} />
-              <span className="line-clamp-1">
-                {movie.season}
-              </span>
-            </span>
-          )}
+          <Icon
+            name="arrow"
+            size={13}
+            className="shrink-0 text-orange-400"
+          />
         </div>
 
         {Array.isArray(movie.tags) && movie.tags.length > 0 && (
-          <div className="flex items-center gap-1.5 mt-2 overflow-hidden">
-            {movie.tags.slice(0, 2).map((tag, i) => (
+          <div className="flex gap-1 mt-2 overflow-hidden">
+            {movie.tags.slice(0, 1).map((tag, index) => (
               <span
-                key={`${tag}-${i}`}
+                key={`${tag}-${index}`}
                 className="
-                  max-w-[85px]
-                  truncate
-                  px-1.5 py-1
-                  rounded-md
-                  bg-white/[0.045]
-                  text-[8px]
-                  text-slate-400
+                  max-w-full truncate
+                  px-2 py-1 rounded-md
+                  bg-orange-400/[0.09]
+                  text-orange-300
+                  text-[9px] font-medium
                 "
               >
                 {tag}
@@ -341,553 +243,265 @@ function MobileMovieCard({ movie, onClick, index }) {
   );
 }
 
-/* =====================================================
-   MOBILE FEATURED
-
-   Một banner ngang + hai thẻ phim ngang.
-===================================================== */
-
-function MobileFeatured({ movies, onSelect }) {
-  if (!movies?.length) return null;
-
-  const [featured, ...others] = movies;
-
-  return (
-    <section className="mb-7">
-      <div className="flex items-center justify-between mb-3.5">
-        <div className="flex items-center gap-2.5">
-          <div className="flex items-center justify-center w-8 h-8 rounded-xl bg-orange-400/10 text-orange-400">
-            <Icon name="flame" size={17} />
-          </div>
-
-          <div>
-            <h2 className="text-sm font-extrabold text-white">
-              Đề xuất hôm nay
-            </h2>
-            <p className="text-[9px] text-slate-500 mt-0.5">
-              Những bộ phim nổi bật
-            </p>
-          </div>
-        </div>
-
-        <Link
-          href="/lich-chieu"
-          className="flex items-center gap-1 text-[10px] font-bold text-slate-400"
-        >
-          Lịch chiếu
-          <Icon name="arrow" size={13} />
-        </Link>
-      </div>
-
-      {/* Main landscape banner */}
-      <button
-        type="button"
-        onClick={() => onSelect(featured)}
-        className="
-          relative block w-full
-          overflow-hidden rounded-2xl
-          border border-white/[0.08]
-          bg-[#111a2b]
-          text-left
-          active:scale-[0.99]
-          transition-transform
-        "
-      >
-        <div className="relative aspect-video">
-          <PosterFrame
-            poster={featured.poster}
-            title={featured.title}
-            width={960}
-            loading="eager"
-            sizes="100vw"
-            className="absolute inset-0 w-full h-full"
-          />
-
-          <div className="absolute inset-0 bg-gradient-to-t from-[#060b15] via-[#060b15]/20 to-transparent" />
-
-          <div className="absolute top-3 left-3">
-            <span className="flex items-center gap-1.5 rounded-lg bg-orange-500 px-2.5 py-1.5 text-[9px] font-black tracking-wide text-white shadow-lg shadow-orange-500/20">
-              <Icon name="flame" size={12} />
-              NỔI BẬT
-            </span>
-          </div>
-
-          <div className="absolute bottom-3 left-3 right-3">
-            <h3 className="text-base font-black text-white leading-tight line-clamp-2 drop-shadow-lg">
-              {featured.title}
-            </h3>
-
-            {featured.title_goc && (
-              <p className="mt-1 text-[9px] text-slate-300 line-clamp-1">
-                {featured.title_goc}
-              </p>
-            )}
-
-            <div className="mt-2.5 flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                {featured.total_duration && (
-                  <span className="flex items-center gap-1 text-[9px] text-slate-300">
-                    <Icon name="clock" size={11} />
-                    {featured.total_duration}
-                  </span>
-                )}
-
-                {featured.season && (
-                  <span className="text-[9px] font-bold text-orange-300">
-                    {featured.season}
-                  </span>
-                )}
-              </div>
-
-              <span className="flex items-center gap-1.5 text-[10px] font-bold text-white">
-                <Icon name="play" size={12} />
-                Chi tiết
-              </span>
-            </div>
-          </div>
-        </div>
-      </button>
-
-      {/* Two secondary movies */}
-      {others.length > 0 && (
-        <div className="grid grid-cols-2 gap-2.5 mt-3">
-          {others.map((movie) => (
-            <button
-              key={movie.id}
-              type="button"
-              onClick={() => onSelect(movie)}
-              className="
-                min-w-0 overflow-hidden
-                rounded-xl
-                bg-[#101a2b]
-                border border-white/[0.06]
-                text-left
-                active:scale-[0.98]
-                transition-transform
-              "
-            >
-              <PosterFrame
-                poster={movie.poster}
-                title={movie.title}
-                width={480}
-                sizes="50vw"
-                className="w-full aspect-video"
-              />
-
-              <div className="p-2.5">
-                <h3 className="text-[10px] font-bold text-slate-200 leading-snug line-clamp-2">
-                  {movie.title}
-                </h3>
-
-                {movie.season && (
-                  <p className="text-[9px] text-orange-300 mt-1 line-clamp-1">
-                    {movie.season}
-                  </p>
-                )}
-              </div>
-            </button>
-          ))}
-        </div>
-      )}
-    </section>
-  );
-}
-
-/* =====================================================
-   DESKTOP FEATURED
-===================================================== */
-
-function DesktopFeatured({ movies, onSelect }) {
-  if (!movies?.length) return null;
-
-  const [featured, ...others] = movies;
-
-  return (
-    <section className="mb-8">
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-orange-400/10 text-orange-400 flex items-center justify-center">
-            <Icon name="flame" size={19} />
-          </div>
-
-          <div>
-            <h2 className="text-base font-extrabold text-white">
-              Khám phá nổi bật
-            </h2>
-            <p className="text-[10px] text-slate-500 mt-0.5">
-              Những bộ phim đáng chú ý
-            </p>
-          </div>
-        </div>
-
-        <Link
-          href="/lich-chieu"
-          className="flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-orange-400 transition-colors"
-        >
-          Xem lịch chiếu
-          <Icon name="arrow" size={14} />
-        </Link>
-      </div>
-
-      <div className="grid grid-cols-[minmax(0,1.75fr)_minmax(220px,1fr)] gap-4">
-        {/* Large feature */}
-        <button
-          type="button"
-          onClick={() => onSelect(featured)}
-          className="
-            group relative overflow-hidden
-            rounded-3xl bg-[#111a2b]
-            border border-white/[0.07]
-            text-left
-            aspect-video
-          "
-        >
-          <PosterFrame
-            poster={featured.poster}
-            title={featured.title}
-            width={1280}
-            loading="eager"
-            sizes="(min-width: 768px) 70vw, 100vw"
-            className="absolute inset-0 w-full h-full transition-transform duration-700 group-hover:scale-105"
-          />
-
-          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
-
-          <div className="absolute top-5 left-5 px-3 py-1.5 rounded-lg bg-orange-500 text-[10px] font-black text-white flex items-center gap-1.5">
-            <Icon name="flame" size={13} />
-            NỔI BẬT
-          </div>
-
-          <div className="absolute bottom-0 left-0 right-0 p-7">
-            <h3 className="text-2xl xl:text-3xl font-black text-white line-clamp-2">
-              {featured.title}
-            </h3>
-
-            {featured.title_goc && (
-              <p className="text-xs text-slate-300 mt-2 line-clamp-1">
-                {featured.title_goc}
-              </p>
-            )}
-
-            <div className="flex items-center gap-3 mt-3 text-xs text-slate-300">
-              {featured.total_duration && (
-                <span className="flex items-center gap-1.5">
-                  <Icon name="clock" size={14} />
-                  {featured.total_duration}
-                </span>
-              )}
-              {featured.season && (
-                <span className="text-orange-300 font-semibold">
-                  {featured.season}
-                </span>
-              )}
-            </div>
-
-            <span className="inline-flex items-center gap-2 mt-4 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-slate-950 group-hover:bg-orange-400 group-hover:text-white transition-colors">
-              <Icon name="play" size={14} />
-              Khám phá phim
-            </span>
-          </div>
-        </button>
-
-        {/* Secondary features */}
-        <div className="grid grid-rows-2 gap-4">
-          {others.map((movie) => (
-            <button
-              key={movie.id}
-              type="button"
-              onClick={() => onSelect(movie)}
-              className="
-                group flex min-w-0 items-center gap-3
-                p-2.5 rounded-2xl
-                bg-[#101a2b]
-                border border-white/[0.06]
-                text-left
-                hover:border-orange-400/25
-                transition-all
-              "
-            >
-              <PosterFrame
-                poster={movie.poster}
-                title={movie.title}
-                width={480}
-                sizes="180px"
-                className="w-[44%] shrink-0 aspect-video rounded-xl"
-              />
-
-              <div className="min-w-0">
-                <h3 className="text-xs font-bold text-slate-200 line-clamp-3 group-hover:text-orange-300 transition-colors">
-                  {movie.title}
-                </h3>
-
-                {movie.season && (
-                  <p className="text-[10px] text-orange-300 mt-2 line-clamp-1">
-                    {movie.season}
-                  </p>
-                )}
-
-                <span className="inline-flex items-center gap-1 mt-3 text-[10px] text-slate-500">
-                  <Icon name="play" size={11} />
-                  Xem chi tiết
-                </span>
-              </div>
-            </button>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* =====================================================
-   MAIN PAGE
-===================================================== */
+/* =========================================================
+   MAIN HOMEPAGE
+========================================================= */
 
 export default function HomePage() {
   const [movies, setMovies] = useState([]);
   const [loading, setLoading] = useState(true);
-
   const [filter, setFilter] = useState('Tất cả');
   const [showSaved, setShowSaved] = useState(false);
   const [savedMovies, setSavedMovies] = useState([]);
-
   const [search, setSearch] = useState('');
   const [selectedMovie, setSelectedMovie] = useState(null);
 
-  /* FETCH */
-
+  /* LẤY DANH SÁCH PHIM */
   useEffect(() => {
-    const controller = new AbortController();
+    let mounted = true;
 
-    async function loadMovies() {
-      try {
-        const response = await fetch('/api/movies', {
-          signal: controller.signal,
-        });
-
+    fetch('/api/movies')
+      .then((response) => {
         if (!response.ok) {
-          throw new Error('Không thể tải phim.');
+          throw new Error('Không thể tải danh sách phim');
         }
-
-        const data = await response.json();
-
-        setMovies(
-          Array.isArray(data.movies) ? data.movies : []
-        );
-      } catch (error) {
-        if (error.name !== 'AbortError') {
-          console.error(error);
-        }
-      } finally {
-        if (!controller.signal.aborted) {
+        return response.json();
+      })
+      .then((data) => {
+        if (mounted) {
+          setMovies(Array.isArray(data.movies) ? data.movies : []);
           setLoading(false);
         }
-      }
-    }
-
-    loadMovies();
-
-    return () => controller.abort();
-  }, []);
-
-  /* SAVED MOVIES */
-
-  useEffect(() => {
-    const sync = () => {
-      setSavedMovies(readSavedMovies());
-    };
-
-    sync();
-
-    window.addEventListener('savedMoviesChanged', sync);
-    window.addEventListener('storage', sync);
+      })
+      .catch(() => {
+        if (mounted) {
+          setMovies([]);
+          setLoading(false);
+        }
+      });
 
     return () => {
-      window.removeEventListener('savedMoviesChanged', sync);
-      window.removeEventListener('storage', sync);
+      mounted = false;
     };
   }, []);
 
-  /* FILTER */
+  /* LẤY PHIM ĐÃ LƯU */
+  useEffect(() => {
+    const readSaved = () => {
+      try {
+        const saved = JSON.parse(
+          localStorage.getItem('savedMovies') || '[]'
+        );
 
-  const baseMovies = useMemo(() => {
+        setSavedMovies(Array.isArray(saved) ? saved : []);
+      } catch {
+        setSavedMovies([]);
+      }
+    };
+
+    readSaved();
+
+    window.addEventListener('savedMoviesChanged', readSaved);
+    window.addEventListener('storage', readSaved);
+
+    return () => {
+      window.removeEventListener('savedMoviesChanged', readSaved);
+      window.removeEventListener('storage', readSaved);
+    };
+  }, []);
+
+  /* DANH SÁCH THỂ LOẠI */
+  const filters = [
+    'Tất cả',
+    'Hoàn Thành',
+    'Nữ Chính',
+    'Nam Chính',
+    'Tu Tiên',
+    'Vả mặt',
+    'Xuyên Không',
+    'Hài Hước',
+    'Tình Cảm',
+    'Main Có Não',
+    'Nghịch tập',
+    'Hệ Thống',
+    'Hiện Đại',
+    'Vô địch lưu',
+    'Xuyên Thư',
+    'Đô thị dị năng',
+    'Trọng sinh',
+    'Fantasy',
+    'Kinh Dị',
+    'Mạt thế',
+    'Võng du',
+    'Học đường',
+    'Võ hiệp',
+    'Vô hạn lưu',
+    '3D',
+    '2D',
+    'Huyền huyễn',
+    'Chiến đấu',
+    'Dị giới',
+  ];
+
+  /* LỌC PHIM */
+  const base = useMemo(() => {
     if (showSaved) {
       return movies.filter((movie) =>
         savedMovies.includes(movie.id)
       );
     }
 
-    if (filter === 'Tất cả') return movies;
+    if (filter === 'Tất cả') {
+      return movies;
+    }
 
-    return movies.filter((movie) =>
-      Array.isArray(movie.tags) &&
-      movie.tags.some((tag) =>
+    return movies.filter((movie) => {
+      if (!Array.isArray(movie.tags)) return false;
+
+      return movie.tags.some((tag) =>
         String(tag).toUpperCase().includes(filter.toUpperCase())
-      )
-    );
-  }, [movies, showSaved, savedMovies, filter]);
+      );
+    });
+  }, [movies, savedMovies, showSaved, filter]);
 
-  /* SEARCH */
-
+  /* TÌM KIẾM */
   const filtered = useMemo(() => {
     const keyword = search.trim().toLowerCase();
 
-    if (!keyword) return baseMovies;
+    if (!keyword) return base;
 
-    return baseMovies.filter((movie) => {
-      const title = String(movie.title || '').toLowerCase();
-      const original = String(movie.title_goc || '').toLowerCase();
-
+    return base.filter((movie) => {
       return (
-        title.includes(keyword) ||
-        original.includes(keyword)
+        movie.title?.toLowerCase().includes(keyword) ||
+        movie.title_goc?.toLowerCase().includes(keyword)
       );
     });
-  }, [baseMovies, search]);
+  }, [base, search]);
 
-  /* FEATURED */
+  const featured = filtered[0];
+  const sideMovies = filtered.slice(1, 3);
+  const newest = filtered;
 
-  const showSpotlight =
-    !showSaved &&
-    !search.trim() &&
-    filtered.length > 0;
-
-  const spotlightMovies = showSpotlight
-    ? filtered.slice(0, 3)
-    : [];
-
-  const gridMovies = showSpotlight
-    ? filtered.slice(3)
-    : filtered;
-
-  /* INCREMENTAL LIST */
-
+  /* TẢI THÊM PHIM */
   const {
-    visibleItems,
-    sentinelRef,
-    hasMore,
-    visibleCount,
-    totalCount,
+    visibleItems: visibleFiltered,
+    sentinelRef: movieListSentinelRef,
+    hasMore: hasMoreMovies,
+    visibleCount: visibleMovieCount,
+    totalCount: totalMovieCount,
   } = useIncrementalList(
-    gridMovies,
-    `${filter}|${showSaved}|${search}|${showSpotlight}`
+    filtered,
+    `${filter}|${showSaved}|${search}`
   );
 
-  /* HANDLERS */
-
-  const handleFilter = (value) => {
+  const handleFilterClick = (value) => {
     setFilter(value);
     setShowSaved(false);
   };
 
-  const handleSaved = () => {
-    setShowSaved((value) => !value);
+  const handleSavedClick = () => {
+    setShowSaved((previous) => !previous);
   };
-
-  const resetFilters = () => {
-    setFilter('Tất cả');
-    setSearch('');
-    setShowSaved(false);
-  };
-
-  const sectionTitle = search.trim()
-    ? 'Kết quả tìm kiếm'
-    : showSaved
-    ? 'Phim đã lưu'
-    : filter === 'Tất cả'
-    ? 'Tất cả phim'
-    : `Thể loại: ${filter}`;
 
   /* LOADING */
-
   if (loading) {
     return (
-      <div className="max-w-[1800px] mx-auto px-4 py-6 md:px-8">
-        <div className="h-7 w-52 rounded-lg bg-white/[0.06] animate-pulse mb-6" />
-
-        <div className="space-y-3 md:grid md:grid-cols-4 md:gap-4 md:space-y-0">
-          {Array.from({ length: 8 }).map((_, i) => (
+      <div className="catalog-shell w-full px-4 py-6 md:px-8 md:py-10">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+          {Array.from({ length: 8 }).map((_, index) => (
             <div
-              key={i}
-              className="h-24 md:h-auto md:aspect-[2/3] rounded-2xl bg-[#111a2b] animate-pulse"
-            />
+              key={index}
+              className="overflow-hidden rounded-2xl bg-[#111a2a] border border-white/[0.04]"
+            >
+              <div className="aspect-video bg-[#192438] animate-pulse" />
+              <div className="p-3 space-y-2">
+                <div className="h-3 w-4/5 rounded bg-[#192438] animate-pulse" />
+                <div className="h-2 w-2/5 rounded bg-[#192438] animate-pulse" />
+              </div>
+            </div>
           ))}
         </div>
       </div>
     );
   }
 
-  /* MAIN */
-
   return (
-    <div className="catalog-shell max-w-[1800px] mx-auto md:flex md:gap-6 md:px-5 md:py-6 xl:px-8">
+    <div className="catalog-shell md:flex md:gap-7 md:px-6 md:py-5 xl:px-8">
 
-      {/* ==========================================
-          DESKTOP SIDEBAR
-      ========================================== */}
+      {/* =====================================================
+          SIDEBAR PC - GIỮ NGUYÊN
+      ===================================================== */}
 
-      <aside className="hidden md:block w-[225px] lg:w-[250px] shrink-0">
+      <aside className="hidden md:block w-64 lg:w-[280px] shrink-0">
         <div className="
-          sticky top-24
-          max-h-[calc(100vh-7rem)]
-          overflow-hidden
-          rounded-2xl
-          border border-white/[0.07]
-          bg-[#0c1424]/90
-          backdrop-blur-xl
+          sticky top-20
+          card-bg rounded-2xl p-3
+          max-h-[calc(100vh-6rem)]
+          overflow-y-auto no-scrollbar
         ">
-          <div className="flex items-center gap-2.5 px-4 py-4 border-b border-white/[0.06]">
-            <div className="w-8 h-8 rounded-xl bg-orange-400/10 text-orange-400 flex items-center justify-center">
-              <Icon name="grid" size={16} />
-            </div>
+          <div className="
+            flex items-center gap-2
+            px-3 py-2 mb-2
+            border-b border-[#1e293b]
+          ">
+            <Icon name="menu" size={15} className="text-amber-400" />
 
-            <div>
-              <h2 className="text-xs font-extrabold text-white">
-                THỂ LOẠI PHIM
-              </h2>
-              <p className="text-[9px] text-slate-500 mt-0.5">
-                Khám phá danh mục
-              </p>
-            </div>
+            <h2 className="
+              text-xs font-bold
+              text-slate-300 tracking-wider
+            ">
+              THỂ LOẠI PHIM
+            </h2>
           </div>
 
-          <div className="p-2 overflow-y-auto max-h-[calc(100vh-12rem)] no-scrollbar">
-            {FILTERS.map((value) => {
-              const active =
-                !showSaved && filter === value;
+          <div className="space-y-0.5">
+            {filters.map((value) => {
+              const active = !showSaved && filter === value;
 
               return (
                 <button
                   key={value}
-                  onClick={() => handleFilter(value)}
+                  onClick={() => handleFilterClick(value)}
                   className={`
-                    relative w-full flex items-center gap-3
-                    px-3 py-2.5 rounded-xl mb-0.5
-                    text-left text-xs font-medium
-                    transition-all
+                    group w-full text-left
+                    px-3 py-2.5 rounded-xl
+                    text-xs font-medium
+                    relative overflow-hidden
+                    transition-all duration-300
                     ${
                       active
-                        ? 'bg-orange-400/[0.12] text-orange-300'
-                        : 'text-slate-400 hover:bg-white/[0.045] hover:text-white'
+                        ? 'bg-gradient-to-r from-rose-500 to-orange-500 text-white font-bold shadow-[0_4px_16px_rgba(251,113,133,0.35)] -translate-y-0.5'
+                        : 'text-slate-400 hover:bg-[#1e293b] hover:text-slate-100'
                     }
                   `}
                 >
-                  {active && (
-                    <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-full bg-orange-400" />
-                  )}
-
                   <span className={`
-                    w-1.5 h-1.5 rounded-full
-                    ${active ? 'bg-orange-400' : 'bg-slate-700'}
+                    absolute left-0 top-1/2
+                    -translate-y-1/2 w-1
+                    rounded-r-full bg-white
+                    transition-all duration-300
+                    ${active ? 'h-5 opacity-100' : 'h-0 opacity-0'}
                   `} />
 
-                  <span className="flex-1">
-                    {value}
-                  </span>
+                  <span className="relative z-10 flex items-center gap-2">
+                    <span className={`
+                      text-amber-300 transition-all duration-300
+                      ${active
+                        ? 'w-3 opacity-100'
+                        : 'w-0 opacity-0 -translate-x-2'}
+                    `}>
+                      ▸
+                    </span>
 
-                  {active && (
-                    <Icon name="check" size={13} />
-                  )}
+                    <span className="flex-1">{value}</span>
+
+                    {active && (
+                      <span className="
+                        w-1.5 h-1.5 rounded-full
+                        bg-white animate-pulse
+                      " />
+                    )}
+                  </span>
                 </button>
               );
             })}
@@ -895,71 +509,48 @@ export default function HomePage() {
         </div>
       </aside>
 
-      {/* ==========================================
+      {/* =====================================================
           MAIN CONTENT
-      ========================================== */}
+      ===================================================== */}
 
-      <main className="flex-1 min-w-0 px-4 pt-5 pb-10 md:px-0 md:pt-0">
+      <main className="
+        flex-1 min-w-0
+        px-3 pt-4 pb-8
+        sm:px-4
+        md:p-0
+      ">
 
-        {/* HEADER */}
+        {/* SEARCH + SAVED */}
+        <section className="anim-fadeInUp d-1 mb-5 md:mb-6">
+          <div className="flex gap-2">
 
-        <section className="mb-5 md:mb-6">
-          <div className="flex items-center gap-2 mb-2">
-            <span className="w-7 h-[2px] rounded-full bg-orange-400" />
-            <p className="text-[9px] md:text-[10px] font-extrabold tracking-[0.2em] text-orange-400 uppercase">
-              Movie Collection
-            </p>
-          </div>
-
-          <div className="flex items-end justify-between gap-3">
-            <div>
-              <h1 className="text-[22px] md:text-3xl font-black tracking-tight text-white">
-                Khám phá thế giới phim
-              </h1>
-
-              <p className="mt-1.5 text-[11px] md:text-sm text-slate-500">
-                Thư viện phim dành riêng cho bạn.
-              </p>
-            </div>
-
-            <div className="hidden md:flex items-center gap-2 rounded-xl bg-white/[0.035] px-3 py-2 border border-white/[0.06]">
-              <span className="w-2 h-2 rounded-full bg-emerald-400" />
-              <span className="text-[10px] text-slate-400">
-                Kho phim đang hoạt động
-              </span>
-            </div>
-          </div>
-        </section>
-
-        {/* SEARCH */}
-
-        <section className="mb-5 md:mb-6">
-          <div className="flex gap-2.5">
+            {/* SEARCH */}
             <div className="relative flex-1 min-w-0">
-              <Icon
-                name="search"
-                size={19}
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 pointer-events-none"
-              />
-
               <input
-                type="text"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Tìm tên phim hoặc tên gốc..."
+                placeholder="Tìm kiếm phim, diễn viên, nội dung..."
                 aria-label="Tìm kiếm phim"
                 className="
                   w-full h-12
+                  rounded-2xl card-bg
                   pl-11 pr-10
-                  rounded-2xl
-                  bg-[#101a2b]
-                  border border-white/[0.07]
-                  text-sm text-white
-                  placeholder:text-slate-600
-                  outline-none
-                  focus:border-orange-400/50
-                  focus:ring-4 focus:ring-orange-400/[0.06]
-                  transition-all
+                  text-sm text-slate-100
+                  placeholder:text-slate-500
+                  focus:outline-none
+                  focus:border-rose-400/50
+                  transition-colors
+                "
+              />
+
+              <Icon
+                name="search"
+                size={18}
+                className="
+                  absolute left-4 top-1/2
+                  -translate-y-1/2
+                  text-slate-400
+                  pointer-events-none
                 "
               />
 
@@ -967,36 +558,53 @@ export default function HomePage() {
                 <button
                   onClick={() => setSearch('')}
                   aria-label="Xóa tìm kiếm"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center rounded-lg text-slate-500 hover:bg-white/10 hover:text-white"
+                  className="
+                    absolute right-3 top-1/2
+                    -translate-y-1/2
+                    w-7 h-7 rounded-full
+                    bg-[#1e293b]
+                    flex items-center justify-center
+                    text-slate-400
+                    hover:text-rose-300
+                  "
                 >
-                  <Icon name="close" size={15} />
+                  <Icon name="close" size={14} />
                 </button>
               )}
             </div>
 
+            {/* SAVED */}
             <button
-              onClick={handleSaved}
-              aria-pressed={showSaved}
+              onClick={handleSavedClick}
+              aria-label="Phim đã lưu"
               className={`
-                h-12 px-3.5 sm:px-4
-                rounded-2xl flex items-center gap-2
-                border text-xs font-bold
-                active:scale-95 transition-all
+                h-12 px-3 sm:px-4
+                rounded-2xl
+                flex items-center justify-center gap-2
+                text-sm font-bold
+                btn-tap transition-all duration-300
                 ${
                   showSaved
-                    ? 'bg-gradient-to-r from-orange-500 to-rose-500 border-transparent text-white'
-                    : 'bg-[#101a2b] border-white/[0.07] text-slate-300 hover:border-orange-400/30'
+                    ? 'bg-gradient-to-r from-rose-500 to-orange-500 text-white shadow-[0_0_20px_rgba(251,113,133,0.3)]'
+                    : 'card-bg text-slate-300 hover:text-rose-300'
                 }
               `}
             >
-              <Icon name="heart" size={17} />
+              <Icon
+                name="heart"
+                size={18}
+                className={showSaved ? 'fill-white' : ''}
+              />
 
-              <span className="hidden sm:inline">
-                Đã lưu
-              </span>
+              <span className="hidden sm:inline">Đã lưu</span>
 
               {savedMovies.length > 0 && (
-                <span className="min-w-5 h-5 flex items-center justify-center rounded-md bg-white/10 px-1 text-[9px]">
+                <span className={`
+                  text-[10px] px-1.5 py-0.5 rounded-full
+                  ${showSaved
+                    ? 'bg-white/25 text-white'
+                    : 'bg-rose-500/20 text-rose-300'}
+                `}>
                   {savedMovies.length}
                 </span>
               )}
@@ -1004,141 +612,319 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* ==========================================
-            MOBILE FILTERS
-        ========================================== */}
+        {/* =====================================================
+            KHÁM PHÁ NỔI BẬT - MOBILE
+            Ảnh phụ chuyển sang ngang, bỏ srcSet.
+        ===================================================== */}
 
-        {!showSaved && !search.trim() && (
-          <section className="mb-6 md:hidden">
+        {!showSaved && !search && featured && (
+          <section className="anim-fadeInUp d-2 mb-6 md:hidden">
+
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
-                <Icon name="filter" size={16} className="text-orange-400" />
-                <h2 className="text-xs font-bold text-white">
-                  Thể loại
+                <span className="
+                  w-7 h-7 rounded-lg
+                  bg-orange-500/10
+                  flex items-center justify-center
+                  text-orange-400
+                ">
+                  <Icon name="flame" size={16} />
+                </span>
+
+                <h2 className="text-sm font-bold text-slate-100">
+                  Khám phá nổi bật
                 </h2>
               </div>
 
-              <span className="text-[9px] text-slate-600">
-                Vuốt ngang để xem thêm
-              </span>
+              <Link
+                href="/lich-chieu"
+                className="
+                  flex items-center gap-1
+                  text-[11px] text-slate-400
+                  hover:text-orange-300
+                "
+              >
+                Lịch chiếu
+                <Icon name="arrow" size={12} />
+              </Link>
             </div>
 
-            <div className="overflow-x-auto no-scrollbar -mx-4 px-4">
-              <div className="flex w-max gap-2 pb-1">
-                {FILTERS.map((value) => {
-                  const active = filter === value;
+            <div className="grid grid-cols-3 gap-2.5">
 
-                  return (
-                    <button
-                      key={value}
-                      onClick={() => handleFilter(value)}
-                      className={`
-                        flex items-center gap-1.5
-                        whitespace-nowrap
-                        px-3.5 py-2
-                        rounded-xl border
-                        text-[10px] font-semibold
-                        active:scale-95
-                        transition-all
-                        ${
-                          active
-                            ? 'bg-orange-500 border-orange-500 text-white'
-                            : 'bg-[#101a2b] border-white/[0.07] text-slate-400'
-                        }
-                      `}
-                    >
-                      {active && (
-                        <Icon name="check" size={11} />
-                      )}
-                      {value}
-                    </button>
-                  );
-                })}
-              </div>
+              {/* ẢNH LỚN */}
+              <button
+                type="button"
+                onClick={() => setSelectedMovie(featured)}
+                className="
+                  col-span-2 row-span-2
+                  relative overflow-hidden
+                  rounded-2xl
+                  bg-[#101a2b]
+                  border border-white/[0.06]
+                  text-left group
+                  min-h-[220px]
+                "
+              >
+                <SafePoster
+                  poster={featured.poster}
+                  title={featured.title}
+                  width={960}
+                  loading="eager"
+                  className="absolute inset-0 w-full h-full"
+                  imageClassName="object-contain"
+                />
+
+                <div className="
+                  absolute inset-0
+                  bg-gradient-to-t
+                  from-black via-black/65 to-black/5
+                  pointer-events-none
+                " />
+
+                <div className="
+                  absolute top-3 left-3
+                  flex items-center gap-1
+                  px-2 py-1 rounded-lg
+                  bg-gradient-to-r from-rose-500 to-orange-500
+                  text-white text-[9px] font-black
+                  shadow-lg
+                ">
+                  <Icon name="flame" size={11} />
+                  HOT
+                </div>
+
+                <div className="
+                  absolute inset-x-0 bottom-0
+                  p-3
+                ">
+                  <h3 className="
+                    text-sm font-black
+                    text-white leading-tight
+                    line-clamp-2 mb-1.5
+                  ">
+                    {featured.title}
+                  </h3>
+
+                  {featured.title_goc && (
+                    <p className="
+                      text-[9px] text-slate-300
+                      line-clamp-1 mb-2
+                    ">
+                      {featured.title_goc}
+                    </p>
+                  )}
+
+                  <div className="
+                    flex items-center gap-2
+                    text-[9px] text-slate-300
+                    mb-2.5
+                  ">
+                    {featured.total_duration && (
+                      <span className="
+                        flex items-center gap-1
+                        text-amber-300 font-bold
+                      ">
+                        <Icon name="clock" size={11} />
+                        {featured.total_duration}
+                      </span>
+                    )}
+
+                    {featured.season && (
+                      <span className="text-rose-300 font-bold">
+                        {featured.season}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="
+                    flex items-center justify-center gap-2
+                    w-full py-2 rounded-xl
+                    bg-white/15 backdrop-blur-md
+                    border border-white/20
+                    text-white text-[11px] font-bold
+                    group-hover:bg-white/25
+                    transition-colors
+                  ">
+                    <Icon name="play" size={13} />
+                    Xem ngay
+                  </div>
+                </div>
+              </button>
+
+              {/* 2 ẢNH PHỤ - KHÔNG CÒN SRCSET */}
+              {sideMovies.map((movie) => (
+                <button
+                  key={movie.id}
+                  type="button"
+                  onClick={() => setSelectedMovie(movie)}
+                  className="
+                    relative min-w-0
+                    overflow-hidden
+                    rounded-2xl
+                    bg-[#101a2b]
+                    border border-white/[0.06]
+                    text-left group
+                  "
+                >
+                  <div className="relative aspect-[4/3] overflow-hidden bg-[#0c1422]">
+                    <SafePoster
+                      poster={movie.poster}
+                      title={movie.title}
+                      width={480}
+                      loading="lazy"
+                      quality={85}
+                      className="absolute inset-0 w-full h-full"
+                      imageClassName="
+                        object-contain
+                        transition-transform duration-500
+                        group-hover:scale-105
+                      "
+                    />
+
+                    <div className="
+                      absolute inset-0
+                      bg-gradient-to-t from-black/80 via-transparent to-transparent
+                      pointer-events-none
+                    " />
+
+                    <div className="
+                      absolute bottom-0 inset-x-0
+                      p-2
+                    ">
+                      <h3 className="
+                        text-[10px] font-bold
+                        text-white leading-tight
+                        line-clamp-2
+                      ">
+                        {movie.title}
+                      </h3>
+                    </div>
+                  </div>
+                </button>
+              ))}
             </div>
           </section>
         )}
 
-        {/* ==========================================
-            FEATURED - MOBILE
-        ========================================== */}
+        {/* =====================================================
+            PHIM MỚI CẬP NHẬT - MOBILE
+        ===================================================== */}
 
-        {showSpotlight && (
-          <div className="md:hidden">
-            <MobileFeatured
-              movies={spotlightMovies}
-              onSelect={setSelectedMovie}
-            />
-          </div>
-        )}
+        {!showSaved && !search && newest.length > 0 && (
+          <section className="mt-6 mb-6 anim-fadeInUp d-3 md:hidden">
 
-        {/* ==========================================
-            FEATURED - DESKTOP
-        ========================================== */}
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <span className="
+                  w-7 h-7 rounded-lg
+                  bg-sky-500/10
+                  flex items-center justify-center
+                  text-sky-400
+                ">
+                  <Icon name="clock" size={15} />
+                </span>
 
-        {showSpotlight && (
-          <div className="hidden md:block">
-            <DesktopFeatured
-              movies={spotlightMovies}
-              onSelect={setSelectedMovie}
-            />
-          </div>
-        )}
-
-        {/* ==========================================
-            MOVIE LIST
-        ========================================== */}
-
-        {gridMovies.length > 0 && (
-          <section>
-            <div className="flex items-center justify-between gap-3 mb-3.5 md:mb-4">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl bg-orange-400/10 text-orange-400">
-                  {showSaved ? (
-                    <Icon name="heart" size={17} />
-                  ) : search.trim() ? (
-                    <Icon name="search" size={17} />
-                  ) : (
-                    <Icon name="film" size={17} />
-                  )}
-                </div>
-
-                <div className="min-w-0">
-                  <h2 className="text-sm md:text-base font-extrabold text-white truncate">
-                    {sectionTitle}
-                  </h2>
-
-                  <p className="text-[9px] md:text-[10px] text-slate-500 mt-0.5">
-                    {filtered.length} bộ phim
-                  </p>
-                </div>
+                <h2 className="text-sm font-bold text-slate-100">
+                  Mới cập nhật
+                </h2>
               </div>
 
-              <span className="hidden md:flex items-center gap-1.5 text-[10px] text-slate-500">
-                <Icon name="grid" size={13} />
-                Danh sách phim
+              <span className="text-[10px] text-slate-500">
+                {newest.length} phim
               </span>
             </div>
 
-            {/* MOBILE: HORIZONTAL MOVIE CARDS */}
-
-            <div className="md:hidden flex flex-col gap-2.5">
-              {visibleItems.map((movie, index) => (
+            <div className="grid grid-cols-2 gap-3">
+              {newest.slice(0, 4).map((movie) => (
                 <MobileMovieCard
-                  key={movie.id}
+                  key={`new-${movie.id}`}
                   movie={movie}
-                  index={index}
+                  onClick={setSelectedMovie}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* =====================================================
+            GRID TẤT CẢ PHIM
+            MOBILE: 2 CỘT
+            PC: GIỮ NGUYÊN MOVIECARD
+        ===================================================== */}
+
+        {filtered.length > 0 && (
+          <section className="mt-6 anim-fadeInUp d-5 md:mt-0">
+
+            {/* TIÊU ĐỀ PC */}
+            <div className="hidden md:flex items-center justify-between mb-4">
+              <h2 className="text-sm font-bold text-slate-200">
+                {search.trim()
+                  ? `Kết quả cho "${search}" (${filtered.length})`
+                  : showSaved
+                    ? `Đã lưu (${savedMovies.length})`
+                    : filter === 'Tất cả'
+                      ? 'Phim mới cập nhật'
+                      : `Thể loại: ${filter}`}
+              </h2>
+
+              <span className="text-[11px] text-slate-500">
+                {filtered.length} phim
+              </span>
+            </div>
+
+            {/* TIÊU ĐỀ MOBILE */}
+            <div className="md:hidden flex items-center justify-between mb-3">
+
+              <div>
+                <h2 className="text-[15px] font-extrabold text-slate-100">
+                  {search.trim()
+                    ? 'Kết quả tìm kiếm'
+                    : showSaved
+                      ? 'Phim đã lưu'
+                      : filter === 'Tất cả'
+                        ? 'Tất cả phim'
+                        : filter}
+                </h2>
+
+                <p className="text-[10px] text-slate-500 mt-1">
+                  {filtered.length} phim được tìm thấy
+                </p>
+              </div>
+
+              <div className="
+                px-2.5 py-1.5 rounded-lg
+                bg-[#151f31]
+                border border-white/[0.05]
+                text-[10px] text-slate-400
+              ">
+                2 cột
+              </div>
+            </div>
+
+            {/* MOBILE GRID - CARD RIÊNG */}
+            <div className="
+              md:hidden
+              grid grid-cols-2
+              gap-x-3 gap-y-4
+            ">
+              {visibleFiltered.map((movie) => (
+                <MobileMovieCard
+                  key={`mobile-${movie.id}`}
+                  movie={movie}
                   onClick={setSelectedMovie}
                 />
               ))}
             </div>
 
-            {/* DESKTOP: ORIGINAL MOVIE GRID */}
-
-            <div className="hidden md:grid grid-cols-3 lg:grid-cols-4 gap-3 lg:gap-4">
-              {visibleItems.map((movie, index) => (
+            {/* PC GRID - GIỮ NGUYÊN */}
+            <div className="
+              hidden md:grid
+              grid-cols-3 lg:grid-cols-4
+              gap-3
+            ">
+              {visibleFiltered.map((movie, index) => (
                 <MovieCard
-                  key={movie.id}
+                  key={`desktop-${movie.id}`}
                   movie={movie}
                   index={index}
                   priority={index < 4}
@@ -1147,79 +933,109 @@ export default function HomePage() {
               ))}
             </div>
 
-            {/* LOAD MORE */}
-
-            {hasMore && (
+            {/* TẢI THÊM */}
+            {hasMoreMovies && (
               <div
-                ref={sentinelRef}
-                className="h-16 flex items-center justify-center gap-2 text-[10px] text-slate-500"
+                ref={movieListSentinelRef}
+                className="
+                  h-14 flex items-center justify-center
+                  text-[11px] text-slate-500
+                "
                 aria-live="polite"
               >
-                <span className="w-4 h-4 rounded-full border-2 border-orange-400/20 border-t-orange-400 animate-spin" />
-                Đang tải thêm phim...
+                <span className="flex items-center gap-2">
+                  <span className="
+                    w-4 h-4 rounded-full
+                    border-2 border-slate-600
+                    border-t-orange-400
+                    animate-spin
+                  " />
+                  Đang tải thêm phim...
+                </span>
               </div>
             )}
 
-            {!hasMore && totalCount > 0 && (
-              <div className="flex justify-center mt-6">
-                <span className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.03] border border-white/[0.06] text-[9px] text-slate-500">
-                  <Icon name="check" size={12} className="text-emerald-400" />
-                  Đã hiển thị {visibleCount}/{totalCount} phim
-                </span>
-              </div>
+            {!hasMoreMovies && totalMovieCount > 30 && (
+              <p className="
+                text-center text-[10px]
+                text-slate-600 mt-6
+              ">
+                Đã hiển thị {visibleMovieCount}/{totalMovieCount} phim
+              </p>
             )}
           </section>
         )}
 
-        {/* ==========================================
-            EMPTY STATE
-        ========================================== */}
+        {/* =====================================================
+            KHÔNG CÓ KẾT QUẢ
+        ===================================================== */}
 
         {filtered.length === 0 && (
           <div className="
-            flex flex-col items-center
-            justify-center text-center
-            py-16 px-5
-            rounded-3xl
-            bg-[#101a2b]/70
-            border border-white/[0.05]
+            flex flex-col items-center justify-center
+            text-center py-20
+            anim-fadeInUp
           ">
-            <div className="w-16 h-16 rounded-2xl bg-white/[0.04] flex items-center justify-center text-slate-600 mb-4">
+            <div className="
+              w-20 h-20 rounded-3xl
+              bg-[#151f31]
+              border border-white/[0.05]
+              flex items-center justify-center
+              text-slate-600 mb-5
+            ">
               <Icon
-                name={search.trim() ? 'search' : showSaved ? 'heart' : 'film'}
-                size={30}
+                name={search.trim() ? 'search' : 'film'}
+                size={34}
               />
             </div>
 
-            <h3 className="text-sm font-bold text-slate-200">
+            <h3 className="text-sm font-bold text-slate-300 mb-2">
               {search.trim()
-                ? 'Không tìm thấy phim phù hợp'
+                ? 'Không tìm thấy phim'
                 : showSaved
-                ? 'Chưa có phim yêu thích'
-                : 'Chưa có phim trong danh mục'}
+                  ? 'Chưa có phim đã lưu'
+                  : 'Chưa có phim nào'}
             </h3>
 
-            <p className="text-[11px] text-slate-500 mt-2 max-w-xs leading-relaxed">
+            <p className="
+              max-w-[260px]
+              text-[11px] leading-relaxed
+              text-slate-500
+            ">
               {search.trim()
-                ? `Không tìm thấy kết quả cho "${search}". Hãy thử từ khóa khác.`
+                ? `Không có phim nào khớp với "${search}". Hãy thử từ khóa khác.`
                 : showSaved
-                ? 'Những bộ phim bạn lưu sẽ xuất hiện tại đây.'
-                : 'Danh mục này hiện chưa có phim.'}
+                  ? 'Nhấn biểu tượng trái tim trên poster để lưu phim yêu thích.'
+                  : 'Danh sách phim hiện đang trống.'}
             </p>
 
-            {(search.trim() || showSaved || filter !== 'Tất cả') && (
+            {(search || showSaved || filter !== 'Tất cả') && (
               <button
-                onClick={resetFilters}
-                className="mt-5 px-4 py-2.5 rounded-xl bg-orange-500/10 border border-orange-400/20 text-orange-400 text-xs font-bold hover:bg-orange-500 hover:text-white transition-colors"
+                onClick={() => {
+                  setSearch('');
+                  setShowSaved(false);
+                  setFilter('Tất cả');
+                }}
+                className="
+                  mt-5 px-5 py-2.5
+                  rounded-xl
+                  bg-gradient-to-r from-rose-500 to-orange-500
+                  text-white text-xs font-bold
+                  shadow-lg shadow-orange-500/10
+                  active:scale-95 transition
+                "
               >
                 Xem tất cả phim
               </button>
             )}
           </div>
         )}
+
       </main>
 
-      {/* MOVIE MODAL */}
+      {/* =====================================================
+          MODAL CHI TIẾT PHIM
+      ===================================================== */}
 
       {selectedMovie && (
         <MovieModal
@@ -1227,6 +1043,7 @@ export default function HomePage() {
           onClose={() => setSelectedMovie(null)}
         />
       )}
+
     </div>
   );
 }
