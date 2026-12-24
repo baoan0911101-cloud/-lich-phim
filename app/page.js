@@ -104,6 +104,36 @@ function readSavedMovies() {
   }
 }
 
+function getMovieUpdatedDate(movie) {
+  const value =
+    movie?.updated_at ??
+    movie?.updatedAt ??
+    movie?.ngay_cap_nhat ??
+    movie?.ngayCapNhat ??
+    movie?.last_updated ??
+    movie?.date_updated ??
+    movie?.updated_date ??
+    movie?.created_at ??
+    movie?.createdAt ??
+    movie?.published_at;
+
+  if (value === null || value === undefined || value === '') return '';
+
+  const date = typeof value === 'number'
+    ? new Date(value < 1000000000000 ? value * 1000 : value)
+    : new Date(value);
+
+  if (!Number.isNaN(date.getTime())) {
+    return date.toLocaleDateString('vi-VN', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+    });
+  }
+
+  return String(value);
+}
+
 /* =====================================================
    SMART POSTER
 ===================================================== */
@@ -162,13 +192,23 @@ function PosterFrame({
    Hai cột trên điện thoại: ảnh ngang phía trên, thông tin phía dưới.
 ===================================================== */
 
-function MobileMovieCard({ movie, onClick, index }) {
+function MobileMovieCard({ movie, onClick, onToggleSave, isSaved }) {
+  const updatedDate = getMovieUpdatedDate(movie);
+
   return (
-    <button
-      type="button"
+    <div
+      role="button"
+      tabIndex={0}
       onClick={() => onClick(movie)}
+      onKeyDown={(event) => {
+        if (event.target !== event.currentTarget) return;
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          onClick(movie);
+        }
+      }}
       aria-label={`Xem chi tiết ${movie.title}`}
-      className="group w-full min-w-0 overflow-hidden rounded-xl text-left bg-[#101a2b] border border-white/[0.055] active:scale-[0.98] transition-all duration-200"
+      className="group w-full min-w-0 overflow-hidden rounded-xl text-left bg-[#101a2b] border border-white/[0.055] active:scale-[0.98] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400/70"
     >
       <div className="relative w-full aspect-video overflow-hidden bg-[#080e19]">
         <PosterFrame
@@ -179,11 +219,31 @@ function MobileMovieCard({ movie, onClick, index }) {
           className="absolute inset-0 w-full h-full"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent pointer-events-none" />
-        <div className="absolute bottom-2 right-2 w-7 h-7 rounded-lg bg-black/65 backdrop-blur flex items-center justify-center text-white">
+
+        <div className="absolute bottom-2 right-2 w-7 h-7 rounded-lg bg-black/65 backdrop-blur flex items-center justify-center text-white pointer-events-none">
           <Icon name="play" size={13} />
         </div>
+
+        <button
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation();
+            onToggleSave(movie);
+          }}
+          onKeyDown={(event) => event.stopPropagation()}
+          aria-label={isSaved ? `Bỏ lưu ${movie.title}` : `Lưu ${movie.title}`}
+          aria-pressed={isSaved}
+          className={`absolute top-2 right-2 z-10 w-8 h-8 rounded-full backdrop-blur-md flex items-center justify-center border transition-all active:scale-90 ${
+            isSaved
+              ? 'bg-rose-500/95 border-rose-300/40 text-white'
+              : 'bg-black/65 border-white/15 text-white hover:bg-black/85'
+          }`}
+        >
+          <Icon name="heart" size={16} className={isSaved ? 'fill-current' : ''} />
+        </button>
+
         {movie.season && (
-          <span className="absolute top-2 left-2 max-w-[85%] truncate px-2 py-1 rounded-md bg-black/65 text-[9px] font-bold text-white">
+          <span className="absolute top-2 left-2 max-w-[65%] truncate px-2 py-1 rounded-md bg-black/65 text-[9px] font-bold text-white">
             {movie.season}
           </span>
         )}
@@ -212,25 +272,19 @@ function MobileMovieCard({ movie, onClick, index }) {
               Phim
             </span>
           )}
-          <span className="ml-auto text-orange-400">
+          <span className="ml-auto text-orange-400 pointer-events-none">
             <Icon name="arrow" size={12} />
           </span>
         </div>
 
-        {Array.isArray(movie.tags) && movie.tags.length > 0 && (
-          <div className="flex gap-1 mt-2 overflow-hidden">
-            {movie.tags.slice(0, 1).map((tag, i) => (
-              <span
-                key={`${tag}-${i}`}
-                className="truncate max-w-full px-1.5 py-1 rounded-md bg-white/[0.045] text-[8px] text-slate-400"
-              >
-                {tag}
-              </span>
-            ))}
+        {updatedDate && (
+          <div className="flex items-center gap-1.5 mt-2 text-[9px] text-slate-500">
+            <Icon name="calendar" size={11} />
+            <span>Cập nhật {updatedDate}</span>
           </div>
         )}
       </div>
-    </button>
+    </div>
   );
 }
 
@@ -525,6 +579,21 @@ export default function HomePage() {
 
   const handleSaved = () => setShowSaved((value) => !value);
 
+  const toggleSavedMovie = (movie) => {
+    const current = readSavedMovies();
+    const next = current.includes(movie.id)
+      ? current.filter((id) => id !== movie.id)
+      : [...current, movie.id];
+
+    try {
+      localStorage.setItem('savedMovies', JSON.stringify(next));
+      setSavedMovies(next);
+      window.dispatchEvent(new Event('savedMoviesChanged'));
+    } catch (error) {
+      console.error('Không thể cập nhật danh sách phim đã lưu:', error);
+    }
+  };
+
   const resetFilters = () => {
     setFilter('Tất cả');
     setSearch('');
@@ -715,8 +784,9 @@ export default function HomePage() {
                 <MobileMovieCard
                   key={movie.id}
                   movie={movie}
-                  index={index}
                   onClick={setSelectedMovie}
+                  onToggleSave={toggleSavedMovie}
+                  isSaved={savedMovies.includes(movie.id)}
                 />
               ))}
             </div>
