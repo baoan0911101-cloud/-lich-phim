@@ -259,9 +259,9 @@ function MobileMovieCard({ movie, onClick }) {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent pointer-events-none" />
 
-        {/* LƯỢT TIM — đặt ở góc trên bên trái poster */}
+        {/* TIM + LƯỢT TIM — góc trên bên phải poster, không thêm nút lưu/play */}
         <div
-          className="absolute top-2 left-2 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/70 px-2.5 py-1.5 text-white shadow-lg backdrop-blur-md pointer-events-none"
+          className="absolute top-2 right-2 z-10 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/70 px-2.5 py-1.5 text-white shadow-lg backdrop-blur-md pointer-events-none"
           aria-label={`${formatLikeCount(likeCount)} lượt tim`}
         >
           <span className="text-[13px] leading-none text-rose-400">♥</span>
@@ -269,7 +269,7 @@ function MobileMovieCard({ movie, onClick }) {
         </div>
 
         {movie.season && (
-          <span className="absolute top-2 right-2 max-w-[55%] truncate px-2 py-1 rounded-md bg-black/65 text-[9px] font-bold text-white">
+          <span className="absolute top-2 left-2 max-w-[55%] truncate px-2 py-1 rounded-md bg-black/65 text-[9px] font-bold text-white">
             {movie.season}
           </span>
         )}
@@ -298,9 +298,6 @@ function MobileMovieCard({ movie, onClick }) {
               Phim
             </span>
           )}
-          <span className="ml-auto text-orange-400 pointer-events-none">
-            <Icon name="arrow" size={12} />
-          </span>
         </div>
 
         {updatedDate && (
