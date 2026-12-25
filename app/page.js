@@ -131,7 +131,8 @@ function getMovieUpdatedDate(movie) {
   ];
 
   const value = candidates.find(
-    (item) => item !== null &&
+    (item) =>
+      item !== null &&
       item !== undefined &&
       item !== ''
   );
@@ -142,7 +143,7 @@ function getMovieUpdatedDate(movie) {
 
   let date;
 
-  // Xử lý timestamp dạng số
+  // Timestamp dạng số
   if (typeof value === 'number') {
     date = new Date(
       value < 1000000000000
@@ -151,7 +152,7 @@ function getMovieUpdatedDate(movie) {
     );
   }
 
-  // Xử lý ngày dạng YYYY-MM-DD để tránh lệch ngày do UTC
+  // Ngày YYYY-MM-DD: tránh lệch ngày do UTC
   else if (
     typeof value === 'string' &&
     /^\d{4}-\d{2}-\d{2}$/.test(value.trim())
@@ -169,7 +170,6 @@ function getMovieUpdatedDate(movie) {
     date = new Date(value);
   }
 
-  // Ngày không hợp lệ
   if (!date || Number.isNaN(date.getTime())) {
     return String(value);
   }
@@ -179,7 +179,6 @@ function getMovieUpdatedDate(movie) {
   const yesterday = new Date(today);
   yesterday.setDate(today.getDate() - 1);
 
-  // So sánh theo ngày tại múi giờ của người xem
   const isSameDay = (a, b) => {
     return (
       a.getFullYear() === b.getFullYear() &&
@@ -196,12 +195,46 @@ function getMovieUpdatedDate(movie) {
     return 'Hôm qua';
   }
 
-  // Ngày cũ hơn
   return date.toLocaleDateString('vi-VN', {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
   });
+}
+
+/* =====================================================
+   UPDATED DATE BADGE
+   Hôm nay: Hồng - cam
+   Hôm qua: Vàng cam
+   Ngày cũ: Xám
+===================================================== */
+
+function UpdatedDate({ movie, className = '' }) {
+  const updatedDate = getMovieUpdatedDate(movie);
+
+  if (!updatedDate) return null;
+
+  let colorClass = '';
+
+  if (updatedDate === 'Hôm nay') {
+    colorClass =
+      'bg-gradient-to-r from-rose-500 to-orange-500 text-white border-transparent shadow-[0_3px_12px_rgba(251,113,133,0.25)]';
+  } else if (updatedDate === 'Hôm qua') {
+    colorClass =
+      'bg-amber-400/10 text-amber-300 border-amber-400/20';
+  } else {
+    colorClass =
+      'bg-white/[0.045] text-slate-400 border-white/[0.07]';
+  }
+
+  return (
+    <span
+      className={`inline-flex w-fit items-center gap-1.5 rounded-full border px-2 py-1 text-[9px] font-bold leading-none whitespace-nowrap ${colorClass} ${className}`}
+    >
+      <Icon name="calendar" size={11} />
+      <span>Cập nhật {updatedDate}</span>
+    </span>
+  );
 }
 
 /* =====================================================
@@ -314,6 +347,7 @@ function PosterFrame({
         onError={() => setFailed(true)}
         onLoad={(event) => {
           const image = event.currentTarget;
+
           setLandscape(
             image.naturalWidth >= image.naturalHeight * 1.15
           );
@@ -335,9 +369,8 @@ function PosterFrame({
 ===================================================== */
 
 function MobileMovieCard({ movie, onClick }) {
-  const updatedDate = getMovieUpdatedDate(movie);
-
   const [liked, setLiked] = useState(false);
+
   const [likeCount, setLikeCount] = useState(
     () => getMovieLikeCount(movie)
   );
@@ -345,6 +378,7 @@ function MobileMovieCard({ movie, onClick }) {
   // Đọc trạng thái tim
   useEffect(() => {
     const saved = readSavedMovies();
+
     setLiked(saved.includes(movie.id));
   }, [movie.id]);
 
@@ -352,6 +386,7 @@ function MobileMovieCard({ movie, onClick }) {
   useEffect(() => {
     const handleChange = () => {
       const saved = readSavedMovies();
+
       setLiked(saved.includes(movie.id));
     };
 
@@ -410,8 +445,8 @@ function MobileMovieCard({ movie, onClick }) {
         (id) => id !== movie.id
       );
     } else {
-      // Loại bỏ ID cũ nếu có, sau đó thêm vào cuối.
-      // Danh sách hiển thị sẽ đảo thứ tự để phim mới tim lên đầu.
+      // Phim vừa thích được đưa xuống cuối danh sách lưu.
+      // Phần hiển thị sẽ đảo thứ tự để phim mới tim lên đầu.
       newSaved = [
         ...saved.filter((id) => id !== movie.id),
         movie.id,
@@ -553,12 +588,7 @@ function MobileMovieCard({ movie, onClick }) {
           )}
         </div>
 
-        {updatedDate && (
-          <div className="flex items-center gap-1.5 mt-2 text-[9px] text-slate-500">
-            <Icon name="calendar" size={11} />
-            <span>Cập nhật {updatedDate}</span>
-          </div>
-        )}
+        <UpdatedDate movie={movie} className="mt-2" />
       </div>
     </div>
   );
@@ -573,8 +603,6 @@ function MobileFeatured({ movies, onSelect }) {
 
   const [featured, ...others] = movies;
 
-  const featuredDate = getMovieUpdatedDate(featured);
-
   return (
     <section className="mb-7">
       <div className="flex items-center justify-between mb-3.5">
@@ -587,6 +615,7 @@ function MobileFeatured({ movies, onSelect }) {
             <h2 className="text-sm font-extrabold text-white">
               Đề xuất hôm nay
             </h2>
+
             <p className="text-[9px] text-slate-500 mt-0.5">
               Những bộ phim nổi bật
             </p>
@@ -621,7 +650,7 @@ function MobileFeatured({ movies, onSelect }) {
           <div className="absolute inset-0 bg-gradient-to-t from-[#060b15] via-[#060b15]/20 to-transparent" />
 
           <div className="absolute top-3 left-3">
-            <span className="flex items-center gap-1.5 rounded-lg bg-orange-500 px-2.5 py-1.5 text-[9px] font-black tracking-wide text-white shadow-lg shadow-orange-500/20">
+            <span className="flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-rose-500 to-orange-500 px-2.5 py-1.5 text-[9px] font-black tracking-wide text-white shadow-lg shadow-orange-500/20">
               <Icon name="flame" size={12} />
               NỔI BẬT
             </span>
@@ -653,12 +682,7 @@ function MobileFeatured({ movies, onSelect }) {
                   </span>
                 )}
 
-                {featuredDate && (
-                  <span className="flex items-center gap-1 text-[9px] text-slate-300">
-                    <Icon name="calendar" size={11} />
-                    Cập nhật {featuredDate}
-                  </span>
-                )}
+                <UpdatedDate movie={featured} />
               </div>
 
               <span className="flex items-center gap-1.5 text-[10px] font-bold text-white">
@@ -674,8 +698,6 @@ function MobileFeatured({ movies, onSelect }) {
       {others.length > 0 && (
         <div className="grid grid-cols-2 gap-2.5 mt-3">
           {others.map((movie) => {
-            const updatedDate = getMovieUpdatedDate(movie);
-
             return (
               <button
                 key={movie.id}
@@ -702,12 +724,10 @@ function MobileFeatured({ movies, onSelect }) {
                     </p>
                   )}
 
-                  {updatedDate && (
-                    <p className="flex items-center gap-1 text-[9px] text-slate-500 mt-1.5">
-                      <Icon name="calendar" size={10} />
-                      Cập nhật {updatedDate}
-                    </p>
-                  )}
+                  <UpdatedDate
+                    movie={movie}
+                    className="mt-1.5"
+                  />
                 </div>
               </button>
             );
@@ -727,8 +747,6 @@ function DesktopFeatured({ movies, onSelect }) {
 
   const [featured, ...others] = movies;
 
-  const featuredDate = getMovieUpdatedDate(featured);
-
   return (
     <section className="mb-8">
       <div className="flex items-center justify-between mb-4">
@@ -741,6 +759,7 @@ function DesktopFeatured({ movies, onSelect }) {
             <h2 className="text-base font-extrabold text-white">
               Khám phá nổi bật
             </h2>
+
             <p className="text-[10px] text-slate-500 mt-0.5">
               Những bộ phim đáng chú ý
             </p>
@@ -774,7 +793,7 @@ function DesktopFeatured({ movies, onSelect }) {
 
           <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
 
-          <div className="absolute top-5 left-5 px-3 py-1.5 rounded-lg bg-orange-500 text-[10px] font-black text-white flex items-center gap-1.5">
+          <div className="absolute top-5 left-5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-rose-500 to-orange-500 text-[10px] font-black text-white flex items-center gap-1.5 shadow-lg shadow-rose-500/20">
             <Icon name="flame" size={13} />
             NỔI BẬT
           </div>
@@ -804,12 +823,7 @@ function DesktopFeatured({ movies, onSelect }) {
                 </span>
               )}
 
-              {featuredDate && (
-                <span className="flex items-center gap-1.5 text-slate-400">
-                  <Icon name="calendar" size={13} />
-                  Cập nhật {featuredDate}
-                </span>
-              )}
+              <UpdatedDate movie={featured} />
             </div>
 
             <span className="inline-flex items-center gap-2 mt-4 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-slate-950 group-hover:bg-orange-400 group-hover:text-white transition-colors">
@@ -822,8 +836,6 @@ function DesktopFeatured({ movies, onSelect }) {
         {/* PHIM PHỤ */}
         <div className="grid grid-rows-2 gap-4">
           {others.map((movie) => {
-            const updatedDate = getMovieUpdatedDate(movie);
-
             return (
               <button
                 key={movie.id}
@@ -850,12 +862,10 @@ function DesktopFeatured({ movies, onSelect }) {
                     </p>
                   )}
 
-                  {updatedDate && (
-                    <p className="flex items-center gap-1 text-[9px] text-slate-500 mt-2">
-                      <Icon name="calendar" size={11} />
-                      Cập nhật {updatedDate}
-                    </p>
-                  )}
+                  <UpdatedDate
+                    movie={movie}
+                    className="mt-2"
+                  />
 
                   <span className="inline-flex items-center gap-1 mt-3 text-[10px] text-slate-500">
                     <Icon name="play" size={11} />
@@ -1073,6 +1083,7 @@ export default function HomePage() {
               <h2 className="text-xs font-extrabold text-white">
                 THỂ LOẠI PHIM
               </h2>
+
               <p className="text-[9px] text-slate-500 mt-0.5">
                 Khám phá danh mục
               </p>
@@ -1138,6 +1149,7 @@ export default function HomePage() {
 
             <div className="hidden md:flex items-center gap-2 rounded-xl bg-white/[0.035] px-3 py-2 border border-white/[0.06]">
               <span className="w-2 h-2 rounded-full bg-emerald-400" />
+
               <span className="text-[10px] text-slate-400">
                 Kho phim đang hoạt động
               </span>
@@ -1180,7 +1192,7 @@ export default function HomePage() {
               aria-pressed={showSaved}
               className={`h-12 px-3.5 sm:px-4 rounded-2xl flex items-center gap-2 border text-xs font-bold active:scale-95 transition-all ${
                 showSaved
-                  ? 'bg-gradient-to-r from-orange-500 to-rose-500 border-transparent text-white'
+                  ? 'bg-gradient-to-r from-rose-500 to-orange-500 border-transparent text-white shadow-[0_0_20px_rgba(251,113,133,0.3)]'
                   : 'bg-[#101a2b] border-white/[0.07] text-slate-300 hover:border-orange-400/30'
               }`}
             >
@@ -1231,7 +1243,7 @@ export default function HomePage() {
                       onClick={() => handleFilter(value)}
                       className={`flex items-center gap-1.5 whitespace-nowrap px-3.5 py-2 rounded-xl border text-[10px] font-semibold active:scale-95 transition-all ${
                         active
-                          ? 'bg-orange-500 border-orange-500 text-white'
+                          ? 'bg-gradient-to-r from-rose-500 to-orange-500 border-transparent text-white shadow-md shadow-rose-500/20'
                           : 'bg-[#101a2b] border-white/[0.07] text-slate-400'
                       }`}
                     >
@@ -1383,7 +1395,7 @@ export default function HomePage() {
             {(search.trim() || showSaved || filter !== 'Tất cả') && (
               <button
                 onClick={resetFilters}
-                className="mt-5 px-4 py-2.5 rounded-xl bg-orange-500/10 border border-orange-400/20 text-orange-400 text-xs font-bold hover:bg-orange-500 hover:text-white transition-colors"
+                className="mt-5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-rose-500/10 to-orange-500/10 border border-orange-400/20 text-orange-400 text-xs font-bold hover:from-rose-500 hover:to-orange-500 hover:text-white transition-colors"
               >
                 Xem tất cả phim
               </button>
