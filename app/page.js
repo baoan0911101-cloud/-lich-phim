@@ -204,9 +204,6 @@ function getMovieUpdatedDate(movie) {
 
 /* =====================================================
    UPDATED DATE BADGE
-   Hôm nay: Hồng - cam
-   Hôm qua: Vàng cam
-   Ngày cũ: Xám
 ===================================================== */
 
 function UpdatedDate({ movie, className = '' }) {
@@ -214,25 +211,36 @@ function UpdatedDate({ movie, className = '' }) {
 
   if (!updatedDate) return null;
 
-  let colorClass = '';
-
+  // Chỉ tô màu Hôm nay và Hôm qua
   if (updatedDate === 'Hôm nay') {
-    colorClass =
-      'bg-gradient-to-r from-rose-500 to-orange-500 text-white border-transparent shadow-[0_3px_12px_rgba(251,113,133,0.25)]';
-  } else if (updatedDate === 'Hôm qua') {
-    colorClass =
-      'bg-amber-400/10 text-amber-300 border-amber-400/20';
-  } else {
-    colorClass =
-      'bg-white/[0.045] text-slate-400 border-white/[0.07]';
+    return (
+      <span
+        className={`inline-flex w-fit items-center gap-1.5 rounded-full border border-transparent bg-gradient-to-r from-rose-500 to-orange-500 px-2 py-1 text-[9px] font-bold leading-none text-white shadow-[0_3px_12px_rgba(251,113,133,0.25)] whitespace-nowrap ${className}`}
+      >
+        <Icon name="calendar" size={11} />
+        Cập nhật Hôm nay
+      </span>
+    );
   }
 
+  if (updatedDate === 'Hôm qua') {
+    return (
+      <span
+        className={`inline-flex w-fit items-center gap-1.5 rounded-full border border-amber-400/20 bg-amber-400/10 px-2 py-1 text-[9px] font-bold leading-none text-amber-300 whitespace-nowrap ${className}`}
+      >
+        <Icon name="calendar" size={11} />
+        Cập nhật Hôm qua
+      </span>
+    );
+  }
+
+  // Ngày cũ: chỉ chữ xám bình thường
   return (
     <span
-      className={`inline-flex w-fit items-center gap-1.5 rounded-full border px-2 py-1 text-[9px] font-bold leading-none whitespace-nowrap ${colorClass} ${className}`}
+      className={`inline-flex items-center gap-1.5 text-[9px] text-slate-500 ${className}`}
     >
       <Icon name="calendar" size={11} />
-      <span>Cập nhật {updatedDate}</span>
+      Cập nhật {updatedDate}
     </span>
   );
 }
