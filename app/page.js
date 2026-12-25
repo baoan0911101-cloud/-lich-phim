@@ -138,7 +138,7 @@ function getMovieUpdatedDate(movie) {
   );
 
   if (value === undefined) {
-    return '';
+    return null;
   }
 
   let date;
@@ -171,7 +171,10 @@ function getMovieUpdatedDate(movie) {
   }
 
   if (!date || Number.isNaN(date.getTime())) {
-    return String(value);
+    return {
+      label: String(value),
+      type: 'date',
+    };
   }
 
   const today = new Date();
@@ -188,59 +191,69 @@ function getMovieUpdatedDate(movie) {
   };
 
   if (isSameDay(date, today)) {
-    return 'Hôm nay';
+    return {
+      label: 'Hôm nay',
+      type: 'today',
+    };
   }
 
   if (isSameDay(date, yesterday)) {
-    return 'Hôm qua';
+    return {
+      label: 'Hôm qua',
+      type: 'yesterday',
+    };
   }
 
-  return date.toLocaleDateString('vi-VN', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  });
+  return {
+    label: date.toLocaleDateString('vi-VN', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+    }),
+    type: 'date',
+  };
 }
 
 /* =====================================================
-   UPDATED DATE BADGE
+   UPDATED DATE
+   Chỉ tô màu phần ngày, không tô chữ "Cập nhật"
 ===================================================== */
 
 function UpdatedDate({ movie, className = '' }) {
-  const updatedDate = getMovieUpdatedDate(movie);
+  const updated = getMovieUpdatedDate(movie);
 
-  if (!updatedDate) return null;
+  if (!updated) return null;
 
-  // Chỉ tô màu Hôm nay và Hôm qua
-  if (updatedDate === 'Hôm nay') {
-    return (
-      <span
-        className={`inline-flex w-fit items-center gap-1.5 rounded-full border border-transparent bg-gradient-to-r from-rose-500 to-orange-500 px-2 py-1 text-[9px] font-bold leading-none text-white shadow-[0_3px_12px_rgba(251,113,133,0.25)] whitespace-nowrap ${className}`}
-      >
-        <Icon name="calendar" size={11} />
-        Cập nhật Hôm nay
-      </span>
-    );
-  }
+  const badgeStyle = {
+    today:
+      'bg-emerald-500/15 text-emerald-400 border border-emerald-400/25',
 
-  if (updatedDate === 'Hôm qua') {
-    return (
-      <span
-        className={`inline-flex w-fit items-center gap-1.5 rounded-full border border-amber-400/20 bg-amber-400/10 px-2 py-1 text-[9px] font-bold leading-none text-amber-300 whitespace-nowrap ${className}`}
-      >
-        <Icon name="calendar" size={11} />
-        Cập nhật Hôm qua
-      </span>
-    );
-  }
+    yesterday:
+      'bg-orange-500/15 text-orange-400 border border-orange-400/25',
 
-  // Ngày cũ: chỉ chữ xám bình thường
+    date:
+      'bg-white/[0.06] text-slate-400 border border-white/[0.08]',
+  };
+
   return (
-    <span
-      className={`inline-flex items-center gap-1.5 text-[9px] text-slate-500 ${className}`}
-    >
-      <Icon name="calendar" size={11} />
-      Cập nhật {updatedDate}
+    <span className={`inline-flex items-center gap-1.5 ${className}`}>
+      <Icon
+        name="calendar"
+        size={11}
+        className="shrink-0 opacity-70"
+      />
+
+      <span className="text-slate-500">
+        Cập nhật
+      </span>
+
+      <span
+        className={`inline-flex items-center px-2 py-0.5 rounded-full text-[9px] font-bold leading-none whitespace-nowrap ${
+          badgeStyle[updated.type] || badgeStyle.date
+        }`}
+      >
+        {updated.label}
+      </span>
     </span>
   );
 }
@@ -372,8 +385,6 @@ function PosterFrame({
 
 /* =====================================================
    MOBILE MOVIE CARD
-   Hai cột trên điện thoại: ảnh ngang phía trên.
-   Tính năng tim giống PC.
 ===================================================== */
 
 function MobileMovieCard({ movie, onClick }) {
@@ -454,7 +465,7 @@ function MobileMovieCard({ movie, onClick }) {
       );
     } else {
       // Phim vừa thích được đưa xuống cuối danh sách lưu.
-      // Phần hiển thị sẽ đảo thứ tự để phim mới tim lên đầu.
+      // Phần hiển thị sẽ đưa phim mới tim lên đầu.
       newSaved = [
         ...saved.filter((id) => id !== movie.id),
         movie.id,
@@ -596,7 +607,10 @@ function MobileMovieCard({ movie, onClick }) {
           )}
         </div>
 
-        <UpdatedDate movie={movie} className="mt-2" />
+        <UpdatedDate
+          movie={movie}
+          className="mt-2 text-[9px]"
+        />
       </div>
     </div>
   );
@@ -690,7 +704,10 @@ function MobileFeatured({ movies, onSelect }) {
                   </span>
                 )}
 
-                <UpdatedDate movie={featured} />
+                <UpdatedDate
+                  movie={featured}
+                  className="text-[9px] text-slate-300"
+                />
               </div>
 
               <span className="flex items-center gap-1.5 text-[10px] font-bold text-white">
@@ -734,7 +751,7 @@ function MobileFeatured({ movies, onSelect }) {
 
                   <UpdatedDate
                     movie={movie}
-                    className="mt-1.5"
+                    className="mt-1.5 text-[9px]"
                   />
                 </div>
               </button>
@@ -831,7 +848,10 @@ function DesktopFeatured({ movies, onSelect }) {
                 </span>
               )}
 
-              <UpdatedDate movie={featured} />
+              <UpdatedDate
+                movie={featured}
+                className="text-xs text-slate-300"
+              />
             </div>
 
             <span className="inline-flex items-center gap-2 mt-4 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-slate-950 group-hover:bg-orange-400 group-hover:text-white transition-colors">
@@ -872,7 +892,7 @@ function DesktopFeatured({ movies, onSelect }) {
 
                   <UpdatedDate
                     movie={movie}
-                    className="mt-2"
+                    className="mt-2 text-[9px]"
                   />
 
                   <span className="inline-flex items-center gap-1 mt-3 text-[10px] text-slate-500">
