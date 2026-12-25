@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
@@ -114,38 +113,95 @@ function readSavedMovies() {
 
 /* =====================================================
    DATE
+   Hôm nay / Hôm qua / dd/mm/yyyy
 ===================================================== */
 
 function getMovieUpdatedDate(movie) {
-  const value =
-    movie?.updated_at ??
-    movie?.updatedAt ??
-    movie?.ngay_cap_nhat ??
-    movie?.ngayCapNhat ??
-    movie?.last_updated ??
-    movie?.date_updated ??
-    movie?.updated_date ??
-    movie?.created_at ??
-    movie?.createdAt ??
-    movie?.published_at;
+  const candidates = [
+    movie?.updated_at,
+    movie?.updatedAt,
+    movie?.ngay_cap_nhat,
+    movie?.ngayCapNhat,
+    movie?.last_updated,
+    movie?.date_updated,
+    movie?.updated_date,
+    movie?.created_at,
+    movie?.createdAt,
+    movie?.published_at,
+  ];
 
-  if (value === null || value === undefined || value === '') {
+  const value = candidates.find(
+    (item) => item !== null &&
+      item !== undefined &&
+      item !== ''
+  );
+
+  if (value === undefined) {
     return '';
   }
 
-  const date = typeof value === 'number'
-    ? new Date(value < 1000000000000 ? value * 1000 : value)
-    : new Date(value);
+  let date;
 
-  if (!Number.isNaN(date.getTime())) {
-    return date.toLocaleDateString('vi-VN', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-    });
+  // Xử lý timestamp dạng số
+  if (typeof value === 'number') {
+    date = new Date(
+      value < 1000000000000
+        ? value * 1000
+        : value
+    );
   }
 
-  return String(value);
+  // Xử lý ngày dạng YYYY-MM-DD để tránh lệch ngày do UTC
+  else if (
+    typeof value === 'string' &&
+    /^\d{4}-\d{2}-\d{2}$/.test(value.trim())
+  ) {
+    const [year, month, day] = value
+      .trim()
+      .split('-')
+      .map(Number);
+
+    date = new Date(year, month - 1, day);
+  }
+
+  // Các định dạng ngày khác
+  else {
+    date = new Date(value);
+  }
+
+  // Ngày không hợp lệ
+  if (!date || Number.isNaN(date.getTime())) {
+    return String(value);
+  }
+
+  const today = new Date();
+
+  const yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
+
+  // So sánh theo ngày tại múi giờ của người xem
+  const isSameDay = (a, b) => {
+    return (
+      a.getFullYear() === b.getFullYear() &&
+      a.getMonth() === b.getMonth() &&
+      a.getDate() === b.getDate()
+    );
+  };
+
+  if (isSameDay(date, today)) {
+    return 'Hôm nay';
+  }
+
+  if (isSameDay(date, yesterday)) {
+    return 'Hôm qua';
+  }
+
+  // Ngày cũ hơn
+  return date.toLocaleDateString('vi-VN', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  });
 }
 
 /* =====================================================
