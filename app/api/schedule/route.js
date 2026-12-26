@@ -2,32 +2,10 @@ import { query } from '@/lib/db';
 
 export async function GET() {
   try {
-    // Đảm bảo có cột lưu thời điểm phim thực tế được đăng.
-    // Dùng TIMESTAMP không timezone vì show_at của lịch cũng đang lưu giờ Việt Nam.
+    // Xoá lịch đã qua show_at (dùng giờ VN)
     await query(
-      `ALTER TABLE movies
-       ADD COLUMN IF NOT EXISTS published_at TIMESTAMP`
-    );
-
-    // Khi lịch đến hạn, ghi nhận thời điểm đăng thực tế lên phim
-    // trước khi xóa lịch đã hoàn tất.
-    await query(
-      `UPDATE movies AS m
-       SET published_at = NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh',
-           updated_at = NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh'
-       WHERE EXISTS (
-         SELECT 1
-         FROM schedule AS s
-         WHERE s.movie_id = m.id
-           AND s.show_at IS NOT NULL
-           AND s.show_at <= NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh'
-       )`
-    );
-
-    // Xoá lịch đã qua show_at sau khi đã ghi nhận ngày đăng.
-    await query(
-      `DELETE FROM schedule
-       WHERE show_at IS NOT NULL
+      `DELETE FROM schedule 
+       WHERE show_at IS NOT NULL 
          AND show_at <= NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh'`
     );
 
