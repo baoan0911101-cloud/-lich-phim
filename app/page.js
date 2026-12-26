@@ -118,6 +118,17 @@ function readSavedMovies() {
 
 function getMovieUpdatedDate(movie) {
   const candidates = [
+    // Ngày phim thực tế được đăng: luôn ưu tiên cao nhất
+    movie?.published_at,
+    movie?.publishedAt,
+    movie?.actual_published_at,
+    movie?.actualPublishedAt,
+    movie?.posted_at,
+    movie?.postedAt,
+    movie?.ngay_dang,
+    movie?.ngayDang,
+
+    // Ngày cập nhật dữ liệu
     movie?.updated_at,
     movie?.updatedAt,
     movie?.ngay_cap_nhat,
@@ -125,9 +136,10 @@ function getMovieUpdatedDate(movie) {
     movie?.last_updated,
     movie?.date_updated,
     movie?.updated_date,
+
+    // Ngày tạo chỉ dùng làm phương án cuối
     movie?.created_at,
     movie?.createdAt,
-    movie?.published_at,
   ];
 
   const value = candidates.find(
@@ -143,17 +155,11 @@ function getMovieUpdatedDate(movie) {
 
   let date;
 
-  // Timestamp dạng số
   if (typeof value === 'number') {
     date = new Date(
-      value < 1000000000000
-        ? value * 1000
-        : value
+      value < 1000000000000 ? value * 1000 : value
     );
-  }
-
-  // Ngày YYYY-MM-DD: tránh lệch ngày do UTC
-  else if (
+  } else if (
     typeof value === 'string' &&
     /^\d{4}-\d{2}-\d{2}$/.test(value.trim())
   ) {
@@ -163,10 +169,7 @@ function getMovieUpdatedDate(movie) {
       .map(Number);
 
     date = new Date(year, month - 1, day);
-  }
-
-  // Các định dạng ngày khác
-  else {
+  } else {
     date = new Date(value);
   }
 
@@ -178,30 +181,20 @@ function getMovieUpdatedDate(movie) {
   }
 
   const today = new Date();
-
   const yesterday = new Date(today);
   yesterday.setDate(today.getDate() - 1);
 
-  const isSameDay = (a, b) => {
-    return (
-      a.getFullYear() === b.getFullYear() &&
-      a.getMonth() === b.getMonth() &&
-      a.getDate() === b.getDate()
-    );
-  };
+  const isSameDay = (a, b) =>
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate();
 
   if (isSameDay(date, today)) {
-    return {
-      label: 'Hôm nay',
-      type: 'today',
-    };
+    return { label: 'Hôm nay', type: 'today' };
   }
 
   if (isSameDay(date, yesterday)) {
-    return {
-      label: 'Hôm qua',
-      type: 'yesterday',
-    };
+    return { label: 'Hôm qua', type: 'yesterday' };
   }
 
   return {
