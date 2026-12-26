@@ -118,7 +118,7 @@ function readSavedMovies() {
 
 function getMovieUpdatedDate(movie) {
   const candidates = [
-    // Ngày thực tế phim được đăng
+    // Ngày phim thực tế được đăng: luôn ưu tiên cao nhất
     movie?.published_at,
     movie?.publishedAt,
     movie?.actual_published_at,
@@ -149,7 +149,9 @@ function getMovieUpdatedDate(movie) {
       item !== ''
   );
 
-  if (value === undefined) return null;
+  if (value === undefined) {
+    return null;
+  }
 
   let date;
 
@@ -171,7 +173,7 @@ function getMovieUpdatedDate(movie) {
     date = new Date(value);
   }
 
-  if (Number.isNaN(date.getTime())) {
+  if (!date || Number.isNaN(date.getTime())) {
     return {
       label: String(value),
       type: 'date',
@@ -180,23 +182,27 @@ function getMovieUpdatedDate(movie) {
 
   const today = new Date();
   const yesterday = new Date(today);
-  yesterday.setDate(yesterday.getDate() - 1);
+  yesterday.setDate(today.getDate() - 1);
 
-  const sameDay = (a, b) =>
+  const isSameDay = (a, b) =>
     a.getFullYear() === b.getFullYear() &&
     a.getMonth() === b.getMonth() &&
     a.getDate() === b.getDate();
 
-  if (sameDay(date, today)) {
+  if (isSameDay(date, today)) {
     return { label: 'Hôm nay', type: 'today' };
   }
 
-  if (sameDay(date, yesterday)) {
+  if (isSameDay(date, yesterday)) {
     return { label: 'Hôm qua', type: 'yesterday' };
   }
 
   return {
-    label: date.toLocaleDateString('vi-VN'),
+    label: date.toLocaleDateString('vi-VN', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+    }),
     type: 'date',
   };
 }
