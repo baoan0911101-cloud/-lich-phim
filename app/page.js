@@ -1301,9 +1301,10 @@ export default function HomePage() {
         {/* MOVIE GRID */}
         {gridMovies.length > 0 && (
           <section>
-            <div className="flex items-center justify-between gap-3 mb-3.5 md:mb-4">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl bg-orange-400/10 text-orange-400">
+            {/* TIÊU ĐỀ MOBILE: giữ nguyên giao diện điện thoại */}
+            <div className="mb-3.5 flex items-center justify-between gap-3 md:hidden">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-orange-400/10 text-orange-400">
                   {showSaved ? (
                     <Icon name="heart" size={17} />
                   ) : search.trim() ? (
@@ -1314,20 +1315,43 @@ export default function HomePage() {
                 </div>
 
                 <div className="min-w-0">
-                  <h2 className="text-sm md:text-base font-extrabold text-white truncate">
+                  <h2 className="truncate text-sm font-extrabold text-white">
                     {sectionTitle}
                   </h2>
+                  <p className="mt-0.5 text-[9px] text-slate-500">
+                    {filtered.length} bộ phim
+                  </p>
+                </div>
+              </div>
+            </div>
 
-                  <p className="text-[9px] md:text-[10px] text-slate-500 mt-0.5">
+            {/* TIÊU ĐỀ PC: bố cục rõ ràng, đồng bộ icon SVG */}
+            <div className="mb-5 hidden items-center justify-between gap-4 md:flex">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] border border-orange-300/10 bg-orange-400/[0.09] text-orange-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+                  {showSaved ? (
+                    <Icon name="heart" size={19} />
+                  ) : search.trim() ? (
+                    <Icon name="search" size={19} />
+                  ) : (
+                    <Icon name="film" size={19} />
+                  )}
+                </div>
+
+                <div className="min-w-0">
+                  <h2 className="truncate text-base font-extrabold tracking-tight text-white lg:text-[17px]">
+                    {sectionTitle}
+                  </h2>
+                  <p className="mt-1 text-[11px] font-medium text-slate-500">
                     {filtered.length} bộ phim
                   </p>
                 </div>
               </div>
 
-              <span className="hidden md:flex items-center gap-1.5 text-[10px] text-slate-500">
-                <Icon name="grid" size={13} />
+              <div className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-white/[0.07] bg-white/[0.025] px-3 py-2 text-[11px] font-medium text-slate-400">
+                <Icon name="grid" size={14} className="text-slate-500" />
                 Danh sách phim
-              </span>
+              </div>
             </div>
 
             {/* MOBILE: 2 CỘT, ẢNH NGANG */}
@@ -1341,8 +1365,8 @@ export default function HomePage() {
               ))}
             </div>
 
-            {/* DESKTOP: GIỮ NGUYÊN */}
-            <div className="hidden md:grid grid-cols-3 lg:grid-cols-4 gap-3 lg:gap-4">
+            {/* DESKTOP: LUÔN 4 PHIM MỖI HÀNG */}
+            <div className="hidden md:grid grid-cols-4 gap-x-3 gap-y-6 lg:gap-x-4">
               {visibleItems.map((movie, index) => (
                 <MovieCard
                   key={movie.id}
