@@ -203,9 +203,9 @@ export default function MovieCard({
   const relativeDate = formatRelativeDate(dateInput);
   const dateBadgeClass =
     dateColor === 'emerald'
-      ? 'border-emerald-400/20 bg-emerald-400/10 text-emerald-300'
+      ? 'border-emerald-400/25 bg-emerald-500/15 text-emerald-400'
       : dateColor === 'amber'
-        ? 'border-amber-400/20 bg-amber-400/10 text-amber-300'
+        ? 'border-orange-400/25 bg-orange-500/15 text-orange-400'
         : 'border-white/[0.08] bg-white/[0.045] text-slate-300';
 
   return (
@@ -236,11 +236,12 @@ export default function MovieCard({
             alt={movie.title || 'Poster phim'}
             fill
             loader={imageKitPoster ? imageKitLoader : undefined}
-            quality={82}
+            quality={78}
             priority={priority}
             loading={priority ? 'eager' : 'lazy'}
             fetchPriority={priority ? 'high' : 'auto'}
             sizes="(min-width: 1280px) 22vw, (min-width: 768px) 25vw, 100vw"
+            decoding="async"
             onLoad={() => setIsImgLoaded(true)}
             onError={() => setIsImgLoaded(true)}
             className={`z-10 object-cover transition-[transform,opacity,filter] duration-500 ease-out group-hover:scale-[1.035] ${
@@ -277,21 +278,37 @@ export default function MovieCard({
           title={liked ? 'Bỏ thích' : 'Yêu thích'}
           className="absolute right-2 top-2 z-30 inline-flex h-7 items-center gap-1.5 rounded-full border border-white/20 bg-black/65 px-2 text-white shadow-sm backdrop-blur-md transition-[transform,background-color,border-color] duration-200 hover:scale-105 hover:border-white/35 hover:bg-black/80 active:scale-95"
         >
-          <CardIcon
-            name="heart"
-            size={13}
-            className={liked ? 'fill-rose-400 text-rose-400' : 'text-white'}
-          />
+          <svg
+            width="13"
+            height="13"
+            viewBox="0 0 24 24"
+            fill={liked ? '#fb7185' : 'none'}
+            stroke={liked ? '#fb7185' : 'rgba(255, 255, 255, 0.9)'}
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            style={{
+              transition: 'all 0.3s',
+              filter: liked ? 'drop-shadow(0 0 4px rgba(251,113,133,0.9))' : 'none',
+            }}
+          >
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+          </svg>
           <span className="min-w-[7px] text-[10px] font-bold tabular-nums">
             {formatLikeCount(likeCount)}
           </span>
         </button>
 
         {/* Nút phát chỉ là chỉ báo trực quan; thao tác mở phim vẫn ở toàn thẻ. */}
-        <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center opacity-0 transition-all duration-200 group-hover:opacity-100">
-          <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/35 bg-black/45 text-white shadow-lg backdrop-blur-sm">
-            <CardIcon name="play" size={19} />
-          </span>
+        <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center opacity-0 scale-50 transition-all duration-300 ease-out group-hover:opacity-100 group-hover:scale-100">
+          <img
+            src="/icons/play-center.png"
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            decoding="async"
+            className="h-14 w-14 object-contain drop-shadow-[0_0_15px_rgba(251,113,133,0.8)]"
+          />
         </div>
       </div>
 
