@@ -347,7 +347,7 @@ export default function LichChieuPage() {
         ...cached,
         title: item.title || cached.title,
         poster: item.poster || cached.poster,
-        son: item.son || cached.season,
+        season: item.season || cached.season,
         show_at: item.show_at || cached.show_at || null,
         schedule_id: item.id,
         _loading: false,
@@ -382,7 +382,7 @@ export default function LichChieuPage() {
         ...fullMovie,
         title: item.title || fullMovie.title,
         poster: item.poster || fullMovie.poster,
-        season:  || fullMovie.season,
+        season: item.season || fullMovie.season,
         show_at: item.show_at || fullMovie.show_at || null,
         schedule_id: item.id,
         _loading: false,
@@ -506,7 +506,7 @@ export default function LichChieuPage() {
           {/* SEASON */}
 
           {item.season && (
-            <div className="hidden sm:block absolute top-2 left-2 max-w-[65%] truncate rounded-md bg-amber-500/15 border border-amber-400/30 px-2 py-1 text-[9px] text-amber-300 font-semibold backdrop-blur-md">
+            <div className="hidden sm:block absolute top-2 left-2 max-w-[65%] truncate rounded-md bg-black/70 border border-white/10 px-2 py-1 text-[9px] text-white font-semibold backdrop-blur-md">
               {item.season}
             </div>
           )}
