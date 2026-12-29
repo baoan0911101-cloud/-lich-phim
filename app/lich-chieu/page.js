@@ -506,7 +506,7 @@ export default function LichChieuPage() {
           {/* SEASON */}
 
           {item.season && (
-            <div className="absolute left-2 top-2 max-w-[42%] truncate rounded-md border border-white/10 bg-black/65 px-1.5 py-1 text-[8px] font-semibold text-white shadow-sm backdrop-blur-md sm:left-2.5 sm:top-2.5 sm:max-w-[65%] sm:px-2 sm:text-[9px]">
+            <div className="absolute left-2 top-2 z-10 rounded-md border border-amber-400/30 bg-amber-500/90 px-2 py-1 text-[10px] font-bold text-white shadow-sm">
               {item.season}
             </div>
           )}
