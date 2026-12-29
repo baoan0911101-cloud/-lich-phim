@@ -589,7 +589,7 @@ export default function LichChieuPage() {
 
         {/* MOVIE TITLE */}
 
-        <div className="mt-2.5 min-w-0 px-0.5 sm:mt-2.5 lg:mt-0 lg:bg-transparent lg:px-3.5 lg:pt-3 lg:pb-3">
+        <div className="mt-2.5 min-w-0 px-0.5 sm:mt-2.5 lg:mt-0 lg:bg-transparent lg:px-3.5 lg:pt-2.5 lg:pb-1.5">
           <h3
             title={item.title || ''}
             className="block w-full min-w-0 truncate text-[11px] font-semibold leading-5 text-slate-200 transition-colors duration-200 group-hover:text-rose-300 sm:line-clamp-2 sm:whitespace-normal sm:text-[13px] sm:leading-[1.55] lg:text-[14px] lg:leading-5 lg:text-slate-100 lg:group-hover:text-rose-300"
@@ -607,20 +607,20 @@ export default function LichChieuPage() {
           )}
 
           {/* Đường phân cách mờ giữa tiêu đề và thông tin lịch chiếu - chỉ PC */}
-          <div className="mt-3 hidden border-t border-slate-700/70 lg:block" />
+          <div className="mt-2 hidden border-t border-slate-700/70 lg:block" />
         </div>
 
         {/* THÔNG TIN LỊCH CHIẾU - CHỈ PC */}
-        <div className="hidden min-h-[43px] items-center justify-between gap-2 bg-transparent px-3.5 py-2.5 lg:flex">
+        <div className="hidden min-h-[35px] items-center justify-between gap-2 bg-transparent px-3.5 py-1.5 lg:flex">
           <div className="flex min-w-0 items-center gap-1.5">
             <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
-            <span className="truncate text-[10px] font-semibold text-emerald-400 transition-colors duration-200 group-hover:text-rose-300">
+            <span className="truncate text-[9px] font-semibold text-emerald-400 transition-colors duration-200 group-hover:text-rose-300">
               Sắp ra mắt
             </span>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5 rounded-lg border border-amber-500/20 bg-amber-500/[0.08] px-2.5 py-1.5 text-[10px] font-semibold text-amber-300">
-            <ClockIcon className="h-3 w-3 shrink-0" />
+          <div className="flex shrink-0 items-center gap-1 rounded-md border border-amber-500/20 bg-amber-500/[0.08] px-2 py-1 text-[9px] font-semibold text-amber-300">
+            <ClockIcon className="h-2.5 w-2.5 shrink-0" />
             <span>
               {showAtInfo
                 ? `${showAtInfo.day}/${showAtInfo.month} · ${showAtInfo.hour}:${showAtInfo.minute}`
