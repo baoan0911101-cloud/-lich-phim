@@ -114,8 +114,6 @@ const parseShowAt = (showAt) => {
 
   const dateStr = String(showAt).trim();
 
-  // Hỗ trợ định dạng YYYY-MM-DD HH:mm:ss
-  // và YYYY-MM-DDTHH:mm:ss.
   const match = dateStr.match(
     /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/
   );
@@ -184,7 +182,6 @@ const getDateFromDay = (day) => {
       const currentDay = today.getDay();
       const daysUntil = (targetDay - currentDay + 7) % 7;
 
-      // Nếu trùng thứ hiện tại thì lấy tuần tiếp theo.
       targetDate.setDate(today.getDate() + (daysUntil || 7));
     }
   }
@@ -204,6 +201,7 @@ function ScheduleSkeleton() {
     <main className="mx-auto w-full max-w-6xl px-4 py-6 md:px-6 md:py-8">
       <div className="mb-7 flex items-center gap-4">
         <div className="h-12 w-12 rounded-xl bg-slate-800/80 animate-pulse" />
+
         <div className="flex-1">
           <div className="mb-2 h-5 w-40 rounded bg-slate-800 animate-pulse" />
           <div className="h-3 w-64 max-w-full rounded bg-slate-800/70 animate-pulse" />
@@ -496,9 +494,7 @@ export default function LichChieuPage() {
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-6 md:px-6 md:py-8">
 
-      {/* ================================================
-          HEADER
-      ================================================= */}
+      {/* HEADER */}
 
       <header className="mb-6 border-b border-slate-800/80 pb-5 anim-fadeInUp d-1">
         <div className="flex items-center justify-between gap-3">
@@ -527,6 +523,7 @@ export default function LichChieuPage() {
           {schedule.length > 0 && (
             <div className="hidden shrink-0 items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/60 px-3 py-2 sm:flex">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+
               <span className="text-[11px] font-medium text-slate-400">
                 Đang cập nhật
               </span>
@@ -535,9 +532,7 @@ export default function LichChieuPage() {
         </div>
       </header>
 
-      {/* ================================================
-          EMPTY STATE
-      ================================================= */}
+      {/* EMPTY STATE */}
 
       {schedule.length === 0 && (
         <div className="anim-fadeInUp">
@@ -545,9 +540,7 @@ export default function LichChieuPage() {
         </div>
       )}
 
-      {/* ================================================
-          DAY FILTER
-      ================================================= */}
+      {/* DAY FILTER */}
 
       {days.length > 0 && (
         <section className="mb-6 anim-fadeInUp d-2">
@@ -556,6 +549,7 @@ export default function LichChieuPage() {
               <h2 className="text-[13px] font-semibold text-slate-200">
                 Lịch phát sóng
               </h2>
+
               <p className="mt-0.5 text-[11px] text-slate-500">
                 Chọn ngày để xem các bộ phim
               </p>
@@ -594,6 +588,7 @@ export default function LichChieuPage() {
                 <div className="text-xs font-semibold">
                   Tất cả ngày
                 </div>
+
                 <div
                   className={`mt-0.5 text-[10px] ${
                     activeDay === 'Tất cả'
@@ -655,9 +650,7 @@ export default function LichChieuPage() {
         </section>
       )}
 
-      {/* ================================================
-          SCHEDULE CONTENT
-      ================================================= */}
+      {/* SCHEDULE CONTENT */}
 
       {items.length > 0 && (
         <section className="anim-fadeInUp d-3">
@@ -716,6 +709,7 @@ export default function LichChieuPage() {
                   }`}
                   style={{ animationDelay: `${i * 0.04}s` }}
                 >
+
                   {/* POSTER */}
 
                   <div className="relative aspect-video overflow-hidden rounded-xl border border-slate-800/80 bg-slate-900 transition-all duration-300 group-hover:border-rose-500/40 group-focus-visible:border-rose-500/50 group-focus-visible:outline-none group-focus-visible:ring-2 group-focus-visible:ring-rose-500/40">
@@ -747,26 +741,26 @@ export default function LichChieuPage() {
 
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
 
-                    {/* SEASON */}
+                    {/* SEASON - TOP LEFT */}
 
                     {item.season && (
-                      <div className="absolute left-2.5 top-2.5 max-w-[65%] truncate rounded-md border border-white/10 bg-black/65 px-2 py-1 text-[9px] font-semibold text-white shadow-sm backdrop-blur-md">
+                      <div className="absolute left-2 top-2 max-w-[42%] truncate rounded-md border border-white/10 bg-black/65 px-1.5 py-1 text-[8px] font-semibold text-white shadow-sm backdrop-blur-md sm:left-2.5 sm:top-2.5 sm:max-w-[65%] sm:px-2 sm:text-[9px]">
                         {item.season}
                       </div>
                     )}
 
-                    {/* DAY LABEL */}
+                    {/* DAY LABEL - TOP RIGHT */}
 
                     {activeDay === 'Tất cả' && (
-                      <div className="absolute right-2.5 top-2.5 max-w-[65%] truncate rounded-md border border-white/10 bg-black/65 px-2 py-1 text-[9px] font-semibold text-white backdrop-blur-md">
+                      <div className="absolute right-2 top-2 max-w-[46%] truncate rounded-md border border-white/10 bg-black/65 px-1.5 py-1 text-[8px] font-semibold text-white backdrop-blur-md sm:right-2.5 sm:top-2.5 sm:max-w-[65%] sm:px-2 sm:text-[9px]">
                         {item.day} · {getDateFromDay(item.day)}
                       </div>
                     )}
 
-                    {/* RELEASE STATUS */}
+                    {/* RELEASE STATUS - DESKTOP ONLY */}
 
                     {item.status && (
-                      <div className="absolute bottom-2.5 left-2.5 flex max-w-[65%] items-center gap-1.5 rounded-md bg-black/60 px-2 py-1 backdrop-blur-sm">
+                      <div className="absolute bottom-2.5 left-2.5 hidden max-w-[60%] items-center gap-1.5 rounded-md bg-black/60 px-2 py-1 backdrop-blur-sm sm:flex">
                         <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
 
                         <span className="truncate text-[9px] font-semibold text-emerald-300">
@@ -775,10 +769,10 @@ export default function LichChieuPage() {
                       </div>
                     )}
 
-                    {/* RELEASE TIME */}
+                    {/* RELEASE TIME - DESKTOP ONLY */}
 
                     {isFuture && showAtInfo && (
-                      <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1 rounded-md border border-amber-400/20 bg-black/70 px-2 py-1 text-[9px] font-semibold text-amber-300 backdrop-blur-sm">
+                      <div className="absolute bottom-2.5 right-2.5 hidden items-center gap-1 rounded-md border border-amber-400/20 bg-black/70 px-2 py-1 text-[9px] font-semibold text-amber-300 backdrop-blur-sm sm:flex">
                         <ClockIcon className="h-3 w-3" />
 
                         <span>
@@ -802,10 +796,59 @@ export default function LichChieuPage() {
                     )}
                   </div>
 
+                  {/* ===================================
+                      MOBILE INFO ROW
+                      
+                      Mobile: trạng thái và giờ chiếu
+                      nằm bên dưới poster.
+                      
+                      Desktop: ẩn hoàn toàn để giữ
+                      nguyên giao diện PC.
+                  ==================================== */}
+
+                  {(item.status || (isFuture && showAtInfo)) && (
+                    <div className="mt-2 flex min-w-0 items-center justify-between gap-1.5 sm:hidden">
+
+                      {/* STATUS */}
+
+                      {item.status ? (
+                        <div className="flex min-w-0 flex-1 items-center gap-1.5">
+                          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
+
+                          <span className="truncate text-[9px] font-semibold text-emerald-400">
+                            {item.status}
+                          </span>
+                        </div>
+                      ) : (
+                        <div className="flex-1" />
+                      )}
+
+                      {/* RELEASE TIME */}
+
+                      {isFuture && showAtInfo && (
+                        <div className="flex shrink-0 items-center gap-1 rounded-md border border-amber-500/20 bg-amber-500/10 px-1.5 py-1 text-[9px] font-semibold text-amber-300">
+                          <ClockIcon className="h-3 w-3 shrink-0" />
+
+                          <span>
+                            {showAtInfo.hour}:{showAtInfo.minute}
+                          </span>
+
+                          <span className="text-amber-300/60">
+                            {showAtInfo.day}/{showAtInfo.month}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
                   {/* MOVIE INFORMATION */}
 
-                  <div className="mt-2.5 px-0.5">
-                    <h3 className="line-clamp-2 text-[12px] font-semibold leading-[1.55] text-slate-200 transition-colors duration-200 group-hover:text-rose-300 sm:text-[13px]">
+                  <div className="mt-2.5 min-w-0 px-0.5">
+
+                    {/* Mobile: một dòng có ...
+                        PC: vẫn cho phép hai dòng. */}
+
+                    <h3 className="truncate text-[12px] font-semibold leading-5 text-slate-200 transition-colors duration-200 group-hover:text-rose-300 sm:line-clamp-2 sm:whitespace-normal sm:text-[13px] sm:leading-[1.55]">
                       {item.title || 'Chưa có tên phim'}
                     </h3>
 
@@ -829,6 +872,7 @@ export default function LichChieuPage() {
               aria-live="polite"
             >
               <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-700 border-t-rose-400" />
+
               Đang tải thêm lịch chiếu...
             </div>
           )}
@@ -841,9 +885,7 @@ export default function LichChieuPage() {
         </section>
       )}
 
-      {/* ================================================
-          MOVIE MODAL
-      ================================================= */}
+      {/* MOVIE MODAL */}
 
       {selectedMovie && (
         <MovieModal
