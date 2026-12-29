@@ -589,7 +589,7 @@ export default function LichChieuPage() {
 
         {/* MOVIE TITLE */}
 
-        <div className="mt-2.5 min-w-0 px-0.5 sm:mt-2.5 lg:mt-0 lg:bg-slate-800/60 lg:px-3.5 lg:pt-3 lg:pb-3">
+        <div className="mt-2.5 min-w-0 px-0.5 sm:mt-2.5 lg:mt-0 lg:bg-transparent lg:px-3.5 lg:pt-3 lg:pb-3">
           <h3
             title={item.title || ''}
             className="block w-full min-w-0 truncate text-[11px] font-semibold leading-5 text-slate-200 transition-colors duration-200 group-hover:text-rose-300 sm:line-clamp-2 sm:whitespace-normal sm:text-[13px] sm:leading-[1.55] lg:text-[14px] lg:leading-5 lg:text-slate-100 lg:group-hover:text-rose-300"
@@ -611,10 +611,10 @@ export default function LichChieuPage() {
         </div>
 
         {/* THÔNG TIN LỊCH CHIẾU - CHỈ PC */}
-        <div className="hidden min-h-[43px] items-center justify-between gap-2 bg-slate-900/70 px-3.5 py-2.5 lg:flex">
+        <div className="hidden min-h-[43px] items-center justify-between gap-2 bg-transparent px-3.5 py-2.5 lg:flex">
           <div className="flex min-w-0 items-center gap-1.5">
             <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
-            <span className="truncate text-[10px] font-semibold text-emerald-400">
+            <span className="truncate text-[10px] font-semibold text-emerald-400 transition-colors duration-200 group-hover:text-rose-300">
               Sắp ra mắt
             </span>
           </div>
