@@ -15,9 +15,16 @@ import { useIncrementalList } from '@/lib/useIncrementalList';
 
 function CalendarIcon({ className = 'w-5 h-5' }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"
-      className={className}>
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
       <rect x="3" y="5" width="18" height="16" rx="2.5" />
       <path d="M16 3v4M8 3v4M3 10h18" />
       <path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01" />
@@ -27,9 +34,16 @@ function CalendarIcon({ className = 'w-5 h-5' }) {
 
 function ClockIcon({ className = 'w-4 h-4' }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"
-      className={className}>
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
       <circle cx="12" cy="12" r="9" />
       <path d="M12 7v5l3.5 2" />
     </svg>
@@ -38,33 +52,63 @@ function ClockIcon({ className = 'w-4 h-4' }) {
 
 function FilmIcon({ className = 'w-6 h-6' }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"
-      className={className}>
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
       <rect x="3" y="4" width="18" height="16" rx="2.5" />
       <path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4" />
     </svg>
   );
 }
 
-function ArrowRightIcon({ className = 'w-4 h-4' }) {
+function ChevronRightIcon({ className = 'w-4 h-4' }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"
-      className={className}>
-      <path d="M5 12h14M13 6l6 6-6 6" />
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="m9 18 6-6-6-6" />
     </svg>
   );
 }
 
-function DotIcon({ className = 'w-2 h-2' }) {
-  return <span className={`rounded-full ${className}`} />;
+function SparkleIcon({ className = 'w-4 h-4' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-2-5.8L4 11l6-2.2L12 3Z" />
+      <path d="m19 14 .9 2.1L22 17l-2.1.9L19 20l-.9-2.1L16 17l2.1-.9L19 14Z" />
+    </svg>
+  );
 }
 
 // ======================================================
 // DATE HELPERS
 // ======================================================
 
+// Lấy giờ trực tiếp từ DB theo giờ Việt Nam.
+// Không tự chuyển đổi timezone.
 const parseShowAt = (showAt) => {
   if (!showAt) return null;
 
@@ -111,13 +155,14 @@ const parseShowAt = (showAt) => {
   };
 };
 
+// Tính ngày tương ứng với nhãn lịch.
 const getDateFromDay = (day) => {
   const today = new Date();
   const targetDate = new Date(today);
   const dayUpper = String(day || '').toUpperCase();
 
   if (dayUpper === 'HÔM NAY') {
-    // Ngày hiện tại.
+    // Giữ nguyên ngày hiện tại.
   } else if (dayUpper === 'NGÀY MAI') {
     targetDate.setDate(today.getDate() + 1);
   } else {
@@ -134,14 +179,17 @@ const getDateFromDay = (day) => {
     const targetDay = weekdays[dayUpper];
 
     if (targetDay !== undefined) {
-      const diff = (targetDay - today.getDay() + 7) % 7;
-      targetDate.setDate(today.getDate() + (diff || 7));
+      const currentDay = today.getDay();
+      const daysUntil = (targetDay - currentDay + 7) % 7;
+
+      targetDate.setDate(today.getDate() + (daysUntil || 7));
     }
   }
 
-  return `${String(targetDate.getDate()).padStart(2, '0')}/${String(
-    targetDate.getMonth() + 1
-  ).padStart(2, '0')}`;
+  const d = String(targetDate.getDate()).padStart(2, '0');
+  const m = String(targetDate.getMonth() + 1).padStart(2, '0');
+
+  return `${d}/${m}`;
 };
 
 // ======================================================
@@ -150,23 +198,31 @@ const getDateFromDay = (day) => {
 
 function ScheduleSkeleton() {
   return (
-    <main className="max-w-6xl mx-auto px-4 py-6 md:px-6">
-      <div className="h-20 rounded-2xl bg-slate-800/60 animate-pulse mb-6" />
+    <main className="mx-auto w-full max-w-6xl px-4 py-6 md:px-6 md:py-8">
+      <div className="mb-7 flex items-center gap-4">
+        <div className="h-12 w-12 rounded-xl bg-slate-800/80 animate-pulse" />
 
-      <div className="flex gap-2 overflow-hidden mb-6">
-        {[1, 2, 3, 4, 5].map((n) => (
-          <div key={n} className="w-20 h-16 shrink-0 rounded-xl bg-slate-800/60 animate-pulse" />
+        <div className="flex-1">
+          <div className="mb-2 h-5 w-40 rounded bg-slate-800 animate-pulse" />
+          <div className="h-3 w-64 max-w-full rounded bg-slate-800/70 animate-pulse" />
+        </div>
+      </div>
+
+      <div className="mb-6 flex gap-2 overflow-hidden">
+        {Array.from({ length: 5 }).map((_, i) => (
+          <div
+            key={i}
+            className="h-14 w-24 shrink-0 rounded-xl bg-slate-800/70 animate-pulse"
+          />
         ))}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 md:grid-cols-4 md:gap-x-4">
         {Array.from({ length: 8 }).map((_, i) => (
-          <div key={i} className="flex gap-3 sm:block animate-pulse">
-            <div className="w-28 aspect-video shrink-0 rounded-xl bg-slate-800/60 sm:w-full" />
-            <div className="flex-1 sm:mt-3">
-              <div className="h-4 bg-slate-800 rounded w-4/5 mb-3" />
-              <div className="h-3 bg-slate-800 rounded w-2/5" />
-            </div>
+          <div key={i} className="animate-pulse">
+            <div className="aspect-video rounded-xl bg-slate-800/80" />
+            <div className="mt-3 h-3 w-4/5 rounded bg-slate-800" />
+            <div className="mt-2 h-2.5 w-2/5 rounded bg-slate-800/70" />
           </div>
         ))}
       </div>
@@ -180,236 +236,21 @@ function ScheduleSkeleton() {
 
 function EmptySchedule({ error }) {
   return (
-    <div className="rounded-2xl border border-slate-800 bg-slate-900/40 py-16 px-5 text-center">
-      <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-slate-800 flex items-center justify-center text-slate-400">
-        <CalendarIcon className="w-7 h-7" />
+    <div className="rounded-2xl border border-slate-800/80 bg-slate-900/40 px-5 py-16 text-center">
+      <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-slate-700/70 bg-slate-800/60 text-slate-400">
+        <CalendarIcon className="h-8 w-8" />
       </div>
 
-      <h2 className="text-base font-bold text-white">
+      <h2 className="text-base font-semibold text-slate-200">
         {error ? 'Không thể tải lịch chiếu' : 'Chưa có lịch chiếu'}
       </h2>
 
-      <p className="text-sm text-slate-500 mt-2">
+      <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-slate-500">
         {error
-          ? 'Vui lòng tải lại trang để thử lại.'
-          : 'Các bộ phim mới sẽ được cập nhật tại đây.'}
+          ? 'Đã xảy ra lỗi khi tải dữ liệu. Vui lòng tải lại trang để thử lại.'
+          : 'Hiện tại chưa có lịch phát sóng nào. Những bộ phim mới sẽ được cập nhật tại đây.'}
       </p>
     </div>
-  );
-}
-
-// ======================================================
-// MOVIE SCHEDULE CARD
-// Mobile: Horizontal card
-// Desktop: Poster grid
-// ======================================================
-
-function ScheduleMovieCard({
-  item,
-  movieData,
-  activeDay,
-  index,
-  onOpen,
-  onPreload,
-}) {
-  const showAtInfo = parseShowAt(item.show_at);
-  const isFuture =
-    showAtInfo && showAtInfo.date.getTime() > Date.now();
-
-  const isToday = String(item.day || '').toUpperCase() === 'HÔM NAY';
-
-  return (
-    <button
-      type="button"
-      disabled={!item.movie_id}
-      onClick={() => onOpen(item)}
-      onMouseEnter={() => onPreload(item.movie_id)}
-      onTouchStart={() => onPreload(item.movie_id)}
-      className={`
-        group w-full min-w-0 text-left
-        flex gap-3 items-center
-        rounded-xl border border-slate-800/80
-        bg-slate-900/50 p-2
-        transition-all duration-200
-        hover:border-slate-700 hover:bg-slate-900
-        active:scale-[0.99]
-        sm:block sm:rounded-xl sm:border-0
-        sm:bg-transparent sm:p-0
-        sm:hover:bg-transparent sm:hover:border-transparent
-        sm:active:scale-100
-        ${item.movie_id ? 'cursor-pointer' : 'cursor-default'}
-      `}
-      style={{ animationDelay: `${index * 0.035}s` }}
-    >
-
-      {/* POSTER */}
-
-      <div className="
-        relative aspect-video w-[116px] shrink-0
-        overflow-hidden rounded-lg border border-slate-800
-        bg-slate-900
-        sm:w-full sm:rounded-xl
-        sm:transition-all sm:duration-300
-        sm:group-hover:border-slate-600
-      ">
-        {item.poster ? (
-          <img
-            src={getImageKitUrl(item.poster, 640, 80)}
-            srcSet={getImageKitSrcSet(
-              item.poster,
-              [320, 480, 640, 960],
-              80
-            )}
-            sizes="(max-width: 640px) 116px, (max-width: 1280px) 33vw, 25vw"
-            alt={item.title || 'Poster phim'}
-            width="640"
-            height="360"
-            loading={index < 4 ? 'eager' : 'lazy'}
-            fetchPriority={index === 0 ? 'high' : 'auto'}
-            decoding="async"
-            className="w-full h-full object-cover transition-transform duration-500 sm:group-hover:scale-[1.04]"
-          />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center text-slate-600">
-            <FilmIcon className="w-8 h-8" />
-          </div>
-        )}
-
-        {/* DESKTOP POSTER LABELS */}
-
-        {item.season && (
-          <span className="hidden sm:block absolute top-2 left-2 max-w-[65%] truncate rounded-md bg-black/70 border border-white/10 px-2 py-1 text-[9px] text-white font-semibold backdrop-blur-md">
-            {item.season}
-          </span>
-        )}
-
-        {activeDay === 'Tất cả' && (
-          <span
-            className={`
-              hidden sm:flex absolute top-2 right-2
-              max-w-[65%] truncate rounded-md
-              border border-white/10 bg-black/70
-              px-2 py-1 text-[9px] font-semibold text-white
-              backdrop-blur-md items-center gap-1
-              ${isToday ? 'text-rose-300' : ''}
-            `}
-          >
-            {item.day} · {getDateFromDay(item.day)}
-          </span>
-        )}
-
-        {/* MOBILE PLAY INDICATOR */}
-
-        <div className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors sm:hidden">
-          {item.movie_id && (
-            <div className="w-7 h-7 rounded-full flex items-center justify-center bg-black/50 text-white border border-white/20">
-              <ArrowRightIcon className="w-4 h-4" />
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* MOBILE + DESKTOP INFORMATION */}
-
-      <div className="flex-1 min-w-0 sm:mt-3 sm:px-0.5">
-
-        {/* META TOP */}
-
-        <div className="flex items-center gap-1.5 min-w-0 mb-1.5">
-
-          {activeDay === 'Tất cả' && (
-            <span className={`
-              shrink-0 rounded px-1.5 py-0.5
-              text-[9px] font-semibold
-              ${isToday
-                ? 'bg-rose-500/10 text-rose-400'
-                : 'bg-slate-800 text-slate-400'}
-            `}>
-              {item.day}
-            </span>
-          )}
-
-          {item.season && (
-            <span className="truncate text-[9px] text-slate-500 font-medium">
-              {item.season}
-            </span>
-          )}
-        </div>
-
-        {/* TITLE */}
-
-        <h3
-          title={item.title || ''}
-          className="
-            w-full min-w-0 overflow-hidden
-            text-[12px] font-semibold text-slate-200
-            leading-[1.5]
-            line-clamp-2
-            transition-colors
-            group-hover:text-rose-300
-            sm:text-[13px] sm:min-h-[39px]
-          "
-          style={{
-            display: '-webkit-box',
-            WebkitBoxOrient: 'vertical',
-            WebkitLineClamp: 2,
-            overflow: 'hidden',
-          }}
-        >
-          {item.title || 'Chưa có tên phim'}
-        </h3>
-
-        {/* ORIGINAL TITLE */}
-
-        {movieData?.title_goc && (
-          <p
-            title={movieData.title_goc}
-            className="truncate text-[9px] text-slate-500 mt-1 sm:text-[10px]"
-          >
-            {movieData.title_goc}
-          </p>
-        )}
-
-        {/* STATUS + TIME */}
-
-        {(item.status || (isFuture && showAtInfo)) && (
-          <div className="mt-2 flex min-w-0 items-center justify-between gap-1.5 sm:mt-2.5">
-
-            {item.status ? (
-              <span className="flex min-w-0 items-center gap-1.5 text-[9px] font-medium text-emerald-400">
-                <DotIcon className="w-1.5 h-1.5 shrink-0 bg-emerald-400" />
-                <span className="truncate">{item.status}</span>
-              </span>
-            ) : (
-              <span />
-            )}
-
-            {isFuture && showAtInfo && (
-              <span className="
-                inline-flex shrink-0 items-center gap-1
-                rounded-md border border-amber-500/20
-                bg-amber-500/[0.08]
-                px-1.5 py-1
-                text-[9px] font-semibold text-amber-300
-              ">
-                <ClockIcon className="w-3 h-3" />
-                {showAtInfo.hour}:{showAtInfo.minute}
-                <span className="text-amber-300/60">
-                  {showAtInfo.day}/{showAtInfo.month}
-                </span>
-              </span>
-            )}
-          </div>
-        )}
-
-        {/* DESKTOP VIEW ACTION */}
-
-        <div className="hidden sm:flex items-center justify-between mt-2 pt-2 border-t border-slate-800/70 text-[10px] text-slate-500">
-          <span>Thông tin phim</span>
-          <ArrowRightIcon className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1 group-hover:text-rose-400" />
-        </div>
-      </div>
-    </button>
   );
 }
 
@@ -428,7 +269,7 @@ export default function LichChieuPage() {
   const [movieCache, setMovieCache] = useState({});
 
   // ----------------------------------------------------
-  // FETCH
+  // FETCH DATA
   // ----------------------------------------------------
 
   useEffect(() => {
@@ -465,9 +306,14 @@ export default function LichChieuPage() {
         );
       } catch (err) {
         console.error('Lỗi tải lịch chiếu:', err);
-        if (mounted) setError(true);
+
+        if (mounted) {
+          setError(true);
+        }
       } finally {
-        if (mounted) setLoading(false);
+        if (mounted) {
+          setLoading(false);
+        }
       }
     };
 
@@ -479,7 +325,7 @@ export default function LichChieuPage() {
   }, []);
 
   // ----------------------------------------------------
-  // GROUP DATA
+  // GROUP SCHEDULE
   // ----------------------------------------------------
 
   const grouped = useMemo(() => {
@@ -492,6 +338,7 @@ export default function LichChieuPage() {
       }
 
       acc[item.day].items.push(item);
+
       return acc;
     }, {});
   }, [schedule]);
@@ -502,13 +349,8 @@ export default function LichChieuPage() {
     return new Map(movies.map((movie) => [movie.id, movie]));
   }, [movies]);
 
-  const items = useMemo(() => {
-    if (activeDay === 'Tất cả') return schedule;
-    return grouped[activeDay]?.items || [];
-  }, [activeDay, schedule, grouped]);
-
   // ----------------------------------------------------
-  // PRELOAD
+  // PRELOAD MOVIE DATA
   // ----------------------------------------------------
 
   const preloadMovie = (movieId) => {
@@ -516,7 +358,10 @@ export default function LichChieuPage() {
 
     fetch(`/api/movies/${movieId}`)
       .then((res) => {
-        if (!res.ok) throw new Error('Không thể tải phim');
+        if (!res.ok) {
+          throw new Error('Không thể tải thông tin phim');
+        }
+
         return res.json();
       })
       .then((data) => {
@@ -531,7 +376,7 @@ export default function LichChieuPage() {
   };
 
   // ----------------------------------------------------
-  // OPEN MOVIE
+  // OPEN MOVIE MODAL
   // ----------------------------------------------------
 
   const handleOpenMovie = async (item) => {
@@ -553,6 +398,7 @@ export default function LichChieuPage() {
 
     setSelectedMovie(tempData);
 
+    // Sử dụng cache nếu dữ liệu đã được tải trước đó.
     if (movieCache[item.movie_id]) {
       const cached = movieCache[item.movie_id];
 
@@ -573,11 +419,11 @@ export default function LichChieuPage() {
       const res = await fetch(`/api/movies/${item.movie_id}`);
 
       if (!res.ok) {
-        setSelectedMovie((prev) =>
-          prev?.schedule_id === item.id
-            ? { ...prev, _loading: false }
-            : prev
-        );
+        setSelectedMovie((prev) => {
+          if (prev?.schedule_id !== item.id) return prev;
+          return { ...prev, _loading: false };
+        });
+
         return;
       }
 
@@ -585,11 +431,11 @@ export default function LichChieuPage() {
       const fullMovie = data.movie;
 
       if (!fullMovie) {
-        setSelectedMovie((prev) =>
-          prev?.schedule_id === item.id
-            ? { ...prev, _loading: false }
-            : prev
-        );
+        setSelectedMovie((prev) => {
+          if (prev?.schedule_id !== item.id) return prev;
+          return { ...prev, _loading: false };
+        });
+
         return;
       }
 
@@ -612,17 +458,21 @@ export default function LichChieuPage() {
     } catch (err) {
       console.error('Lỗi mở popup:', err);
 
-      setSelectedMovie((prev) =>
-        prev?.schedule_id === item.id
-          ? { ...prev, _loading: false }
-          : prev
-      );
+      setSelectedMovie((prev) => {
+        if (prev?.schedule_id !== item.id) return prev;
+        return { ...prev, _loading: false };
+      });
     }
   };
 
   // ----------------------------------------------------
-  // INCREMENTAL LIST
+  // FILTER
   // ----------------------------------------------------
+
+  const items = useMemo(() => {
+    if (activeDay === 'Tất cả') return schedule;
+    return grouped[activeDay]?.items || [];
+  }, [activeDay, schedule, grouped]);
 
   const {
     visibleItems: visibleScheduleItems,
@@ -645,97 +495,116 @@ export default function LichChieuPage() {
   // ----------------------------------------------------
 
   return (
-    <main className="max-w-6xl mx-auto px-4 py-5 md:px-6 md:py-8">
+    <main className="mx-auto w-full max-w-6xl px-4 py-6 md:px-6 md:py-8">
 
       {/* HEADER */}
 
-      <header className="mb-6">
-
+      <header className="mb-6 border-b border-slate-800/80 pb-5 anim-fadeInUp d-1">
         <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-
-            <div className="w-11 h-11 shrink-0 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400">
-              <CalendarIcon className="w-5 h-5" />
+          <div className="flex min-w-0 items-center gap-3.5">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-rose-500/20 bg-rose-500/10 text-rose-400">
+              <CalendarIcon className="h-5 w-5" />
             </div>
 
             <div className="min-w-0">
-              <h1 className="text-xl md:text-2xl font-bold text-white tracking-tight">
-                Lịch chiếu phim
-              </h1>
+              <div className="mb-1 flex flex-wrap items-center gap-2">
+                <h1 className="text-xl font-bold tracking-tight text-white md:text-2xl">
+                  Lịch chiếu phim
+                </h1>
 
-              <p className="text-[11px] md:text-sm text-slate-500 mt-1">
-                Cập nhật những bộ phim mới nhất
+                <span className="inline-flex items-center rounded-md border border-slate-700/80 bg-slate-800/70 px-2 py-0.5 text-[10px] font-semibold text-slate-300">
+                  {schedule.length} lịch
+                </span>
+              </div>
+
+              <p className="text-xs leading-relaxed text-slate-500 md:text-sm">
+                Theo dõi lịch phát sóng và những bộ phim sắp ra mắt.
               </p>
             </div>
           </div>
 
-          <div className="shrink-0 flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-2">
-            <DotIcon className="w-1.5 h-1.5 bg-emerald-400" />
-            <span className="text-[10px] text-slate-400 font-medium">
-              {schedule.length} lịch
-            </span>
-          </div>
-        </div>
+          {schedule.length > 0 && (
+            <div className="hidden shrink-0 items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/60 px-3 py-2 sm:flex">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
 
-        <div className="mt-5 h-px bg-gradient-to-r from-rose-500/40 via-slate-800 to-transparent" />
+              <span className="text-[11px] font-medium text-slate-400">
+                Đang cập nhật
+              </span>
+            </div>
+          )}
+        </div>
       </header>
 
       {/* EMPTY STATE */}
 
       {schedule.length === 0 && (
-        <EmptySchedule error={error} />
+        <div className="anim-fadeInUp">
+          <EmptySchedule error={error} />
+        </div>
       )}
 
-      {/* DAY SELECTOR */}
+      {/* DAY FILTER */}
 
       {days.length > 0 && (
-        <section className="mb-7">
-
-          <div className="flex items-center justify-between mb-3">
+        <section className="mb-6 anim-fadeInUp d-2">
+          <div className="mb-3 flex items-center justify-between">
             <div>
-              <h2 className="text-sm font-bold text-slate-200">
+              <h2 className="text-[13px] font-semibold text-slate-200">
                 Lịch phát sóng
               </h2>
-              <p className="text-[10px] text-slate-500 mt-1">
-                Chọn ngày muốn theo dõi
+
+              <p className="mt-0.5 text-[11px] text-slate-500">
+                Chọn ngày để xem các bộ phim
               </p>
             </div>
 
-            <span className="text-[10px] text-slate-500">
+            <span className="text-[11px] text-slate-500">
               {days.length} ngày
             </span>
           </div>
 
-          <div className="no-scrollbar -mx-4 px-4 md:mx-0 md:px-0 flex gap-2 overflow-x-auto pb-2">
+          <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-2 md:mx-0 md:px-0">
 
-            {/* ALL */}
+            {/* ALL DAYS */}
 
             <button
               type="button"
               onClick={() => setActiveDay('Tất cả')}
               aria-pressed={activeDay === 'Tất cả'}
-              className={`
-                shrink-0 min-w-[82px] rounded-xl border p-3
-                text-center transition-all duration-200
-                ${activeDay === 'Tất cả'
+              className={`group flex min-h-[58px] shrink-0 items-center gap-3 rounded-xl border px-4 py-2.5 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/70 ${
+                activeDay === 'Tất cả'
                   ? 'border-rose-500/40 bg-rose-500/10 text-white'
-                  : 'border-slate-800 bg-slate-900/70 text-slate-400 hover:bg-slate-800'}
-              `}
+                  : 'border-slate-800 bg-slate-900/60 text-slate-400 hover:border-slate-700 hover:bg-slate-800/70 hover:text-slate-200'
+              }`}
             >
-              <CalendarIcon className={`w-4 h-4 mx-auto mb-1.5 ${
-                activeDay === 'Tất cả' ? 'text-rose-400' : 'text-slate-500'
-              }`} />
-
-              <div className="text-[11px] font-bold">
-                Tất cả
+              <div
+                className={`flex h-8 w-8 items-center justify-center rounded-lg ${
+                  activeDay === 'Tất cả'
+                    ? 'bg-rose-500/15 text-rose-400'
+                    : 'bg-slate-800 text-slate-400'
+                }`}
+              >
+                <CalendarIcon className="h-4 w-4" />
               </div>
 
-              <div className="text-[9px] mt-1 text-slate-500">
-                {schedule.length} phim
+              <div>
+                <div className="text-xs font-semibold">
+                  Tất cả ngày
+                </div>
+
+                <div
+                  className={`mt-0.5 text-[10px] ${
+                    activeDay === 'Tất cả'
+                      ? 'text-rose-300/80'
+                      : 'text-slate-500'
+                  }`}
+                >
+                  {schedule.length} lịch chiếu
+                </div>
               </div>
             </button>
 
-            {/* DAYS */}
+            {/* INDIVIDUAL DAYS */}
 
             {days.map((day) => {
               const active = activeDay === day;
@@ -748,34 +617,35 @@ export default function LichChieuPage() {
                   type="button"
                   onClick={() => setActiveDay(day)}
                   aria-pressed={active}
-                  className={`
-                    relative shrink-0 min-w-[77px]
-                    rounded-xl border p-3 text-center
-                    transition-all duration-200
-                    ${active
+                  className={`relative flex min-h-[58px] shrink-0 flex-col justify-center rounded-xl border px-4 py-2 text-center transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/70 ${
+                    active
                       ? 'border-rose-500/40 bg-rose-500/10 text-white'
-                      : 'border-slate-800 bg-slate-900/70 text-slate-400 hover:bg-slate-800'}
-                  `}
+                      : 'border-slate-800 bg-slate-900/60 text-slate-400 hover:border-slate-700 hover:bg-slate-800/70 hover:text-slate-200'
+                  }`}
                 >
-                  <div className={`text-[10px] font-semibold ${
-                    active ? 'text-rose-300' : 'text-slate-400'
-                  }`}>
+                  <span
+                    className={`text-[11px] font-semibold ${
+                      active ? 'text-rose-300' : 'text-slate-300'
+                    }`}
+                  >
+                    {isToday && (
+                      <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-rose-400 align-middle" />
+                    )}
+
+                    {isTomorrow && (
+                      <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-amber-400 align-middle" />
+                    )}
+
                     {day}
-                  </div>
+                  </span>
 
-                  <div className={`mt-1.5 text-base font-bold tracking-tight ${
-                    active ? 'text-white' : 'text-slate-200'
-                  }`}>
+                  <span
+                    className={`mt-1 text-[10px] font-medium ${
+                      active ? 'text-rose-200/70' : 'text-slate-500'
+                    }`}
+                  >
                     {getDateFromDay(day)}
-                  </div>
-
-                  {isToday && (
-                    <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-rose-400" />
-                  )}
-
-                  {isTomorrow && (
-                    <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-amber-400" />
-                  )}
+                  </span>
                 </button>
               );
             })}
@@ -783,52 +653,226 @@ export default function LichChieuPage() {
         </section>
       )}
 
-      {/* SCHEDULE */}
+      {/* SCHEDULE CONTENT */}
 
       {items.length > 0 && (
-        <section>
+        <section className="anim-fadeInUp d-3">
 
-          {/* SECTION HEADER */}
+          {/* SECTION TITLE */}
 
-          <div className="flex items-end justify-between gap-3 mb-4">
-            <div>
-              <h2 className="text-sm md:text-base font-bold text-white">
-                {activeDay === 'Tất cả'
-                  ? 'Tất cả phim'
-                  : activeDay}
-              </h2>
+          <div className="mb-4 flex items-end justify-between gap-3">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm font-bold text-white">
+                  {activeDay === 'Tất cả'
+                    ? 'Tất cả lịch chiếu'
+                    : activeDay}
+                </h2>
 
-              <p className="text-[10px] text-slate-500 mt-1">
                 {activeDay !== 'Tất cả' && (
-                  <span>{getDateFromDay(activeDay)} · </span>
+                  <span className="rounded-md bg-rose-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-rose-300">
+                    {getDateFromDay(activeDay)}
+                  </span>
                 )}
-                {items.length} bộ phim
+              </div>
+
+              <p className="mt-1 text-[11px] text-slate-500">
+                {items.length} bộ phim trong lịch
               </p>
             </div>
 
-            <span className="text-[10px] text-slate-500">
-              {activeDay === 'Tất cả' ? 'Tất cả ngày chiếu' : 'Lịch trong ngày'}
-            </span>
+            <div className="flex shrink-0 items-center gap-1.5 text-[10px] text-slate-500">
+              <SparkleIcon className="h-3.5 w-3.5 text-slate-500" />
+              <span>Lịch cập nhật</span>
+            </div>
           </div>
 
-          {/* MOVIE GRID / MOBILE LIST */}
+          {/* MOVIE GRID */}
 
-          <div className="
-            grid grid-cols-1 gap-2.5
-            sm:grid-cols-3 sm:gap-x-4 sm:gap-y-7
-            lg:grid-cols-4
-          ">
-            {visibleScheduleItems.map((item, i) => (
-              <ScheduleMovieCard
-                key={`${item.id}-${i}`}
-                item={item}
-                index={i}
-                movieData={movieById.get(item.movie_id)}
-                activeDay={activeDay}
-                onOpen={handleOpenMovie}
-                onPreload={preloadMovie}
-              />
-            ))}
+          <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-7 md:grid-cols-4">
+            {visibleScheduleItems.map((item, i) => {
+              const movieData = movieById.get(item.movie_id);
+              const isAvailable = !!item.movie_id;
+              const showAtInfo = parseShowAt(item.show_at);
+
+              const isFuture =
+                showAtInfo &&
+                showAtInfo.date.getTime() > Date.now();
+
+              return (
+                <button
+                  key={`${item.id}-${i}`}
+                  type="button"
+                  disabled={!isAvailable}
+                  onClick={() => handleOpenMovie(item)}
+                  onMouseEnter={() => preloadMovie(item.movie_id)}
+                  onTouchStart={() => preloadMovie(item.movie_id)}
+                  className={`group block w-full min-w-0 text-left anim-fadeInUp
+                    rounded-2xl border border-slate-800/80 bg-slate-900/50 p-1.5
+                    transition-all duration-200
+                    hover:border-slate-700 hover:bg-slate-900/80
+                    active:scale-[0.985]
+                    sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0
+                    sm:shadow-none sm:hover:border-transparent sm:hover:bg-transparent
+                    sm:active:scale-100
+                    ${isAvailable ? 'cursor-pointer' : 'cursor-default'}`}
+                  style={{ animationDelay: `${i * 0.04}s` }}
+                >
+
+                  {/* POSTER */}
+
+                  <div className="relative aspect-video overflow-hidden rounded-xl border border-slate-800/80 bg-slate-900 transition-all duration-300 group-hover:border-rose-500/40">
+
+                    {item.poster ? (
+                      <img
+                        src={getImageKitUrl(item.poster, 640, 80)}
+                        srcSet={getImageKitSrcSet(
+                          item.poster,
+                          [320, 480, 640, 960],
+                          80
+                        )}
+                        sizes="(max-width: 768px) 50vw, (max-width: 1280px) 33vw, 25vw"
+                        alt={item.title || 'Poster phim'}
+                        width="640"
+                        height="360"
+                        loading={i < 4 ? 'eager' : 'lazy'}
+                        fetchPriority={i === 0 ? 'high' : 'auto'}
+                        decoding="async"
+                        className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.045]"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center bg-slate-900 text-slate-600">
+                        <FilmIcon className="h-10 w-10" />
+                      </div>
+                    )}
+
+                    {/* IMAGE OVERLAY */}
+
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+
+                    {/* SEASON */}
+
+                    {item.season && (
+                      <div className="absolute left-2 top-2 max-w-[42%] truncate rounded-md border border-white/10 bg-black/65 px-1.5 py-1 text-[8px] font-semibold text-white shadow-sm backdrop-blur-md sm:left-2.5 sm:top-2.5 sm:max-w-[65%] sm:px-2 sm:text-[9px]">
+                        {item.season}
+                      </div>
+                    )}
+
+                    {/* DAY LABEL */}
+
+                    {activeDay === 'Tất cả' && (
+                      <div className="absolute right-2 top-2 max-w-[46%] truncate rounded-md border border-white/10 bg-black/65 px-1.5 py-1 text-[8px] font-semibold text-white backdrop-blur-md sm:right-2.5 sm:top-2.5 sm:max-w-[65%] sm:px-2 sm:text-[9px]">
+                        {item.day} · {getDateFromDay(item.day)}
+                      </div>
+                    )}
+
+                    {/* STATUS - DESKTOP */}
+
+                    {item.status && (
+                      <div className="absolute bottom-2.5 left-2.5 hidden max-w-[60%] items-center gap-1.5 rounded-md bg-black/60 px-2 py-1 backdrop-blur-sm sm:flex">
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
+
+                        <span className="truncate text-[9px] font-semibold text-emerald-300">
+                          {item.status}
+                        </span>
+                      </div>
+                    )}
+
+                    {/* RELEASE TIME - DESKTOP */}
+
+                    {isFuture && showAtInfo && (
+                      <div className="absolute bottom-2.5 right-2.5 hidden items-center gap-1 rounded-md border border-amber-400/20 bg-black/70 px-2 py-1 text-[9px] font-semibold text-amber-300 backdrop-blur-sm sm:flex">
+                        <ClockIcon className="h-3 w-3" />
+
+                        <span>
+                          {showAtInfo.hour}:{showAtInfo.minute}
+                        </span>
+
+                        <span className="text-amber-300/60">
+                          {showAtInfo.day}/{showAtInfo.month}
+                        </span>
+                      </div>
+                    )}
+
+                    {/* HOVER VIEW INDICATOR - DESKTOP */}
+
+                    {isAvailable && (
+                      <div className="pointer-events-none absolute inset-0 hidden items-center justify-center bg-black/0 opacity-0 transition-all duration-300 group-hover:bg-black/10 group-hover:opacity-100 sm:flex">
+                        <div className="flex h-9 w-9 translate-y-1 items-center justify-center rounded-full border border-white/20 bg-black/65 text-white opacity-0 backdrop-blur-md transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                          <ChevronRightIcon className="h-5 w-5" />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* =====================================
+                      MOBILE INFORMATION
+                  ====================================== */}
+
+                  {(item.status || (isFuture && showAtInfo)) && (
+                    <div className="mt-2 flex min-h-[23px] min-w-0 items-center justify-between gap-1.5 px-0.5 sm:hidden">
+
+                      {/* STATUS */}
+
+                      {item.status ? (
+                        <div className="flex min-w-0 flex-1 items-center gap-1.5">
+                          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
+
+                          <span className="truncate text-[9px] font-semibold text-emerald-400">
+                            {item.status}
+                          </span>
+                        </div>
+                      ) : (
+                        <div className="flex-1" />
+                      )}
+
+                      {/* RELEASE TIME */}
+
+                      {isFuture && showAtInfo && (
+                        <div className="flex shrink-0 items-center gap-1 rounded-lg border border-amber-500/20 bg-amber-500/[0.08] px-1.5 py-1 text-[9px] font-semibold text-amber-300">
+                          <ClockIcon className="h-3 w-3 shrink-0" />
+
+                          <span>
+                            {showAtInfo.hour}:{showAtInfo.minute}
+                          </span>
+
+                          <span className="text-amber-300/60">
+                            {showAtInfo.day}/{showAtInfo.month}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* =====================================
+                      MOVIE TITLE
+                  ====================================== */}
+
+                  <div className="mt-2.5 min-w-0 px-0.5 sm:mt-2.5">
+
+                    {/* Mobile: 1 dòng.
+                        PC: tối đa 2 dòng.
+                        Cả hai đều tự hiện dấu ... */}
+
+                    <h3
+                      title={item.title || ''}
+                      className="block w-full min-w-0 truncate text-[11px] font-semibold leading-5 text-slate-200 transition-colors duration-200 group-hover:text-rose-300 sm:line-clamp-2 sm:whitespace-normal sm:text-[13px] sm:leading-[1.55]"
+                    >
+                      {item.title || 'Chưa có tên phim'}
+                    </h3>
+
+                    {movieData?.title_goc && (
+                      <p
+                        title={movieData.title_goc}
+                        className="mt-0.5 truncate text-[9px] font-normal text-slate-500 sm:mt-1 sm:text-[10px]"
+                      >
+                        {movieData.title_goc}
+                      </p>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
           </div>
 
           {/* INFINITE SCROLL */}
@@ -836,16 +880,17 @@ export default function LichChieuPage() {
           {hasMoreScheduleItems && (
             <div
               ref={scheduleSentinelRef}
-              className="h-14 flex items-center justify-center gap-2 text-[11px] text-slate-500"
+              className="flex h-14 items-center justify-center gap-2 text-[11px] text-slate-500"
               aria-live="polite"
             >
-              <span className="w-3.5 h-3.5 rounded-full border-2 border-slate-700 border-t-rose-400 animate-spin" />
+              <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-700 border-t-rose-400" />
+
               Đang tải thêm lịch chiếu...
             </div>
           )}
 
           {!hasMoreScheduleItems && totalScheduleCount > 30 && (
-            <p className="text-center text-[10px] text-slate-600 mt-7">
+            <p className="mt-7 text-center text-[10px] text-slate-600">
               Đã hiển thị {visibleScheduleCount}/{totalScheduleCount} lịch chiếu
             </p>
           )}
