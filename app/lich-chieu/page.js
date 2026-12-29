@@ -358,7 +358,10 @@ export default function LichChieuPage() {
 
     fetch(`/api/movies/${movieId}`)
       .then((res) => {
-        if (!res.ok) throw new Error('Không thể tải thông tin phim');
+        if (!res.ok) {
+          throw new Error('Không thể tải thông tin phim');
+        }
+
         return res.json();
       })
       .then((data) => {
@@ -686,7 +689,7 @@ export default function LichChieuPage() {
 
           {/* MOVIE GRID */}
 
-          <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 md:grid-cols-4 md:gap-x-4 md:gap-y-7">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:grid-cols-3 sm:gap-x-4 sm:gap-y-7 md:grid-cols-4">
             {visibleScheduleItems.map((item, i) => {
               const movieData = movieById.get(item.movie_id);
               const isAvailable = !!item.movie_id;
@@ -704,15 +707,21 @@ export default function LichChieuPage() {
                   onClick={() => handleOpenMovie(item)}
                   onMouseEnter={() => preloadMovie(item.movie_id)}
                   onTouchStart={() => preloadMovie(item.movie_id)}
-                  className={`group block w-full min-w-0 text-left anim-fadeInUp ${
-                    isAvailable ? 'cursor-pointer' : 'cursor-default'
-                  }`}
+                  className={`group block w-full min-w-0 text-left anim-fadeInUp
+                    rounded-2xl border border-slate-800/80 bg-slate-900/50 p-1.5
+                    transition-all duration-200
+                    hover:border-slate-700 hover:bg-slate-900/80
+                    active:scale-[0.985]
+                    sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0
+                    sm:shadow-none sm:hover:border-transparent sm:hover:bg-transparent
+                    sm:active:scale-100
+                    ${isAvailable ? 'cursor-pointer' : 'cursor-default'}`}
                   style={{ animationDelay: `${i * 0.04}s` }}
                 >
 
                   {/* POSTER */}
 
-                  <div className="relative aspect-video overflow-hidden rounded-xl border border-slate-800/80 bg-slate-900 transition-all duration-300 group-hover:border-rose-500/40 group-focus-visible:border-rose-500/50 group-focus-visible:outline-none group-focus-visible:ring-2 group-focus-visible:ring-rose-500/40">
+                  <div className="relative aspect-video overflow-hidden rounded-xl border border-slate-800/80 bg-slate-900 transition-all duration-300 group-hover:border-rose-500/40">
 
                     {item.poster ? (
                       <img
@@ -741,7 +750,7 @@ export default function LichChieuPage() {
 
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
 
-                    {/* SEASON - TOP LEFT */}
+                    {/* SEASON */}
 
                     {item.season && (
                       <div className="absolute left-2 top-2 max-w-[42%] truncate rounded-md border border-white/10 bg-black/65 px-1.5 py-1 text-[8px] font-semibold text-white shadow-sm backdrop-blur-md sm:left-2.5 sm:top-2.5 sm:max-w-[65%] sm:px-2 sm:text-[9px]">
@@ -749,7 +758,7 @@ export default function LichChieuPage() {
                       </div>
                     )}
 
-                    {/* DAY LABEL - TOP RIGHT */}
+                    {/* DAY LABEL */}
 
                     {activeDay === 'Tất cả' && (
                       <div className="absolute right-2 top-2 max-w-[46%] truncate rounded-md border border-white/10 bg-black/65 px-1.5 py-1 text-[8px] font-semibold text-white backdrop-blur-md sm:right-2.5 sm:top-2.5 sm:max-w-[65%] sm:px-2 sm:text-[9px]">
@@ -757,7 +766,7 @@ export default function LichChieuPage() {
                       </div>
                     )}
 
-                    {/* RELEASE STATUS - DESKTOP ONLY */}
+                    {/* STATUS - DESKTOP */}
 
                     {item.status && (
                       <div className="absolute bottom-2.5 left-2.5 hidden max-w-[60%] items-center gap-1.5 rounded-md bg-black/60 px-2 py-1 backdrop-blur-sm sm:flex">
@@ -769,7 +778,7 @@ export default function LichChieuPage() {
                       </div>
                     )}
 
-                    {/* RELEASE TIME - DESKTOP ONLY */}
+                    {/* RELEASE TIME - DESKTOP */}
 
                     {isFuture && showAtInfo && (
                       <div className="absolute bottom-2.5 right-2.5 hidden items-center gap-1 rounded-md border border-amber-400/20 bg-black/70 px-2 py-1 text-[9px] font-semibold text-amber-300 backdrop-blur-sm sm:flex">
@@ -785,10 +794,10 @@ export default function LichChieuPage() {
                       </div>
                     )}
 
-                    {/* HOVER VIEW INDICATOR */}
+                    {/* HOVER VIEW INDICATOR - DESKTOP */}
 
                     {isAvailable && (
-                      <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition-all duration-300 group-hover:bg-black/10 group-hover:opacity-100">
+                      <div className="pointer-events-none absolute inset-0 hidden items-center justify-center bg-black/0 opacity-0 transition-all duration-300 group-hover:bg-black/10 group-hover:opacity-100 sm:flex">
                         <div className="flex h-9 w-9 translate-y-1 items-center justify-center rounded-full border border-white/20 bg-black/65 text-white opacity-0 backdrop-blur-md transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
                           <ChevronRightIcon className="h-5 w-5" />
                         </div>
@@ -796,18 +805,12 @@ export default function LichChieuPage() {
                     )}
                   </div>
 
-                  {/* ===================================
-                      MOBILE INFO ROW
-                      
-                      Mobile: trạng thái và giờ chiếu
-                      nằm bên dưới poster.
-                      
-                      Desktop: ẩn hoàn toàn để giữ
-                      nguyên giao diện PC.
-                  ==================================== */}
+                  {/* =====================================
+                      MOBILE INFORMATION
+                  ====================================== */}
 
                   {(item.status || (isFuture && showAtInfo)) && (
-                    <div className="mt-2 flex min-w-0 items-center justify-between gap-1.5 sm:hidden">
+                    <div className="mt-2 flex min-h-[23px] min-w-0 items-center justify-between gap-1.5 px-0.5 sm:hidden">
 
                       {/* STATUS */}
 
@@ -826,7 +829,7 @@ export default function LichChieuPage() {
                       {/* RELEASE TIME */}
 
                       {isFuture && showAtInfo && (
-                        <div className="flex shrink-0 items-center gap-1 rounded-md border border-amber-500/20 bg-amber-500/10 px-1.5 py-1 text-[9px] font-semibold text-amber-300">
+                        <div className="flex shrink-0 items-center gap-1 rounded-lg border border-amber-500/20 bg-amber-500/[0.08] px-1.5 py-1 text-[9px] font-semibold text-amber-300">
                           <ClockIcon className="h-3 w-3 shrink-0" />
 
                           <span>
@@ -841,19 +844,28 @@ export default function LichChieuPage() {
                     </div>
                   )}
 
-                  {/* MOVIE INFORMATION */}
+                  {/* =====================================
+                      MOVIE TITLE
+                  ====================================== */}
 
-                  <div className="mt-2.5 min-w-0 px-0.5">
+                  <div className="mt-2.5 min-w-0 px-0.5 sm:mt-2.5">
 
-                    {/* Mobile: một dòng có ...
-                        PC: vẫn cho phép hai dòng. */}
+                    {/* Mobile: 1 dòng.
+                        PC: tối đa 2 dòng.
+                        Cả hai đều tự hiện dấu ... */}
 
-                    <h3 className="truncate text-[12px] font-semibold leading-5 text-slate-200 transition-colors duration-200 group-hover:text-rose-300 sm:line-clamp-2 sm:whitespace-normal sm:text-[13px] sm:leading-[1.55]">
+                    <h3
+                      title={item.title || ''}
+                      className="block w-full min-w-0 truncate text-[11px] font-semibold leading-5 text-slate-200 transition-colors duration-200 group-hover:text-rose-300 sm:line-clamp-2 sm:whitespace-normal sm:text-[13px] sm:leading-[1.55]"
+                    >
                       {item.title || 'Chưa có tên phim'}
                     </h3>
 
                     {movieData?.title_goc && (
-                      <p className="mt-1 truncate text-[10px] font-normal text-slate-500">
+                      <p
+                        title={movieData.title_goc}
+                        className="mt-0.5 truncate text-[9px] font-normal text-slate-500 sm:mt-1 sm:text-[10px]"
+                      >
                         {movieData.title_goc}
                       </p>
                     )}
