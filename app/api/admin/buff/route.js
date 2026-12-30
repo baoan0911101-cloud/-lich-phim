@@ -30,7 +30,18 @@ export async function POST(request) {
       const min = sanitizeBuffCount(body.min, 1000000);
       const max = Math.max(min, sanitizeBuffCount(body.max, 1000000));
       const mode = ['up', 'down', 'both'].includes(body.mode) ? body.mode : 'both';
-      const onlineRandom = { enabled: Boolean(body.enabled), min, max, mode };
+      const enabled = Boolean(body.enabled);
+      const intervalSeconds = Math.max(1, Math.min(86400, sanitizeBuffCount(body.intervalSeconds ?? 60, 86400)));
+      const onlineRandom = {
+        enabled,
+        min,
+        max,
+        mode,
+        intervalSeconds,
+        // Bắt đầu một chu kỳ mới kể từ lúc lưu cấu hình.
+        currentDelta: 0,
+        nextUpdateAt: enabled ? Math.floor(Date.now() / 1000) + intervalSeconds : 0,
+      };
       const saved = await saveBuffSettings({ ...settings, onlineRandom });
       return Response.json({ success: true, settings: saved });
     }
