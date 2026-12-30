@@ -1,3 +1,4 @@
+import { getBuffSettingsSafe } from '@/lib/buffSettings';
 import { query } from '@/lib/db';
 
 export async function GET(request) {
@@ -7,9 +8,11 @@ export async function GET(request) {
 
     // Đếm số user đang online
     const result = await query('SELECT COUNT(*) as count FROM online_users');
-    const count = parseInt(result.rows[0].count) || 1;
+    const realOnline = Math.max(1, parseInt(result.rows[0].count, 10) || 0);
+    const settings = await getBuffSettingsSafe();
+    const online = realOnline + (settings.onlineBoost || 0);
 
-    return Response.json({ online: count });
+    return Response.json({ online, realOnline, simulatedOnline: settings.onlineBoost || 0 });
   } catch (err) {
     return Response.json({ online: 1 });
   }
