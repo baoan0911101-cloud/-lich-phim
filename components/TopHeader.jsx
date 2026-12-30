@@ -97,20 +97,38 @@ export default function TopHeader() {
 
   const [onlineCount, setOnlineCount] = useState(1);
 
-  // Lấy số người online mỗi 30 giây
+  // Tự cập nhật online theo chu kỳ buff do admin cấu hình, không reload trang.
   useEffect(() => {
-    const fetchOnline = () => {
-      fetch('/api/online')
-        .then((r) => r.json())
-        .then((d) => setOnlineCount(d.online || 1))
-        .catch(() => {});
+    let timer = null;
+    let cancelled = false;
+
+    const fetchOnline = async () => {
+      try {
+        const response = await fetch('/api/online', { cache: 'no-store' });
+        const data = await response.json();
+        if (cancelled) return;
+
+        const count = Number(data?.online);
+        if (Number.isFinite(count)) setOnlineCount(Math.max(1, count));
+
+        const nextUpdateAt = Number(data?.nextUpdateAt) || 0;
+        const configuredSeconds = Number(data?.refreshIntervalSeconds) || 30;
+        const delay = nextUpdateAt > 0
+          // Kiểm tra tối đa mỗi 30 giây để nhận cấu hình admin mới kịp thời,
+          // nhưng chỉ đổi số khi máy chủ xác nhận đã tới nextUpdateAt.
+          ? Math.max(1000, Math.min(30000, nextUpdateAt * 1000 - Date.now() + 150))
+          : Math.max(1000, Math.min(30000, configuredSeconds * 1000));
+        timer = setTimeout(fetchOnline, delay);
+      } catch {
+        if (!cancelled) timer = setTimeout(fetchOnline, 30000);
+      }
     };
 
     fetchOnline();
-
-    const interval = setInterval(fetchOnline, 30000);
-
-    return () => clearInterval(interval);
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
   }, []);
 
   return (
