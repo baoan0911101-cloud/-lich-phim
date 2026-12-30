@@ -208,6 +208,8 @@ export default function AdminPage() {
   const [onlineRandomMin, setOnlineRandomMin] = useState('0');
   const [onlineRandomMax, setOnlineRandomMax] = useState('0');
   const [onlineRandomMode, setOnlineRandomMode] = useState('both');
+  const [onlineRandomIntervalSeconds, setOnlineRandomIntervalSeconds] = useState('60');
+  const [onlineRandomCurrentDelta, setOnlineRandomCurrentDelta] = useState(0);
   const [allLikesValue, setAllLikesValue] = useState('0');
   const [allLikesMin, setAllLikesMin] = useState('100');
   const [allLikesMax, setAllLikesMax] = useState('1000');
@@ -308,6 +310,7 @@ export default function AdminPage() {
       setOnlineRandomMin(String(random.min ?? 0));
       setOnlineRandomMax(String(random.max ?? 0));
       setOnlineRandomMode(random.mode || 'both');
+      setOnlineRandomIntervalSeconds(String(random.intervalSeconds ?? 60));
     } catch (error) {
       setToast(error.message || 'Không tải được cấu hình buff');
       setTimeout(() => setToast(''), 3000);
@@ -321,6 +324,7 @@ export default function AdminPage() {
       const data = await res.json();
       const realCount = Number(data.realOnline ?? data.online);
       if (Number.isFinite(realCount)) setOnlineRealCount(Math.max(1, realCount));
+      setOnlineRandomCurrentDelta(Number(data.randomDelta) || 0);
     } catch {
       // Giữ số liệu xem trước gần nhất nếu mất kết nối.
     }
@@ -355,12 +359,12 @@ export default function AdminPage() {
     try {
       const res = await fetch('/api/admin/buff', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password, action: 'save_online_random', enabled: onlineRandomEnabled, min: Number(onlineRandomMin) || 0, max: Number(onlineRandomMax) || 0, mode: onlineRandomMode }),
+        body: JSON.stringify({ password, action: 'save_online_random', enabled: onlineRandomEnabled, min: Number(onlineRandomMin) || 0, max: Number(onlineRandomMax) || 0, mode: onlineRandomMode, intervalSeconds: Number(onlineRandomIntervalSeconds) || 60 }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Không lưu được buff online ngẫu nhiên');
       await loadOnlineStats();
-      setToast(onlineRandomEnabled ? 'Đã bật biến động online ngẫu nhiên.' : 'Đã tắt biến động online ngẫu nhiên.');
+      setToast(onlineRandomEnabled ? `Đã bật biến động online mỗi ${Math.max(1, Number(onlineRandomIntervalSeconds) || 60)} giây.` : 'Đã tắt biến động online ngẫu nhiên.');
     } catch (error) { setToast(error.message || 'Không lưu được cấu hình'); }
     setSavingBuff(false);
     setTimeout(() => setToast(''), 3000);
@@ -2087,7 +2091,7 @@ export default function AdminPage() {
               <div className="rounded-xl border border-emerald-400/15 bg-emerald-400/[0.06] p-3">
                 <p className="text-[10px] text-emerald-200/70">Số sẽ hiển thị</p>
                 <p className="mt-1 text-xl font-black tabular-nums text-emerald-300">
-                  {(onlineRealCount + Math.max(0, Number(onlineBoostInput) || 0)).toLocaleString('vi-VN')}
+                  {Math.max(1, onlineRealCount + (Number(onlineBoostInput) || 0) + onlineRandomCurrentDelta).toLocaleString('vi-VN')}
                 </p>
               </div>
             </div>
@@ -2117,7 +2121,7 @@ export default function AdminPage() {
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <p className="text-xs font-black text-cyan-200">Biến động online ngẫu nhiên</p>
-                  <p className="mt-1 text-[10px] text-slate-500">Mỗi lần tải số online, hệ thống tự tăng hoặc giảm trong khoảng đã chọn.</p>
+                  <p className="mt-1 text-[10px] text-slate-500">Tự đổi mức buff theo chu kỳ, không cần tải lại trang.</p>
                 </div>
                 <input type="checkbox" checked={onlineRandomEnabled} onChange={(e) => setOnlineRandomEnabled(e.target.checked)} className="h-4 w-4 accent-cyan-400" />
               </div>
@@ -2125,6 +2129,10 @@ export default function AdminPage() {
                 <label className="text-[10px] text-slate-400">Từ<input type="number" min="0" value={onlineRandomMin} onChange={(e) => setOnlineRandomMin(e.target.value)} className="mt-1 h-10 w-full rounded-lg card-bg px-3 text-sm text-white" /></label>
                 <label className="text-[10px] text-slate-400">Đến<input type="number" min="0" value={onlineRandomMax} onChange={(e) => setOnlineRandomMax(e.target.value)} className="mt-1 h-10 w-full rounded-lg card-bg px-3 text-sm text-white" /></label>
               </div>
+              <label className="mt-2 block text-[10px] text-slate-400">Mỗi lần tự buff sau (giây)
+                <input type="number" min="1" max="86400" value={onlineRandomIntervalSeconds} onChange={(e) => setOnlineRandomIntervalSeconds(e.target.value)} className="mt-1 h-10 w-full rounded-lg card-bg px-3 text-sm text-white" placeholder="60" />
+              </label>
+              <p className="mt-1 text-[10px] leading-4 text-slate-500">Ví dụ: nhập 60 thì cứ mỗi 60 giây hệ thống chọn mức tăng/giảm mới. Giá trị tối đa 86.400 giây.</p>
               <label className="mt-2 block text-[10px] text-slate-400">Kiểu biến động</label>
               <select value={onlineRandomMode} onChange={(e) => setOnlineRandomMode(e.target.value)} className="mt-1 h-10 w-full rounded-lg card-bg px-3 text-xs text-white">
                 <option value="both">Tăng hoặc giảm ngẫu nhiên</option><option value="up">Chỉ tăng ngẫu nhiên</option><option value="down">Chỉ giảm ngẫu nhiên</option>
