@@ -2,6 +2,36 @@
 import { useState, useEffect, useMemo } from 'react';
 import ImageUploader from '@/components/ImageUploader';
 
+const ADMIN_ICON_PATHS = {
+  shield: <><path d="M12 3 20 6v5.3c0 4.8-3.2 8.4-8 9.7-4.8-1.3-8-4.9-8-9.7V6l8-3Z"/><path d="m9 12 2 2 4-4"/></>,
+  plus: <><path d="M12 5v14M5 12h14"/></>,
+  edit: <><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4 11.5-11.5Z"/></>,
+  database: <><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></>,
+  zap: <><path d="m13 2-3 8H5l6 12 3-8h5L13 2Z"/></>,
+  logout: <><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></>,
+  film: <><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></>,
+  calendar: <><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01"/></>,
+  sparkles: <><path d="m12 3 1.5 5.5L19 10l-5.5 1.5L12 17l-1.5-5.5L5 10l5.5-1.5L12 3Z"/><path d="m19 16 .7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7L19 16ZM5 2l.6 1.9L7.5 4.5l-1.9.6L5 7l-.6-1.9L2.5 4.5l1.9-.6L5 2Z"/></>,
+};
+
+function AdminIcon({ name, className = 'h-5 w-5' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+      focusable="false"
+    >
+      {ADMIN_ICON_PATHS[name] || ADMIN_ICON_PATHS.sparkles}
+    </svg>
+  );
+}
+
 // 🎨 BẢNG MÀU
 const LINK_COLORS = [
   { id: 'sky', name: 'Xanh dương', bg: 'bg-sky-500/15', border: 'border-sky-500/40', text: 'text-sky-300' },
@@ -1036,22 +1066,25 @@ export default function AdminPage() {
   // ═══════════════════════════════════════════
   if (!unlocked) {
     return (
-      <div className="min-h-[80vh] flex items-center justify-center px-4">
-        <div className="w-full max-w-sm anim-fadeInUp">
-          <div className="rounded-3xl bg-[#0f1729] border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.6)] p-8">
+      <div className="admin-login-page">
+        <div className="admin-login-orb admin-login-orb-one" />
+        <div className="admin-login-orb admin-login-orb-two" />
+        <div className="admin-login-content w-full max-w-sm anim-fadeInUp">
+          <div className="admin-login-card rounded-3xl p-7 sm:p-8">
             {/* ICON */}
             <div className="flex justify-center mb-4">
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400/20 to-orange-500/20 border border-amber-500/40 flex items-center justify-center animate-[iconBounce_0.6s_cubic-bezier(0.34,1.56,0.64,1)_both]">
-                <span className="text-3xl">🛡</span>
+              <div className="admin-login-emblem animate-[iconBounce_0.6s_cubic-bezier(0.34,1.56,0.64,1)_both]">
+                <AdminIcon name="shield" className="h-8 w-8" />
               </div>
             </div>
 
             {/* TIÊU ĐỀ */}
             <div className="text-center mb-6">
               <h1 className="text-2xl font-black text-white mb-2">
-                Đăng nhập Quản trị
+                Đăng nhập quản trị
               </h1>
-              <p className="text-xs text-slate-500">
+              <p className="admin-login-kicker">XEMVIETSUB · ADMIN CONSOLE</p>
+              <p className="text-xs text-slate-400 mt-2">
                 Nhập tài khoản để quản lý cơ sở dữ liệu phim & liên kết
               </p>
             </div>
@@ -1109,7 +1142,7 @@ export default function AdminPage() {
               >
                 <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none" />
                 <span className="relative flex items-center justify-center gap-2">
-                  <span className="text-lg">{checking ? '⏳' : '🔓'}</span>
+                  <span className="text-lg">{checking ? '⏳' : <AdminIcon name="logout" className="h-5 w-5 rotate-180" />}</span>
                   <span>{checking ? 'Đang kiểm tra...' : 'Đăng nhập'}</span>
                 </span>
               </button>
@@ -1123,8 +1156,9 @@ export default function AdminPage() {
             </form>
           </div>
 
-          <p className="text-center text-[10px] text-slate-600 mt-4">
-            Chỉ admin mới có thể truy cập trang này
+          <p className="admin-login-footnote text-center text-[10px] mt-4">
+            <AdminIcon name="shield" className="inline h-3.5 w-3.5 mr-1 -mt-0.5" />
+            Chỉ quản trị viên được phép truy cập khu vực này
           </p>
         </div>
       </div>
@@ -1135,74 +1169,98 @@ export default function AdminPage() {
   // 🔓 SAU KHI ĐĂNG NHẬP
   // ═══════════════════════════════════════════
   return (
-    <div className="w-full min-w-0 px-3 py-4 sm:px-4 sm:py-6 max-w-2xl mx-auto">
-      <div className="flex items-center justify-between mb-5">
-        <h1 className="text-2xl font-black grad-text">Quản trị</h1>
-        <button
-          onClick={() => {
-            setUnlocked(false);
-            setEmail('');
-            setPassword('');
-            resetForm();
-            resetScheduleForm();
-            setTab('add');
-            setAddMode('movie');
-          }}
-          className="text-xs text-slate-500 hover:text-rose-300 btn-tap"
-        >
-          🔒 Đăng xuất
-        </button>
-      </div>
+    <div className="admin-dashboard w-full min-w-0 px-3 py-5 sm:px-5 sm:py-8 max-w-6xl mx-auto">
+      <header className="admin-topbar anim-fadeInUp">
+        <div className="admin-brand-block">
+          <div className="admin-brand-mark">
+            <AdminIcon name="shield" className="h-7 w-7" />
+          </div>
+          <div className="min-w-0">
+            <p className="admin-eyebrow">XEMVIETSUB <span /> CONTROL CENTER</p>
+            <h1 className="admin-title">Trung tâm quản trị</h1>
+            <p className="admin-subtitle">Quản lý nội dung, lịch phát hành và dữ liệu hiển thị.</p>
+          </div>
+        </div>
 
-      <div className="grid grid-cols-4 gap-1.5 mb-6">
+        <div className="admin-topbar-actions">
+          <div className="admin-quick-stats">
+            <div className="admin-quick-stat">
+              <span className="admin-stat-icon admin-stat-icon-film"><AdminIcon name="film" /></span>
+              <span><small>PHIM</small><strong>{movies.length.toLocaleString('vi-VN')}</strong></span>
+            </div>
+            <div className="admin-quick-stat">
+              <span className="admin-stat-icon admin-stat-icon-calendar"><AdminIcon name="calendar" /></span>
+              <span><small>LỊCH CHIẾU</small><strong>{scheduleItems.length.toLocaleString('vi-VN')}</strong></span>
+            </div>
+          </div>
+          <button
+            onClick={() => {
+              setUnlocked(false);
+              setEmail('');
+              setPassword('');
+              resetForm();
+              resetScheduleForm();
+              setTab('add');
+              setAddMode('movie');
+            }}
+            className="admin-logout btn-tap"
+            title="Đăng xuất khỏi trang quản trị"
+          >
+            <AdminIcon name="logout" className="h-4 w-4" />
+            <span>Đăng xuất</span>
+          </button>
+        </div>
+      </header>
+
+      <nav className="admin-tabs anim-fadeInUp d-1" aria-label="Các khu vực quản trị">
         <button
+          type="button"
           onClick={() => {
             setTab('add');
             resetForm();
             resetScheduleForm();
           }}
-          className={`min-w-0 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold btn-tap transition-all ${
-            tab === 'add'
-              ? 'bg-gradient-to-r from-rose-500 to-orange-500 text-white shadow-lg'
-              : 'card-bg text-slate-400'
-          }`}
+          aria-pressed={tab === 'add'}
+          className={`admin-tab admin-tab-add ${tab === 'add' ? 'is-active' : ''}`}
         >
-          ✚ Thêm / Lịch
+          <span className="admin-tab-icon"><AdminIcon name="plus" /></span>
+          <span className="admin-tab-copy"><strong>Thêm mới</strong><small>Phim & lịch chiếu</small></span>
+          <span className="admin-tab-indicator" />
         </button>
         <button
+          type="button"
           onClick={() => setTab('edit')}
-          className={`min-w-0 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold btn-tap transition-all ${
-            tab === 'edit'
-              ? 'bg-gradient-to-r from-sky-500 to-indigo-500 text-white shadow-lg'
-              : 'card-bg text-slate-400'
-          }`}
+          aria-pressed={tab === 'edit'}
+          className={`admin-tab admin-tab-edit ${tab === 'edit' ? 'is-active' : ''}`}
         >
-          ✏️ Sửa
+          <span className="admin-tab-icon"><AdminIcon name="edit" /></span>
+          <span className="admin-tab-copy"><strong>Chỉnh sửa</strong><small>Cập nhật nội dung</small></span>
+          <span className="admin-tab-indicator" />
         </button>
         <button
+          type="button"
           onClick={() => setTab('manage')}
-          className={`min-w-0 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold btn-tap transition-all ${
-            tab === 'manage'
-              ? 'bg-gradient-to-r from-rose-500 to-orange-500 text-white shadow-lg'
-              : 'card-bg text-slate-400'
-          }`}
+          aria-pressed={tab === 'manage'}
+          className={`admin-tab admin-tab-manage ${tab === 'manage' ? 'is-active' : ''}`}
         >
-          🗑 Xoá
+          <span className="admin-tab-icon"><AdminIcon name="database" /></span>
+          <span className="admin-tab-copy"><strong>Kho phim</strong><small>Tìm kiếm & xoá phim</small></span>
+          <span className="admin-tab-indicator" />
         </button>
         <button
+          type="button"
           onClick={() => setTab('buff')}
-          className={`min-w-0 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold btn-tap transition-all ${
-            tab === 'buff'
-              ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg'
-              : 'card-bg text-slate-400'
-          }`}
+          aria-pressed={tab === 'buff'}
+          className={`admin-tab admin-tab-buff ${tab === 'buff' ? 'is-active' : ''}`}
         >
-          ⚡ Buff ảo
+          <span className="admin-tab-icon"><AdminIcon name="zap" /></span>
+          <span className="admin-tab-copy"><strong>Số liệu ảo</strong><small>Online & lượt tim</small></span>
+          <span className="admin-tab-indicator" />
         </button>
-      </div>
+      </nav>
 
       {tab === 'add' && (
-        <div>
+        <div className="admin-panel anim-fadeInUp d-1">
           <div className="flex gap-2 mb-5 p-1 rounded-2xl card-bg">
             <button
               onClick={() => setAddMode('movie')}
@@ -1212,7 +1270,7 @@ export default function AdminPage() {
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              🎬 Thêm phim
+              <AdminIcon name="film" className="h-4 w-4" /> Thêm phim
             </button>
             <button
               onClick={() => setAddMode('schedule')}
@@ -1222,7 +1280,7 @@ export default function AdminPage() {
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              📅 Ra lịch phim
+              <AdminIcon name="calendar" className="h-4 w-4" /> Ra lịch phim
             </button>
           </div>
 
@@ -1533,7 +1591,7 @@ export default function AdminPage() {
       )}
 
       {tab === 'edit' && (
-        <div>
+        <div className="admin-panel anim-fadeInUp d-1">
           <div className="flex gap-2 mb-5 p-1 rounded-2xl card-bg">
             <button
               onClick={() => {
@@ -1546,7 +1604,7 @@ export default function AdminPage() {
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              🎬 Sửa phim
+              <AdminIcon name="film" className="h-4 w-4" /> Sửa phim
             </button>
             <button
               onClick={() => {
@@ -1559,7 +1617,7 @@ export default function AdminPage() {
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              📅 Sửa lịch chiếu
+              <AdminIcon name="calendar" className="h-4 w-4" /> Sửa lịch chiếu
             </button>
           </div>
 
@@ -1967,7 +2025,7 @@ export default function AdminPage() {
       )}
 
       {tab === 'manage' && (
-        <div>
+        <div className="admin-panel anim-fadeInUp d-1">
           <div className="flex items-center justify-between mb-4 gap-2">
             <p className="text-xs text-slate-500">
               Tổng: <span className="text-amber-400 font-bold">{movies.length}</span> phim
@@ -2055,7 +2113,7 @@ export default function AdminPage() {
       )}
 
       {tab === 'buff' && (
-        <div className="space-y-4 anim-fadeIn">
+        <div className="admin-panel admin-buff-panel space-y-4 anim-fadeInUp d-1">
           <div className="rounded-2xl border border-amber-400/20 bg-gradient-to-br from-amber-500/[0.10] via-orange-500/[0.06] to-transparent p-4">
             <div className="flex items-start gap-3">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-300/20 bg-amber-400/10 text-xl">⚡</div>
