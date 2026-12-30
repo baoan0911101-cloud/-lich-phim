@@ -1,3 +1,4 @@
+import { getBuffSettingsSafe } from '@/lib/buffSettings';
 import { query } from '@/lib/db';
 
 export async function GET(request, { params }) {
@@ -10,6 +11,12 @@ export async function GET(request, { params }) {
     }
 
     const movie = movieResult.rows[0];
+    const buffSettings = await getBuffSettingsSafe();
+    const realLikes = Math.max(0, Number(movie.likes) || 0);
+    const fakeLikes = buffSettings.movieLikes[String(movie.id)] || 0;
+    movie.likes_real = realLikes;
+    movie.likes_fake = fakeLikes;
+    movie.likes_display = realLikes + fakeLikes;
 
     // 🎯 Lấy show_at từ schedule (nếu có)
     const scheduleResult = await query(
