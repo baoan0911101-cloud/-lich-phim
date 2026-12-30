@@ -118,17 +118,8 @@ function readSavedMovies() {
 
 function getMovieUpdatedDate(movie) {
   const candidates = [
-    // Ngày phim thực tế được đăng: luôn ưu tiên cao nhất
-    movie?.published_at,
-    movie?.publishedAt,
-    movie?.actual_published_at,
-    movie?.actualPublishedAt,
-    movie?.posted_at,
-    movie?.postedAt,
-    movie?.ngay_dang,
-    movie?.ngayDang,
-
-    // Ngày cập nhật dữ liệu
+    // Luôn ưu tiên lần chỉnh sửa/lưu gần nhất.
+    // API /api/movies/update cập nhật trường updated_at = NOW() khi lưu phim.
     movie?.updated_at,
     movie?.updatedAt,
     movie?.ngay_cap_nhat,
@@ -137,7 +128,7 @@ function getMovieUpdatedDate(movie) {
     movie?.date_updated,
     movie?.updated_date,
 
-    // Ngày tạo chỉ dùng làm phương án cuối
+    // Chỉ dùng ngày tạo khi bản ghi chưa có bất kỳ ngày cập nhật nào.
     movie?.created_at,
     movie?.createdAt,
   ];
