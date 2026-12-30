@@ -10,9 +10,18 @@ export async function GET(request) {
     const result = await query('SELECT COUNT(*) as count FROM online_users');
     const realOnline = Math.max(1, parseInt(result.rows[0].count, 10) || 0);
     const settings = await getBuffSettingsSafe();
-    const online = realOnline + (settings.onlineBoost || 0);
+    const randomConfig = settings.onlineRandom || { enabled: false, min: 0, max: 0, mode: 'both' };
+    let randomDelta = 0;
+    if (randomConfig.enabled && randomConfig.max > 0) {
+      const amount = Math.floor(Math.random() * (randomConfig.max - randomConfig.min + 1)) + randomConfig.min;
+      if (randomConfig.mode === 'up') randomDelta = amount;
+      else if (randomConfig.mode === 'down') randomDelta = -amount;
+      else randomDelta = Math.random() < 0.5 ? amount : -amount;
+    }
+    const simulatedOnline = (settings.onlineBoost || 0) + randomDelta;
+    const online = Math.max(1, realOnline + simulatedOnline);
 
-    return Response.json({ online, realOnline, simulatedOnline: settings.onlineBoost || 0 });
+    return Response.json({ online, realOnline, simulatedOnline, randomDelta });
   } catch (err) {
     return Response.json({ online: 1 });
   }
