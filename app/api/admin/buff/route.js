@@ -26,6 +26,33 @@ export async function POST(request) {
       return Response.json({ success: true, settings: saved });
     }
 
+    if (action === 'save_online_random') {
+      const min = sanitizeBuffCount(body.min, 1000000);
+      const max = Math.max(min, sanitizeBuffCount(body.max, 1000000));
+      const mode = ['up', 'down', 'both'].includes(body.mode) ? body.mode : 'both';
+      const onlineRandom = { enabled: Boolean(body.enabled), min, max, mode };
+      const saved = await saveBuffSettings({ ...settings, onlineRandom });
+      return Response.json({ success: true, settings: saved });
+    }
+
+    if (action === 'save_all_movie_likes' || action === 'random_all_movie_likes') {
+      const movieResult = await query('SELECT id FROM movies');
+      const movieLikes = { ...settings.movieLikes };
+      const min = sanitizeBuffCount(body.min, 10000000);
+      const max = Math.max(min, sanitizeBuffCount(body.max, 10000000));
+      const fixed = sanitizeBuffCount(body.fakeLikes);
+      for (const row of movieResult.rows) {
+        const movieId = String(row.id);
+        const value = action === 'random_all_movie_likes'
+          ? Math.floor(Math.random() * (max - min + 1)) + min
+          : fixed;
+        if (value > 0) movieLikes[movieId] = value;
+        else delete movieLikes[movieId];
+      }
+      const saved = await saveBuffSettings({ ...settings, movieLikes });
+      return Response.json({ success: true, settings: saved, affected: movieResult.rows.length });
+    }
+
     if (action === 'save_movie_likes') {
       const movieId = String(body.movieId || '').trim();
       if (!movieId) {
