@@ -1,0 +1,512 @@
+/*
+ * Premium admin skin for app/admin/page.js
+ * This file only changes presentation. It does not alter React state, API calls,
+ * form names, submitted payloads, or business logic.
+ */
+
+.shell {
+  --admin-accent: #60a5fa;
+  --admin-accent-strong: #3b82f6;
+  --admin-border: rgba(148, 163, 184, 0.14);
+  --admin-border-strong: rgba(148, 163, 184, 0.24);
+  --admin-panel: #101a2b;
+  --admin-panel-soft: #0c1524;
+  --admin-text: #e7edf7;
+  --admin-muted: #8b9ab0;
+  box-sizing: border-box;
+  width: min(100%, 1180px);
+  max-width: 1180px;
+  margin-inline: auto;
+  padding: clamp(14px, 2.2vw, 28px);
+  color: var(--admin-text);
+  animation: adminPageIn 480ms cubic-bezier(.2,.75,.25,1) both;
+}
+
+.shell * {
+  box-sizing: border-box;
+}
+
+/* Page heading */
+.shell > div:first-child {
+  min-height: 48px;
+  margin-bottom: 22px;
+  padding: 2px 1px 15px;
+  border-bottom: 1px solid var(--admin-border);
+}
+
+.shell > div:first-child h1 {
+  margin: 0;
+  color: #f3f7ff;
+  font-size: clamp(25px, 3vw, 32px);
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+  font-weight: 850;
+}
+
+.shell :global(.grad-text) {
+  color: #f3f7ff !important;
+  background: none !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+.shell > div:first-child > button {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid rgba(248, 113, 113, .18);
+  border-radius: 10px;
+  background: rgba(248, 113, 113, .055);
+  color: #aebbd0;
+  transition: color 180ms ease, border-color 180ms ease, background 180ms ease, transform 180ms ease;
+}
+
+.shell > div:first-child > button:hover {
+  color: #fda4af;
+  border-color: rgba(248, 113, 113, .38);
+  background: rgba(248, 113, 113, .1);
+}
+
+/* Main navigation */
+.shell > div:nth-child(2) {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 24px;
+  padding: 7px;
+  border: 1px solid var(--admin-border);
+  border-radius: 16px;
+  background: rgba(9, 16, 29, .72);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .16);
+}
+
+.shell > div:nth-child(2) > button {
+  position: relative;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 12px;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  color: #91a0b5;
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: -.01em;
+  transition: color 180ms ease, background 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.shell > div:nth-child(2) > button:hover {
+  color: #eaf2ff;
+  background: rgba(148, 163, 184, .075);
+}
+
+.shell > div:nth-child(2) > button[class*="from-"] {
+  border-color: rgba(147, 197, 253, .3) !important;
+  background: linear-gradient(135deg, #2563eb, #4776c8) !important;
+  color: white !important;
+  box-shadow: 0 7px 18px rgba(37, 99, 235, .22), inset 0 1px 0 rgba(255,255,255,.16);
+}
+
+/* Active tab content entrance */
+.shell > div:nth-child(3) {
+  min-width: 0;
+  animation: adminContentIn 360ms cubic-bezier(.2,.75,.25,1) both;
+}
+
+/* Panels and nested surfaces */
+.shell :global(.card-bg) {
+  border: 1px solid var(--admin-border) !important;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(18, 29, 47, .98), rgba(13, 22, 37, .98)) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .13);
+}
+
+.shell :global(.card-bg .card-bg) {
+  border-color: rgba(148, 163, 184, .1) !important;
+  background: rgba(5, 12, 23, .32) !important;
+  box-shadow: none;
+}
+
+.shell section,
+.shell form:global(.card-bg) {
+  border-radius: 18px;
+}
+
+.shell section {
+  transition: border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
+}
+
+.shell section:hover {
+  border-color: rgba(148, 163, 184, .22);
+}
+
+/* Inputs */
+.shell input:not([type="checkbox"]):not([type="radio"]),
+.shell select,
+.shell textarea {
+  min-width: 0;
+  border: 1px solid rgba(148, 163, 184, .17) !important;
+  border-radius: 11px;
+  background: #0a1423 !important;
+  color: #edf4ff !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .16);
+  transition: border-color 180ms ease, box-shadow 180ms ease, background 180ms ease;
+}
+
+.shell input:not([type="checkbox"]):not([type="radio"]):hover,
+.shell select:hover,
+.shell textarea:hover {
+  border-color: rgba(148, 163, 184, .3) !important;
+}
+
+.shell input:not([type="checkbox"]):not([type="radio"]):focus,
+.shell select:focus,
+.shell textarea:focus {
+  border-color: rgba(96, 165, 250, .72) !important;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, .13), inset 0 1px 2px rgba(0, 0, 0, .12);
+}
+
+.shell input::placeholder,
+.shell textarea::placeholder {
+  color: #64748b !important;
+  opacity: 1;
+}
+
+.shell select option {
+  background: #101a2b;
+  color: #e7edf7;
+}
+
+.shell label {
+  letter-spacing: .005em;
+}
+
+/* Buttons: consistent motion and keyboard focus */
+.shell button {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 180ms cubic-bezier(.2,.75,.25,1),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease,
+    opacity 180ms ease;
+}
+
+.shell button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.shell button:active:not(:disabled) {
+  transform: translateY(0) scale(.985);
+}
+
+.shell button:focus-visible,
+.loginShell button:focus-visible,
+.loginShell input:focus-visible {
+  outline: 2px solid rgba(96, 165, 250, .8);
+  outline-offset: 3px;
+}
+
+.shell button:disabled {
+  cursor: not-allowed;
+  filter: saturate(.72);
+}
+
+.shell button[class*="bg-gradient-to-r"] {
+  background-image: linear-gradient(135deg, #3676d8, #4f73bb) !important;
+  box-shadow: 0 7px 18px rgba(37, 99, 235, .16);
+}
+
+.shell button[class*="bg-gradient-to-r"]:hover:not(:disabled) {
+  box-shadow: 0 10px 24px rgba(37, 99, 235, .24);
+}
+
+/* Segmented controls */
+.shell :global(.card-bg) button[class*="flex-1"],
+.shell button[class*="flex-1"][class*="rounded-xl"] {
+  min-height: 40px;
+}
+
+/* Movie and schedule rows */
+.shell button.w-full:global(.card-bg),
+.shell div.w-full:global(.card-bg) {
+  border-radius: 14px;
+}
+
+.shell button.w-full:global(.card-bg):hover {
+  border-color: rgba(96, 165, 250, .38) !important;
+  background: #14243a !important;
+  box-shadow: 0 9px 24px rgba(0, 0, 0, .2);
+}
+
+.shell button.w-full:global(.card-bg) img,
+.shell div:global(.card-bg) > img {
+  border: 1px solid rgba(255, 255, 255, .08);
+  border-radius: 9px;
+  background: #172338;
+}
+
+.shell button.w-full:global(.card-bg) > div:last-child {
+  flex-shrink: 0;
+}
+
+/* Movie form section separators */
+.shell hr {
+  margin-block: 20px;
+  border-color: rgba(148, 163, 184, .14) !important;
+}
+
+.shell textarea {
+  min-height: 92px;
+  padding-top: 11px;
+  padding-bottom: 11px;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+/* Genre and color/icon selectors */
+.shell button[class*="aspect-square"] {
+  border-radius: 12px;
+}
+
+.shell button[class*="aspect-square"] img {
+  transition: transform 220ms ease;
+}
+
+.shell button[class*="aspect-square"]:hover img {
+  transform: scale(1.08);
+}
+
+/* Buff dashboard panels */
+.shell section > div[class*="grid"] > div {
+  min-width: 0;
+}
+
+.shell section input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #38bdf8;
+  cursor: pointer;
+}
+
+/* Toast and confirmation dialog */
+.shell > div[class*="fixed"] {
+  animation: adminToastIn 260ms cubic-bezier(.2,.8,.2,1) both;
+}
+
+.shell > div[class*="fixed"] > div {
+  border: 1px solid rgba(148, 163, 184, .2);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .45);
+}
+
+/* Login screen */
+.loginShell {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: min(82vh, 780px);
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 36px 16px;
+  background:
+    radial-gradient(ellipse at 50% 24%, rgba(59, 130, 246, .12), transparent 45%),
+    radial-gradient(ellipse at 12% 82%, rgba(30, 64, 175, .09), transparent 38%);
+}
+
+.loginShell::before,
+.loginShell::after {
+  position: absolute;
+  z-index: -1;
+  width: 340px;
+  height: 340px;
+  border: 1px solid rgba(96, 165, 250, .08);
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+  animation: adminOrbit 24s linear infinite;
+}
+
+.loginShell::before {
+  top: -210px;
+  left: calc(50% - 170px);
+}
+
+.loginShell::after {
+  right: -220px;
+  bottom: -240px;
+  width: 460px;
+  height: 460px;
+  animation-direction: reverse;
+}
+
+.loginCard {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 420px);
+  animation: adminContentIn 560ms cubic-bezier(.2,.75,.25,1) both;
+}
+
+.loginCard > div {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(148, 163, 184, .17) !important;
+  border-radius: 22px !important;
+  background: linear-gradient(160deg, #121e31 0%, #0c1524 100%) !important;
+  padding: clamp(24px, 5vw, 36px) !important;
+  box-shadow: 0 28px 90px rgba(0, 0, 0, .48), inset 0 1px 0 rgba(255, 255, 255, .035) !important;
+}
+
+.loginCard > div::before {
+  position: absolute;
+  top: 0;
+  left: 12%;
+  width: 76%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(147, 197, 253, .55), transparent);
+  content: "";
+}
+
+.loginCard h1 {
+  color: #f5f8ff;
+  letter-spacing: -.04em;
+}
+
+.loginCard input {
+  border: 1px solid rgba(148, 163, 184, .17) !important;
+  border-radius: 12px !important;
+  background: #091321 !important;
+  color: #f1f5f9 !important;
+}
+
+.loginCard input:focus {
+  border-color: rgba(96, 165, 250, .72) !important;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, .14);
+}
+
+.loginCard button[type="submit"] {
+  min-height: 49px;
+  border: 1px solid rgba(147, 197, 253, .22);
+  border-radius: 12px;
+  background: linear-gradient(135deg, #3978d6, #4b69ad) !important;
+  box-shadow: 0 10px 26px rgba(37, 99, 235, .22) !important;
+}
+
+.loginCard button[type="submit"]:hover:not(:disabled) {
+  box-shadow: 0 14px 32px rgba(37, 99, 235, .31) !important;
+}
+
+/* Keep the existing icon but give its tile a calmer treatment. */
+.loginCard > div > div:first-child > div {
+  border: 1px solid rgba(96, 165, 250, .25) !important;
+  border-radius: 17px !important;
+  background: linear-gradient(145deg, rgba(59, 130, 246, .15), rgba(30, 64, 175, .08)) !important;
+  box-shadow: 0 12px 30px rgba(30, 64, 175, .14);
+}
+
+@keyframes adminPageIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes adminContentIn {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes adminToastIn {
+  from { opacity: 0; transform: translate3d(0, 12px, 0) scale(.98); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes adminOrbit {
+  from { transform: rotate(0deg) scale(1); }
+  to { transform: rotate(360deg) scale(1.04); }
+}
+
+@media (min-width: 900px) {
+  .shell {
+    padding-top: 30px;
+    padding-bottom: 48px;
+  }
+
+  .shell > div:nth-child(3) > form:global(.space-y-4) {
+    max-width: 920px;
+    margin-inline: auto;
+  }
+
+  .shell > div:nth-child(3) section {
+    padding: 22px;
+  }
+
+  .shell > div:nth-child(3) button.w-full:global(.card-bg) {
+    padding: 14px 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .shell {
+    padding: 12px 10px 28px;
+  }
+
+  .shell > div:first-child {
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+  }
+
+  .shell > div:nth-child(2) {
+    gap: 5px;
+    margin-bottom: 18px;
+    padding: 5px;
+    border-radius: 13px;
+  }
+
+  .shell > div:nth-child(2) > button {
+    min-height: 43px;
+    padding: 8px 4px;
+    border-radius: 9px;
+    font-size: 10px;
+    line-height: 1.25;
+  }
+
+  .shell :global(.card-bg) {
+    border-radius: 14px;
+  }
+
+  .shell section,
+  .shell form:global(.card-bg) {
+    border-radius: 15px;
+  }
+
+  .shell button.w-full:global(.card-bg) {
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .loginShell {
+    min-height: 76vh;
+    padding: 24px 14px;
+  }
+
+  .loginCard > div {
+    border-radius: 19px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell,
+  .shell > div:nth-child(3),
+  .loginShell::before,
+  .loginShell::after,
+  .loginCard,
+  .shell > div[class*="fixed"] {
+    animation: none !important;
+  }
+
+  .shell *,
+  .loginShell * {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
