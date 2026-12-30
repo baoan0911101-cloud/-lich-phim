@@ -248,6 +248,7 @@ function UpdatedDate({ movie, className = '' }) {
 
 function getMovieLikeCount(movie) {
   const candidates = [
+    movie?.likes_display,
     movie?.likes_count,
     movie?.like_count,
     movie?.likeCount,
@@ -410,6 +411,8 @@ function MobileMovieCard({ movie, onClick }) {
   useEffect(() => {
     setLikeCount(getMovieLikeCount(movie));
   }, [
+    movie.likes_display,
+    movie.likes_fake,
     movie.likes,
     movie.likes_count,
     movie.like_count,
