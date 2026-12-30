@@ -67,6 +67,7 @@ function readSavedMovies() {
 
 function getInitialLikeCount(movie) {
   const candidates = [
+    movie?.likes_display,
     movie?.likes_count,
     movie?.like_count,
     movie?.likeCount,
@@ -135,6 +136,8 @@ export default function MovieCard({
   useEffect(() => {
     setLikeCount(getInitialLikeCount(movie));
   }, [
+    movie.likes_display,
+    movie.likes_fake,
     movie.likes,
     movie.likes_count,
     movie.like_count,
