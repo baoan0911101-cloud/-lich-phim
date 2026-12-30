@@ -558,7 +558,7 @@ function MobileMovieCard({ movie, onClick }) {
         </button>
 
         {movie.season && (
-          <span className="absolute top-2 left-2 max-w-[55%] truncate px-2 py-1 rounded-md bg-black/65 text-[9px] font-bold text-white">
+          <span className="absolute left-2 top-2 z-20 max-w-[65%] truncate rounded-md border border-white/10 bg-black/65 px-2 py-1 text-[10px] font-bold leading-none text-amber-300 shadow-sm backdrop-blur-md">
             {movie.season}
           </span>
         )}
