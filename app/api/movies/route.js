@@ -1,3 +1,4 @@
+import { getBuffSettingsSafe } from '@/lib/buffSettings';
 import { query } from '@/lib/db';
 
 // GET: lấy danh sách phim (ẩn phim chưa đến giờ xem)
@@ -27,12 +28,21 @@ export async function GET() {
       seasonsByMovie[s.movie_id].push(s);
     });
 
-    const movies = moviesResult.rows.map((m) => ({
-      ...m,
-      // Đảm bảo nếu DB cũ chưa có cột likes thì nó trả về 0 thay vì null
-      likes: m.likes || 0, 
-      seasons: seasonsByMovie[m.id] || [],
-    }));
+    const buffSettings = await getBuffSettingsSafe();
+    const movies = moviesResult.rows.map((m) => {
+      const realLikes = Math.max(0, Number(m.likes) || 0);
+      const fakeLikes = buffSettings.movieLikes[String(m.id)] || 0;
+
+      return {
+        ...m,
+        // Lượt tim thật giữ nguyên trong likes; likes_display chỉ dùng để hiển thị.
+        likes: realLikes,
+        likes_real: realLikes,
+        likes_fake: fakeLikes,
+        likes_display: realLikes + fakeLikes,
+        seasons: seasonsByMovie[m.id] || [],
+      };
+    });
 
     return Response.json({ movies });
   } catch (err) {
