@@ -2,6 +2,372 @@
 import { useState, useEffect, useMemo } from 'react';
 import ImageUploader from '@/components/ImageUploader';
 
+
+function AdminIcon({ name, className = 'h-4 w-4' }) {
+  let shape = null;
+  switch (name) {
+    case 'shield':
+      shape = <><path d="M12 3 20 6v5c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6l8-3Z" /><path d="m9 12 2 2 4-4" /></>;
+      break;
+    case 'mail':
+      shape = <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" /></>;
+      break;
+    case 'lock':
+      shape = <><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></>;
+      break;
+    case 'unlock':
+      shape = <><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 7.5-2" /></>;
+      break;
+    case 'add':
+      shape = <><rect x="3.5" y="3.5" width="17" height="17" rx="4" /><path d="M12 8v8M8 12h8" /></>;
+      break;
+    case 'edit':
+      shape = <><path d="m15 5 4 4M4 20l4-.8L19 8a2.1 2.1 0 0 0-3-3L5 16l-1 4Z" /><path d="M13 20h7" /></>;
+      break;
+    case 'trash':
+      shape = <><path d="M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3" /></>;
+      break;
+    case 'activity':
+      shape = <><path d="M3 12h4l3-8 4 16 3-8h4" /></>;
+      break;
+    case 'calendar':
+      shape = <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></>;
+      break;
+    case 'film':
+      shape = <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4" /></>;
+      break;
+    case 'logout':
+      shape = <><path d="M10 17 15 12 10 7M15 12H3" /><path d="M13 4h5a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-5" /></>;
+      break;
+    case 'refresh':
+      shape = <><path d="M20 7v5h-5M4 17v-5h5" /><path d="M5.6 9A7 7 0 0 1 18 6l2 1M4 17l2 1a7 7 0 0 0 12.4-3" /></>;
+      break;
+    default:
+      shape = <><circle cx="12" cy="12" r="8" /><path d="M12 8v4l3 2" /></>;
+  }
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      {shape}
+    </svg>
+  );
+}
+
+function AdminStyles() {
+  return (
+    <style jsx global>{`
+      @keyframes admin-page-in {
+        from { opacity: 0; transform: translateY(12px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      @keyframes admin-panel-in {
+        from { opacity: 0; transform: translateY(9px) scale(.995); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      @keyframes admin-modal-in {
+        from { opacity: 0; transform: translateY(14px) scale(.97); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      @keyframes admin-toast-in {
+        from { opacity: 0; transform: translate(-50%, 12px); }
+        to { opacity: 1; transform: translate(-50%, 0); }
+      }
+      @keyframes admin-spin { to { transform: rotate(360deg); } }
+      @keyframes admin-shimmer {
+        0% { transform: translateX(-120%); }
+        100% { transform: translateX(220%); }
+      }
+
+      .admin-page {
+        --admin-bg: #090f1a;
+        --admin-panel: #101a29;
+        --admin-panel-soft: #0c1522;
+        --admin-border: rgba(148, 163, 184, .14);
+        --admin-muted: #8290a5;
+        --admin-accent: #3b82f6;
+        position: relative;
+        isolation: isolate;
+        max-width: 1120px;
+        color: #e6edf7;
+        animation: admin-page-in .45s cubic-bezier(.2,.7,.2,1) both;
+      }
+      .admin-page::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        pointer-events: none;
+        width: 520px;
+        height: 520px;
+        top: -210px;
+        right: -180px;
+        border-radius: 999px;
+        background: radial-gradient(circle, rgba(37,99,235,.10), transparent 68%);
+      }
+      .admin-page > div:first-of-type {
+        position: relative;
+        padding: 20px 22px;
+        margin-bottom: 18px;
+        border: 1px solid var(--admin-border);
+        border-radius: 18px;
+        background: linear-gradient(140deg, rgba(17,27,43,.98), rgba(12,20,33,.96));
+        box-shadow: 0 12px 34px rgba(0,0,0,.12);
+      }
+      .admin-page > div:first-of-type h1 {
+        color: #f8fafc;
+        letter-spacing: -.04em;
+        font-size: 25px;
+        line-height: 1.15;
+      }
+      .admin-page > div:first-of-type h1::after {
+        content: "CONTROL CENTER";
+        display: block;
+        margin-top: 7px;
+        color: #718198;
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: .22em;
+      }
+      .admin-page > div:first-of-type button {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 12px;
+        border: 1px solid rgba(248,113,113,.16);
+        border-radius: 10px;
+        background: rgba(248,113,113,.06);
+        color: #fca5a5;
+        transition: background .2s ease, border-color .2s ease, transform .2s ease;
+      }
+      .admin-page > div:first-of-type button:hover {
+        background: rgba(248,113,113,.12);
+        border-color: rgba(248,113,113,.35);
+        transform: translateY(-1px);
+      }
+      .admin-page > .grid.grid-cols-4 {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+        padding: 6px;
+        border: 1px solid var(--admin-border);
+        border-radius: 15px;
+        background: rgba(13,22,36,.92);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.025);
+      }
+      .admin-page > .grid.grid-cols-4 button {
+        min-height: 46px;
+        border: 1px solid transparent;
+        border-radius: 10px;
+        background: transparent;
+        color: #8d9bb0;
+        transition: color .2s ease, background .2s ease, border-color .2s ease, transform .2s ease;
+      }
+      .admin-page > .grid.grid-cols-4 button:hover {
+        color: #e6edf7;
+        background: rgba(148,163,184,.07);
+      }
+      .admin-page > .grid.grid-cols-4 button[class*="from-"] {
+        color: #fff !important;
+        background: #2563eb !important;
+        border-color: rgba(96,165,250,.28) !important;
+        box-shadow: 0 5px 16px rgba(37,99,235,.20) !important;
+      }
+      .admin-page > div:nth-of-type(3) {
+        animation: admin-panel-in .34s cubic-bezier(.2,.7,.2,1) both;
+      }
+      .admin-page .card-bg {
+        border: 1px solid var(--admin-border);
+        background-color: var(--admin-panel);
+        transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease, transform .2s ease;
+      }
+      .admin-page form.card-bg,
+      .admin-page .rounded-2xl.card-bg {
+        border-color: rgba(148,163,184,.16);
+        background: linear-gradient(155deg, rgba(17,27,43,.98), rgba(12,20,32,.98));
+        box-shadow: 0 12px 30px rgba(0,0,0,.10);
+      }
+      .admin-page input:not([type="checkbox"]),
+      .admin-page select,
+      .admin-page textarea {
+        color: #e8eef8;
+        background-color: rgba(5,12,22,.56);
+        border: 1px solid rgba(125,145,170,.20);
+        border-radius: 11px;
+        transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+      }
+      .admin-page input:not([type="checkbox"]):hover,
+      .admin-page select:hover,
+      .admin-page textarea:hover {
+        border-color: rgba(125,145,170,.38);
+      }
+      .admin-page input:not([type="checkbox"]):focus,
+      .admin-page select:focus,
+      .admin-page textarea:focus {
+        outline: none;
+        border-color: rgba(59,130,246,.72) !important;
+        background-color: rgba(8,19,34,.92);
+        box-shadow: 0 0 0 3px rgba(59,130,246,.13);
+      }
+      .admin-page input::placeholder,
+      .admin-page textarea::placeholder { color: #65748a; }
+      .admin-page select option { background: #101a29; color: #e8eef8; }
+      .admin-page label { color: #a7b4c7; }
+      .admin-page button {
+        -webkit-tap-highlight-color: transparent;
+        transition: transform .18s ease, background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease;
+      }
+      .admin-page button:not(:disabled):active { transform: scale(.975); }
+      .admin-page button:disabled { cursor: not-allowed; }
+      .admin-page button[class*="from-rose-500"],
+      .admin-page button[class*="from-sky-500"],
+      .admin-page button[class*="from-amber-500"] {
+        background-image: none !important;
+        background-color: #2563eb !important;
+        border: 1px solid rgba(96,165,250,.28) !important;
+        box-shadow: 0 5px 16px rgba(37,99,235,.16) !important;
+      }
+      .admin-page button[class*="from-rose-500"]:hover,
+      .admin-page button[class*="from-sky-500"]:hover,
+      .admin-page button[class*="from-amber-500"]:hover {
+        background-color: #3478f6 !important;
+        box-shadow: 0 8px 22px rgba(37,99,235,.24) !important;
+        transform: translateY(-1px);
+      }
+      .admin-page .flex.gap-2.mb-5.p-1,
+      .admin-page .flex.gap-1\.5.mb-4.p-1 {
+        border: 1px solid var(--admin-border);
+        background: rgba(5,12,22,.62);
+      }
+      .admin-page .flex.gap-2.mb-5.p-1 button,
+      .admin-page .flex.gap-1\.5.mb-4.p-1 button {
+        border-radius: 10px;
+        min-height: 39px;
+      }
+      .admin-page .flex.gap-2.mb-5.p-1 button[class*="from-"],
+      .admin-page .flex.gap-1\.5.mb-4.p-1 button[class*="from-"] {
+        background: #1d4ed8 !important;
+        box-shadow: 0 4px 14px rgba(37,99,235,.18) !important;
+      }
+      .admin-page .space-y-2 > .card-bg,
+      .admin-page .space-y-2 > button.card-bg,
+      .admin-page button.w-full.card-bg {
+        border-color: rgba(148,163,184,.14);
+        background: rgba(15,25,40,.92);
+      }
+      .admin-page button.w-full.card-bg:hover {
+        border-color: rgba(96,165,250,.38);
+        background: #142238;
+        transform: translateX(3px);
+      }
+      .admin-page img[loading="lazy"] {
+        background: #152238;
+        transition: transform .25s ease, filter .25s ease;
+      }
+      .admin-page button.w-full.card-bg:hover img[loading="lazy"] { transform: scale(1.035); }
+      .admin-page .fixed.inset-0 {
+        animation: admin-page-in .2s ease both;
+      }
+      .admin-page .fixed.inset-0 > div {
+        animation: admin-modal-in .25s cubic-bezier(.2,.75,.25,1) both;
+        border: 1px solid rgba(148,163,184,.20);
+        box-shadow: 0 24px 80px rgba(0,0,0,.42);
+      }
+      .admin-page .fixed.bottom-24 {
+        animation: admin-toast-in .24s cubic-bezier(.2,.75,.25,1) both;
+        border: 1px solid rgba(148,163,184,.18);
+        background: #142033;
+      }
+      .admin-page .animate-spin { animation: admin-spin .8s linear infinite; }
+      .admin-page hr { border-color: rgba(148,163,184,.16); }
+      .admin-page .admin-section-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #e5edf8;
+        font-size: 14px;
+        font-weight: 800;
+        letter-spacing: -.01em;
+      }
+      .admin-page .admin-section-title::before {
+        content: "";
+        width: 3px;
+        height: 17px;
+        border-radius: 9px;
+        background: #3b82f6;
+      }
+
+      .admin-login-page {
+        position: relative;
+        min-height: 80vh;
+        isolation: isolate;
+        background: radial-gradient(ellipse at 50% 35%, rgba(37,99,235,.09), transparent 52%);
+      }
+      .admin-login-card {
+        position: relative;
+        overflow: hidden;
+        border: 1px solid rgba(148,163,184,.18) !important;
+        border-radius: 22px !important;
+        background: linear-gradient(150deg, #111c2c, #0b1320) !important;
+        box-shadow: 0 24px 70px rgba(0,0,0,.34) !important;
+        animation: admin-panel-in .5s cubic-bezier(.2,.7,.2,1) both;
+      }
+      .admin-login-card::before {
+        content: "";
+        position: absolute;
+        left: 12%; right: 12%; top: 0;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(96,165,250,.65), transparent);
+      }
+      .admin-login-card input {
+        color: #e8eef8 !important;
+        background: rgba(5,12,22,.56) !important;
+        border: 1px solid rgba(125,145,170,.20) !important;
+        border-radius: 11px !important;
+        transition: border-color .18s ease, box-shadow .18s ease !important;
+      }
+      .admin-login-card input:focus {
+        border-color: rgba(59,130,246,.72) !important;
+        box-shadow: 0 0 0 3px rgba(59,130,246,.13) !important;
+      }
+      .admin-login-card button[type="submit"] {
+        background: #2563eb !important;
+        border: 1px solid rgba(96,165,250,.35) !important;
+        box-shadow: 0 8px 22px rgba(37,99,235,.20) !important;
+      }
+      .admin-login-card button[type="submit"]:hover {
+        background: #3478f6 !important;
+        transform: translateY(-1px);
+        box-shadow: 0 12px 28px rgba(37,99,235,.28) !important;
+      }
+
+      @media (max-width: 640px) {
+        .admin-page { padding-left: 12px !important; padding-right: 12px !important; }
+        .admin-page > div:first-of-type { padding: 16px; border-radius: 15px; }
+        .admin-page > div:first-of-type h1 { font-size: 22px; }
+        .admin-page > .grid.grid-cols-4 { gap: 5px; padding: 4px; }
+        .admin-page > .grid.grid-cols-4 button { min-height: 43px; padding-left: 3px; padding-right: 3px; font-size: 10px; }
+        .admin-page .card-bg { border-radius: 13px; }
+        .admin-login-card { padding: 25px 21px !important; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .admin-page, .admin-page *, .admin-login-page, .admin-login-page * {
+          animation-duration: .01ms !important;
+          animation-iteration-count: 1 !important;
+          scroll-behavior: auto !important;
+          transition-duration: .01ms !important;
+        }
+      }
+    `}</style>
+  );
+}
+
 // 🎨 BẢNG MÀU
 const LINK_COLORS = [
   { id: 'sky', name: 'Xanh dương', bg: 'bg-sky-500/15', border: 'border-sky-500/40', text: 'text-sky-300' },
@@ -1036,13 +1402,14 @@ export default function AdminPage() {
   // ═══════════════════════════════════════════
   if (!unlocked) {
     return (
-      <div className="min-h-[80vh] flex items-center justify-center px-4">
+      <div className="admin-login-page min-h-[80vh] flex items-center justify-center px-4">
+        <AdminStyles />
         <div className="w-full max-w-sm anim-fadeInUp">
-          <div className="rounded-3xl bg-[#0f1729] border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.6)] p-8">
+          <div className="admin-login-card rounded-3xl bg-[#0f1729] border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.6)] p-8">
             {/* ICON */}
             <div className="flex justify-center mb-4">
               <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400/20 to-orange-500/20 border border-amber-500/40 flex items-center justify-center animate-[iconBounce_0.6s_cubic-bezier(0.34,1.56,0.64,1)_both]">
-                <span className="text-3xl">🛡</span>
+                <AdminIcon name="shield" className="h-8 w-8 text-blue-300" />
               </div>
             </div>
 
@@ -1064,9 +1431,7 @@ export default function AdminPage() {
                   Email
                 </label>
                 <div className="relative">
-                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 text-sm">
-                    ✉
-                  </span>
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"><AdminIcon name="mail" className="h-4 w-4" /></span>
                   <input
                     type="email"
                     required
@@ -1085,9 +1450,7 @@ export default function AdminPage() {
                   Mật khẩu
                 </label>
                 <div className="relative">
-                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 text-sm">
-                    🔒
-                  </span>
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"><AdminIcon name="lock" className="h-4 w-4" /></span>
                   <input
                     type="password"
                     required
@@ -1109,7 +1472,7 @@ export default function AdminPage() {
               >
                 <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none" />
                 <span className="relative flex items-center justify-center gap-2">
-                  <span className="text-lg">{checking ? '⏳' : '🔓'}</span>
+                  <AdminIcon name={checking ? "activity" : "unlock"} className={`h-4 w-4 ${checking ? "animate-spin" : ""}`} />
                   <span>{checking ? 'Đang kiểm tra...' : 'Đăng nhập'}</span>
                 </span>
               </button>
@@ -1135,7 +1498,8 @@ export default function AdminPage() {
   // 🔓 SAU KHI ĐĂNG NHẬP
   // ═══════════════════════════════════════════
   return (
-    <div className="w-full min-w-0 px-3 py-4 sm:px-4 sm:py-6 max-w-2xl mx-auto">
+    <div className="admin-page w-full min-w-0 px-3 py-4 sm:px-4 sm:py-6 max-w-5xl mx-auto">
+      <AdminStyles />
       <div className="flex items-center justify-between mb-5">
         <h1 className="text-2xl font-black grad-text">Quản trị</h1>
         <button
@@ -1150,7 +1514,8 @@ export default function AdminPage() {
           }}
           className="text-xs text-slate-500 hover:text-rose-300 btn-tap"
         >
-          🔒 Đăng xuất
+          <AdminIcon name="logout" className="h-3.5 w-3.5" />
+          <span>Đăng xuất</span>
         </button>
       </div>
 
@@ -1167,7 +1532,7 @@ export default function AdminPage() {
               : 'card-bg text-slate-400'
           }`}
         >
-          ✚ Thêm / Lịch
+          <span className="inline-flex items-center justify-center gap-1.5"><AdminIcon name="add" className="h-4 w-4" /><span>Thêm / Lịch</span></span>
         </button>
         <button
           onClick={() => setTab('edit')}
@@ -1177,7 +1542,7 @@ export default function AdminPage() {
               : 'card-bg text-slate-400'
           }`}
         >
-          ✏️ Sửa
+          <span className="inline-flex items-center justify-center gap-1.5"><AdminIcon name="edit" className="h-4 w-4" /><span>Sửa</span></span>
         </button>
         <button
           onClick={() => setTab('manage')}
@@ -1187,7 +1552,7 @@ export default function AdminPage() {
               : 'card-bg text-slate-400'
           }`}
         >
-          🗑 Xoá
+          <span className="inline-flex items-center justify-center gap-1.5"><AdminIcon name="trash" className="h-4 w-4" /><span>Xoá</span></span>
         </button>
         <button
           onClick={() => setTab('buff')}
@@ -1197,7 +1562,7 @@ export default function AdminPage() {
               : 'card-bg text-slate-400'
           }`}
         >
-          ⚡ Buff ảo
+          <span className="inline-flex items-center justify-center gap-1.5"><AdminIcon name="activity" className="h-4 w-4" /><span>Buff ảo</span></span>
         </button>
       </div>
 
@@ -1212,7 +1577,7 @@ export default function AdminPage() {
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              🎬 Thêm phim
+              <AdminIcon name="film" className="h-4 w-4" /> Thêm phim
             </button>
             <button
               onClick={() => setAddMode('schedule')}
@@ -1222,7 +1587,7 @@ export default function AdminPage() {
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              📅 Ra lịch phim
+              <AdminIcon name="calendar" className="h-4 w-4" /> Ra lịch phim
             </button>
           </div>
 
@@ -1295,7 +1660,7 @@ export default function AdminPage() {
                   onSubmit={handleScheduleSubmit}
                   className="card-bg rounded-2xl p-4 mb-5 space-y-3"
                 >
-                  <h3 className="text-sm font-bold text-amber-400 mb-2">
+                  <h3 className="admin-section-title text-sm font-bold text-amber-400 mb-2">
                     📅 Ra lịch chiếu (chọn phim có sẵn)
                   </h3>
 
@@ -1420,7 +1785,7 @@ export default function AdminPage() {
                   onSubmit={handleNewMovieSchedule}
                   className="card-bg rounded-2xl p-4 mb-5 space-y-3"
                 >
-                  <h3 className="text-sm font-bold text-amber-400 mb-2">
+                  <h3 className="admin-section-title text-sm font-bold text-amber-400 mb-2">
                     🎬➕📅 Tạo phim mới + Lên lịch
                   </h3>
 
@@ -1546,7 +1911,7 @@ export default function AdminPage() {
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              🎬 Sửa phim
+              <AdminIcon name="film" className="h-4 w-4" /> Sửa phim
             </button>
             <button
               onClick={() => {
@@ -1559,7 +1924,7 @@ export default function AdminPage() {
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              📅 Sửa lịch chiếu
+              <AdminIcon name="calendar" className="h-4 w-4" /> Sửa lịch chiếu
             </button>
           </div>
 
