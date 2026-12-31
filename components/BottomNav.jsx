@@ -2,15 +2,38 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
+function GameIcon({ className = 'w-4 h-4' }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <line x1="6" x2="10" y1="11" y2="11" />
+      <line x1="8" x2="8" y1="9" y2="13" />
+      <line x1="15" x2="15.01" y1="12" y2="12" />
+      <line x1="18" x2="18.01" y1="10" y2="10" />
+      <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z" />
+    </svg>
+  );
+}
+
 const NAV = [
   { href: '/', icon: '🎞', label: 'Phim hay' },
   { href: '/lich-chieu', icon: '📅', label: 'Lịch chiếu', dot: true },
+  { href: '/tro-tan-vinh-da.html', icon: <GameIcon className="w-4 h-4" />, label: 'Game', external: true },
   { href: '/donate', icon: '♡', label: 'Donate' },
 ];
 
 export default function BottomNav() {
   const pathname = usePathname();
-  const activeIndex = NAV.findIndex((item) => item.href === pathname);
+  const activeIndex = NAV.findIndex((item) => !item.external && item.href === pathname);
 
   return (
     <nav className="bottom-nav fixed bottom-4 z-50 anim-fadeInUp lg:hidden">
@@ -28,20 +51,17 @@ export default function BottomNav() {
           }}
         />
 
-        <div className="relative grid grid-cols-3">
+        <div className="relative grid grid-cols-4">
           {NAV.map((item) => {
-            const active = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`relative py-3 flex flex-col items-center justify-center gap-1 transition-colors duration-300 z-10 ${
-                  active ? 'text-white' : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                <div className="text-lg relative leading-none flex items-center gap-1">
+            const active = !item.external && pathname === item.href;
+            const cls = `relative py-3 flex flex-col items-center justify-center gap-1 transition-colors duration-300 z-10 ${
+              active ? 'text-white' : 'text-slate-400 hover:text-slate-200'
+            }`;
+            const inner = (
+              <>
+                <div className="text-lg relative leading-none flex items-center justify-center gap-1">
                   <span
-                    className={`text-amber-300 transition-all duration-300 ease-out ${
+                    className={`text-amber-300 transition-all duration-300 ease-out flex items-center ${
                       active
                         ? 'w-3 opacity-100 translate-x-0'
                         : 'w-0 opacity-0 -translate-x-2'
@@ -50,7 +70,7 @@ export default function BottomNav() {
                     ▸
                   </span>
 
-                  <span>{item.icon}</span>
+                  <span className="flex items-center justify-center">{item.icon}</span>
 
                   {active && (
                     <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
@@ -70,6 +90,26 @@ export default function BottomNav() {
                 >
                   {item.label}
                 </span>
+              </>
+            );
+
+            if (item.external) {
+              return (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={cls}
+                >
+                  {inner}
+                </a>
+              );
+            }
+
+            return (
+              <Link key={item.href} href={item.href} className={cls}>
+                {inner}
               </Link>
             );
           })}
