@@ -202,6 +202,25 @@ export default function AdminPage() {
   const [confirmDelete, setConfirmDelete] = useState(null);
   const [toast, setToast] = useState('');
 
+  // ⚡ CẤU HÌNH SỐ LIỆU MÔ PHỎNG (không ghi đè tương tác thật)
+  const [onlineBoostInput, setOnlineBoostInput] = useState('0');
+  const [onlineRandomEnabled, setOnlineRandomEnabled] = useState(false);
+  const [onlineRandomMin, setOnlineRandomMin] = useState('0');
+  const [onlineRandomMax, setOnlineRandomMax] = useState('0');
+  const [onlineRandomMode, setOnlineRandomMode] = useState('both');
+  const [onlineRandomIntervalSeconds, setOnlineRandomIntervalSeconds] = useState('60');
+  const [onlineRandomCurrentDelta, setOnlineRandomCurrentDelta] = useState(0);
+  const [allLikesValue, setAllLikesValue] = useState('0');
+  const [allLikesMin, setAllLikesMin] = useState('100');
+  const [allLikesMax, setAllLikesMax] = useState('1000');
+  const [onlineRealCount, setOnlineRealCount] = useState(1);
+  const [movieBuffs, setMovieBuffs] = useState({});
+  const [buffMovieId, setBuffMovieId] = useState('');
+  const [buffMovieSearch, setBuffMovieSearch] = useState('');
+  const [fakeLikesInput, setFakeLikesInput] = useState('0');
+  const [loadingBuffSettings, setLoadingBuffSettings] = useState(false);
+  const [savingBuff, setSavingBuff] = useState(false);
+
   const [editingId, setEditingId] = useState(null);
   const [editingOriginalTitle, setEditingOriginalTitle] = useState('');
 
@@ -274,8 +293,139 @@ export default function AdminPage() {
     setLoadingSchedule(false);
   };
 
+  const loadBuffSettings = async () => {
+    setLoadingBuffSettings(true);
+    try {
+      const res = await fetch('/api/admin/buff', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password, action: 'get' }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Không tải được cấu hình buff');
+      setOnlineBoostInput(String(data.settings?.onlineBoost || 0));
+      setMovieBuffs(data.settings?.movieLikes || {});
+      const random = data.settings?.onlineRandom || {};
+      setOnlineRandomEnabled(Boolean(random.enabled));
+      setOnlineRandomMin(String(random.min ?? 0));
+      setOnlineRandomMax(String(random.max ?? 0));
+      setOnlineRandomMode(random.mode || 'both');
+      setOnlineRandomIntervalSeconds(String(random.intervalSeconds ?? 60));
+    } catch (error) {
+      setToast(error.message || 'Không tải được cấu hình buff');
+      setTimeout(() => setToast(''), 3000);
+    }
+    setLoadingBuffSettings(false);
+  };
+
+  const loadOnlineStats = async () => {
+    try {
+      const res = await fetch('/api/online');
+      const data = await res.json();
+      const realCount = Number(data.realOnline ?? data.online);
+      if (Number.isFinite(realCount)) setOnlineRealCount(Math.max(1, realCount));
+      setOnlineRandomCurrentDelta(Number(data.randomDelta) || 0);
+    } catch {
+      // Giữ số liệu xem trước gần nhất nếu mất kết nối.
+    }
+  };
+
+  const saveOnlineBuff = async () => {
+    setSavingBuff(true);
+    try {
+      const res = await fetch('/api/admin/buff', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          password,
+          action: 'save_online',
+          onlineBoost: Number(onlineBoostInput) || 0,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Không lưu được buff online');
+      setOnlineBoostInput(String(data.settings?.onlineBoost || 0));
+      await loadOnlineStats();
+      setToast('Đã lưu cấu hình buff online.');
+    } catch (error) {
+      setToast(error.message || 'Không lưu được buff online');
+    }
+    setSavingBuff(false);
+    setTimeout(() => setToast(''), 3000);
+  };
+
+  const saveOnlineRandomBuff = async () => {
+    setSavingBuff(true);
+    try {
+      const res = await fetch('/api/admin/buff', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password, action: 'save_online_random', enabled: onlineRandomEnabled, min: Number(onlineRandomMin) || 0, max: Number(onlineRandomMax) || 0, mode: onlineRandomMode, intervalSeconds: Number(onlineRandomIntervalSeconds) || 60 }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Không lưu được buff online ngẫu nhiên');
+      await loadOnlineStats();
+      setToast(onlineRandomEnabled ? `Đã bật biến động online mỗi ${Math.max(1, Number(onlineRandomIntervalSeconds) || 60)} giây.` : 'Đã tắt biến động online ngẫu nhiên.');
+    } catch (error) { setToast(error.message || 'Không lưu được cấu hình'); }
+    setSavingBuff(false);
+    setTimeout(() => setToast(''), 3000);
+  };
+
+  const saveAllMovieLikesBuff = async (randomize = false) => {
+    setSavingBuff(true);
+    try {
+      const res = await fetch('/api/admin/buff', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password, action: randomize ? 'random_all_movie_likes' : 'save_all_movie_likes', fakeLikes: Number(allLikesValue) || 0, min: Number(allLikesMin) || 0, max: Number(allLikesMax) || 0 }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Không thể buff tất cả phim');
+      setMovieBuffs(data.settings?.movieLikes || {});
+      await loadMovies();
+      setToast(randomize ? `Đã buff tim ngẫu nhiên cho ${data.affected || 0} phim.` : `Đã áp dụng buff cho ${data.affected || 0} phim.`);
+    } catch (error) { setToast(error.message || 'Không thể buff tất cả phim'); }
+    setSavingBuff(false);
+    setTimeout(() => setToast(''), 3500);
+  };
+
+  const saveMovieLikesBuff = async (nextValue = fakeLikesInput) => {
+    if (!buffMovieId) {
+      setToast('Vui lòng chọn phim trước.');
+      setTimeout(() => setToast(''), 2500);
+      return;
+    }
+
+    setSavingBuff(true);
+    try {
+      const res = await fetch('/api/admin/buff', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          password,
+          action: 'save_movie_likes',
+          movieId: buffMovieId,
+          fakeLikes: Number(nextValue) || 0,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Không lưu được buff tim phim');
+      const nextBuffs = data.settings?.movieLikes || {};
+      setMovieBuffs(nextBuffs);
+      const realLikes = Math.max(0, Number(movies.find((item) => String(item.id) === String(buffMovieId))?.likes_real ?? movies.find((item) => String(item.id) === String(buffMovieId))?.likes) || 0);
+      const fakeLikes = Number(nextBuffs[String(buffMovieId)] || 0);
+      setMovies((current) => current.map((item) => String(item.id) === String(buffMovieId)
+        ? { ...item, likes_fake: fakeLikes, likes_display: realLikes + fakeLikes }
+        : item));
+      setFakeLikesInput(String(fakeLikes));
+      setToast(fakeLikes > 0 ? 'Đã lưu lượt tim mô phỏng cho phim.' : 'Đã xóa lượt tim mô phỏng của phim.');
+    } catch (error) {
+      setToast(error.message || 'Không lưu được buff tim phim');
+    }
+    setSavingBuff(false);
+    setTimeout(() => setToast(''), 3000);
+  };
+
   useEffect(() => {
-    if (unlocked && (tab === 'manage' || tab === 'edit' || tab === 'add')) {
+    if (unlocked && (tab === 'manage' || tab === 'edit' || tab === 'add' || tab === 'buff')) {
       loadMovies();
     }
   }, [unlocked, tab]);
@@ -285,6 +435,25 @@ export default function AdminPage() {
       loadSchedule();
     }
   }, [unlocked, tab]);
+
+  useEffect(() => {
+    if (unlocked && tab === 'buff') {
+      loadBuffSettings();
+      loadOnlineStats();
+    }
+  }, [unlocked, tab]);
+
+  useEffect(() => {
+    if (!buffMovieId && movies.length > 0) {
+      setBuffMovieId(String(movies[0].id));
+    }
+  }, [movies, buffMovieId]);
+
+  useEffect(() => {
+    if (buffMovieId) {
+      setFakeLikesInput(String(movieBuffs[String(buffMovieId)] || 0));
+    }
+  }, [buffMovieId, movieBuffs]);
 
   const handleUnlock = async (e) => {
     e.preventDefault();
@@ -985,14 +1154,14 @@ export default function AdminPage() {
         </button>
       </div>
 
-      <div className="flex gap-1.5 mb-6">
+      <div className="grid grid-cols-4 gap-1.5 mb-6">
         <button
           onClick={() => {
             setTab('add');
             resetForm();
             resetScheduleForm();
           }}
-          className={`flex-1 py-2.5 rounded-xl text-xs font-bold btn-tap transition-all ${
+          className={`min-w-0 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold btn-tap transition-all ${
             tab === 'add'
               ? 'bg-gradient-to-r from-rose-500 to-orange-500 text-white shadow-lg'
               : 'card-bg text-slate-400'
@@ -1002,7 +1171,7 @@ export default function AdminPage() {
         </button>
         <button
           onClick={() => setTab('edit')}
-          className={`flex-1 py-2.5 rounded-xl text-xs font-bold btn-tap transition-all ${
+          className={`min-w-0 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold btn-tap transition-all ${
             tab === 'edit'
               ? 'bg-gradient-to-r from-sky-500 to-indigo-500 text-white shadow-lg'
               : 'card-bg text-slate-400'
@@ -1012,13 +1181,23 @@ export default function AdminPage() {
         </button>
         <button
           onClick={() => setTab('manage')}
-          className={`flex-1 py-2.5 rounded-xl text-xs font-bold btn-tap transition-all ${
+          className={`min-w-0 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold btn-tap transition-all ${
             tab === 'manage'
               ? 'bg-gradient-to-r from-rose-500 to-orange-500 text-white shadow-lg'
               : 'card-bg text-slate-400'
           }`}
         >
           🗑 Xoá
+        </button>
+        <button
+          onClick={() => setTab('buff')}
+          className={`min-w-0 py-2.5 rounded-xl text-[11px] sm:text-xs font-bold btn-tap transition-all ${
+            tab === 'buff'
+              ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-lg'
+              : 'card-bg text-slate-400'
+          }`}
+        >
+          ⚡ Buff ảo
         </button>
       </div>
 
@@ -1872,6 +2051,209 @@ export default function AdminPage() {
               <span className="ml-1 text-slate-500">({visibleMovieCount}/{filteredMovies.length})</span>
             </button>
           )}
+        </div>
+      )}
+
+      {tab === 'buff' && (
+        <div className="space-y-4 anim-fadeIn">
+          <div className="rounded-2xl border border-amber-400/20 bg-gradient-to-br from-amber-500/[0.10] via-orange-500/[0.06] to-transparent p-4">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-300/20 bg-amber-400/10 text-xl">⚡</div>
+              <div className="min-w-0">
+                <h2 className="text-base font-black text-white">Điều chỉnh số liệu hiển thị</h2>
+                <p className="mt-1 text-[11px] leading-5 text-slate-400">
+                  Các giá trị mô phỏng được lưu riêng, không cộng vào dữ liệu online thật hoặc cột lượt tim thật trong database.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* BUFF ONLINE */}
+          <section className="rounded-2xl border border-emerald-400/15 card-bg p-4">
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-300">
+                  <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg>
+                </span>
+                <div>
+                  <h3 className="text-sm font-black text-white">Buff online</h3>
+                  <p className="text-[10px] text-slate-500">Cộng thêm vào số người đang online thật</p>
+                </div>
+              </div>
+              <span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2 py-1 text-[9px] font-bold text-emerald-300">ONLINE</span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 mb-3">
+              <div className="rounded-xl border border-white/[0.06] bg-black/15 p-3">
+                <p className="text-[10px] text-slate-500">Online thật hiện tại</p>
+                <p className="mt-1 text-xl font-black tabular-nums text-white">{onlineRealCount.toLocaleString('vi-VN')}</p>
+              </div>
+              <div className="rounded-xl border border-emerald-400/15 bg-emerald-400/[0.06] p-3">
+                <p className="text-[10px] text-emerald-200/70">Số sẽ hiển thị</p>
+                <p className="mt-1 text-xl font-black tabular-nums text-emerald-300">
+                  {Math.max(1, onlineRealCount + (Number(onlineBoostInput) || 0) + onlineRandomCurrentDelta).toLocaleString('vi-VN')}
+                </p>
+              </div>
+            </div>
+
+            <label className="mb-1.5 block text-xs font-bold text-slate-300">Số online mô phỏng muốn cộng thêm</label>
+            <input
+              type="number"
+              min="0"
+              max="1000000"
+              step="1"
+              value={onlineBoostInput}
+              onChange={(e) => setOnlineBoostInput(e.target.value)}
+              className="w-full h-11 rounded-xl card-bg px-4 text-sm text-white focus:outline-none focus:border-emerald-400/50"
+              placeholder="Ví dụ: 50"
+            />
+            <p className="mt-1.5 text-[10px] text-slate-500">Nhập 0 để tắt buff online. Giá trị thật vẫn được cập nhật bình thường.</p>
+            <button
+              type="button"
+              onClick={saveOnlineBuff}
+              disabled={savingBuff || loadingBuffSettings}
+              className="mt-3 w-full rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 py-3 text-xs font-black text-white shadow-lg shadow-emerald-900/20 btn-tap disabled:opacity-50"
+            >
+              {savingBuff ? 'Đang lưu...' : 'Lưu buff online'}
+            </button>
+
+            <div className="mt-4 rounded-xl border border-cyan-400/15 bg-cyan-400/[0.04] p-3">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-xs font-black text-cyan-200">Biến động online ngẫu nhiên</p>
+                  <p className="mt-1 text-[10px] text-slate-500">Tự đổi mức buff theo chu kỳ, không cần tải lại trang.</p>
+                </div>
+                <input type="checkbox" checked={onlineRandomEnabled} onChange={(e) => setOnlineRandomEnabled(e.target.checked)} className="h-4 w-4 accent-cyan-400" />
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <label className="text-[10px] text-slate-400">Từ<input type="number" min="0" value={onlineRandomMin} onChange={(e) => setOnlineRandomMin(e.target.value)} className="mt-1 h-10 w-full rounded-lg card-bg px-3 text-sm text-white" /></label>
+                <label className="text-[10px] text-slate-400">Đến<input type="number" min="0" value={onlineRandomMax} onChange={(e) => setOnlineRandomMax(e.target.value)} className="mt-1 h-10 w-full rounded-lg card-bg px-3 text-sm text-white" /></label>
+              </div>
+              <label className="mt-2 block text-[10px] text-slate-400">Mỗi lần tự buff sau (giây)
+                <input type="number" min="1" max="86400" value={onlineRandomIntervalSeconds} onChange={(e) => setOnlineRandomIntervalSeconds(e.target.value)} className="mt-1 h-10 w-full rounded-lg card-bg px-3 text-sm text-white" placeholder="60" />
+              </label>
+              <p className="mt-1 text-[10px] leading-4 text-slate-500">Ví dụ: nhập 60 thì cứ mỗi 60 giây hệ thống chọn mức tăng/giảm mới. Giá trị tối đa 86.400 giây.</p>
+              <label className="mt-2 block text-[10px] text-slate-400">Kiểu biến động</label>
+              <select value={onlineRandomMode} onChange={(e) => setOnlineRandomMode(e.target.value)} className="mt-1 h-10 w-full rounded-lg card-bg px-3 text-xs text-white">
+                <option value="both">Tăng hoặc giảm ngẫu nhiên</option><option value="up">Chỉ tăng ngẫu nhiên</option><option value="down">Chỉ giảm ngẫu nhiên</option>
+              </select>
+              <button type="button" onClick={saveOnlineRandomBuff} disabled={savingBuff || loadingBuffSettings} className="mt-3 w-full rounded-lg border border-cyan-400/20 bg-cyan-400/10 py-2.5 text-xs font-bold text-cyan-200 disabled:opacity-50">Lưu biến động ngẫu nhiên</button>
+            </div>
+          </section>
+
+          {/* BUFF TIM PHIM */}
+          <section className="rounded-2xl border border-rose-400/15 card-bg p-4">
+            <div className="mb-4 flex items-center gap-2.5">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-500/10 text-rose-300">
+                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M20.8 4.7a5.45 5.45 0 0 0-7.7 0L12 5.8l-1.1-1.1a5.45 5.45 0 0 0-7.7 7.7l1.1 1.1L12 21l7.7-7.5 1.1-1.1a5.45 5.45 0 0 0 0-7.7Z"/></svg>
+              </span>
+              <div>
+                <h3 className="text-sm font-black text-white">Buff tim phim ảo</h3>
+                <p className="text-[10px] text-slate-500">Thiết lập lượt tim mô phỏng riêng cho từng phim</p>
+              </div>
+            </div>
+
+            <input
+              type="search"
+              value={buffMovieSearch}
+              onChange={(e) => setBuffMovieSearch(e.target.value)}
+              placeholder="Tìm phim theo tên hoặc ID..."
+              className="mb-2 h-10 w-full rounded-xl card-bg px-3 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-rose-400/50"
+            />
+            <label className="mb-1.5 block text-xs font-bold text-slate-300">Chọn phim</label>
+            <select
+              value={buffMovieId}
+              onChange={(e) => setBuffMovieId(e.target.value)}
+              className="mb-3 h-11 w-full rounded-xl card-bg px-3 text-xs text-white focus:outline-none focus:border-rose-400/50"
+            >
+              <option value="">-- Chọn phim --</option>
+              <option value="__all__">⚡ Tất cả phim</option>
+              {movies
+                .filter((item) => `${item.title || ''} ${item.title_goc || ''} ${item.id || ''}`.toLocaleLowerCase('vi').includes(buffMovieSearch.trim().toLocaleLowerCase('vi')))
+                .map((item) => (
+                  <option key={item.id} value={String(item.id)}>{item.title} · ID {item.id}</option>
+                ))}
+            </select>
+
+            {buffMovieId === '__all__' && (
+              <div className="mb-4 rounded-xl border border-amber-400/20 bg-amber-400/[0.04] p-3">
+                <p className="text-xs font-black text-amber-200">Buff tất cả phim</p>
+                <p className="mt-1 text-[10px] text-slate-500">Áp dụng số tim mô phỏng cho toàn bộ phim. Không thay đổi tim thật.</p>
+                <label className="mt-3 block text-[10px] text-slate-400">Số tim cộng cho mỗi phim</label>
+                <input type="number" min="0" value={allLikesValue} onChange={(e) => setAllLikesValue(e.target.value)} className="mt-1 h-10 w-full rounded-lg card-bg px-3 text-sm text-white" />
+                <button type="button" onClick={() => saveAllMovieLikesBuff(false)} disabled={savingBuff || loadingBuffSettings} className="mt-2 w-full rounded-lg bg-amber-500 py-2.5 text-xs font-black text-slate-950 disabled:opacity-50">Áp dụng cho tất cả phim</button>
+                <div className="mt-4 border-t border-white/10 pt-3">
+                  <p className="text-xs font-bold text-rose-200">Buff tim ngẫu nhiên</p>
+                  <div className="mt-2 grid grid-cols-2 gap-2">
+                    <label className="text-[10px] text-slate-400">Ngẫu nhiên từ<input type="number" min="0" value={allLikesMin} onChange={(e) => setAllLikesMin(e.target.value)} className="mt-1 h-10 w-full rounded-lg card-bg px-3 text-sm text-white" /></label>
+                    <label className="text-[10px] text-slate-400">Đến<input type="number" min="0" value={allLikesMax} onChange={(e) => setAllLikesMax(e.target.value)} className="mt-1 h-10 w-full rounded-lg card-bg px-3 text-sm text-white" /></label>
+                  </div>
+                  <p className="mt-1 text-[10px] text-slate-500">Mỗi phim được gán một số tim ngẫu nhiên trong khoảng trên.</p>
+                  <button type="button" onClick={() => saveAllMovieLikesBuff(true)} disabled={savingBuff || loadingBuffSettings} className="mt-2 w-full rounded-lg bg-gradient-to-r from-rose-500 to-pink-500 py-2.5 text-xs font-black text-white disabled:opacity-50">Tạo buff ngẫu nhiên cho tất cả</button>
+                </div>
+              </div>
+            )}
+            {(() => {
+              const selected = movies.find((item) => String(item.id) === String(buffMovieId));
+              if (buffMovieId === '__all__') return null;
+              const realLikes = Math.max(0, Number(selected?.likes_real ?? selected?.likes) || 0);
+              const fakeLikes = Number(movieBuffs[String(buffMovieId)] || 0);
+              return (
+                <>
+                  <div className="mb-3 grid grid-cols-3 gap-2">
+                    <div className="rounded-xl border border-white/[0.06] bg-black/15 p-2.5">
+                      <p className="text-[9px] text-slate-500">Tim thật</p>
+                      <p className="mt-1 text-base font-black tabular-nums text-white">{realLikes.toLocaleString('vi-VN')}</p>
+                    </div>
+                    <div className="rounded-xl border border-rose-400/15 bg-rose-400/[0.06] p-2.5">
+                      <p className="text-[9px] text-rose-200/70">Tim mô phỏng</p>
+                      <p className="mt-1 text-base font-black tabular-nums text-rose-300">{fakeLikes.toLocaleString('vi-VN')}</p>
+                    </div>
+                    <div className="rounded-xl border border-amber-400/15 bg-amber-400/[0.06] p-2.5">
+                      <p className="text-[9px] text-amber-200/70">Tổng hiển thị</p>
+                      <p className="mt-1 text-base font-black tabular-nums text-amber-300">{(realLikes + fakeLikes).toLocaleString('vi-VN')}</p>
+                    </div>
+                  </div>
+                  <label className="mb-1.5 block text-xs font-bold text-slate-300">Số lượt tim mô phỏng muốn cộng thêm</label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="10000000"
+                    step="1"
+                    value={fakeLikesInput}
+                    onChange={(e) => setFakeLikesInput(e.target.value)}
+                    disabled={!selected}
+                    className="h-11 w-full rounded-xl card-bg px-4 text-sm text-white focus:outline-none focus:border-rose-400/50 disabled:opacity-40"
+                    placeholder="Ví dụ: 1200"
+                  />
+                  <p className="mt-1.5 text-[10px] text-slate-500">Nhập 0 để xóa toàn bộ tim mô phỏng của phim đang chọn. Lượt tim thật không bị thay đổi.</p>
+                  <div className="mt-3 grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => saveMovieLikesBuff(fakeLikesInput)}
+                      disabled={savingBuff || loadingBuffSettings || !selected}
+                      className="rounded-xl bg-gradient-to-r from-rose-500 to-pink-500 py-3 text-xs font-black text-white shadow-lg shadow-rose-900/20 btn-tap disabled:opacity-50"
+                    >
+                      {savingBuff ? 'Đang lưu...' : 'Lưu buff tim'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFakeLikesInput('0');
+                        saveMovieLikesBuff('0');
+                      }}
+                      disabled={savingBuff || loadingBuffSettings || !selected || !fakeLikes}
+                      className="rounded-xl border border-white/10 bg-white/[0.04] py-3 text-xs font-bold text-slate-300 btn-tap disabled:opacity-40"
+                    >
+                      Xóa buff phim này
+                    </button>
+                  </div>
+                </>
+              );
+            })()}
+            {loadingMovies && <p className="mt-3 text-center text-[10px] text-slate-500">Đang tải danh sách phim...</p>}
+            {loadingBuffSettings && <p className="mt-2 text-center text-[10px] text-slate-500">Đang tải cấu hình...</p>}
+          </section>
         </div>
       )}
 
