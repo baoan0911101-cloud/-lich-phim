@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -55,6 +54,28 @@ function CalendarIcon({ className = 'w-4 h-4' }) {
   );
 }
 
+function GameIcon({ className = 'w-4 h-4' }) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <line x1="6" x2="10" y1="11" y2="11" />
+      <line x1="8" x2="8" y1="9" y2="13" />
+      <line x1="15" x2="15.01" y1="12" y2="12" />
+      <line x1="18" x2="18.01" y1="10" y2="10" />
+      <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z" />
+    </svg>
+  );
+}
+
 function DonateIcon({ className = 'w-4 h-4' }) {
   return (
     <svg
@@ -85,6 +106,12 @@ const NAV = [
     dot: true,
   },
   {
+    href: '/tro-tan-vinh-da.html',
+    icon: <GameIcon className="w-4 h-4" />,
+    label: 'Game',
+    external: true,
+  },
+  {
     href: '/donate',
     icon: <DonateIcon className="w-4 h-4" />,
     label: 'Donate',
@@ -93,7 +120,7 @@ const NAV = [
 
 export default function TopHeader() {
   const pathname = usePathname();
-  const activeIndex = NAV.findIndex((item) => item.href === pathname);
+  const activeIndex = NAV.findIndex((item) => !item.external && item.href === pathname);
 
   const [onlineCount, setOnlineCount] = useState(1);
 
@@ -159,7 +186,7 @@ export default function TopHeader() {
         </div>
 
         {/* MENU ĐIỀU HƯỚNG PC */}
-        <nav className="absolute left-1/2 top-1/2 z-20 hidden h-10 w-[390px] -translate-x-1/2 -translate-y-1/2 lg:flex items-center rounded-[18px] overflow-hidden bg-black/60 backdrop-blur-2xl border border-white/[0.06] shadow-[0_8px_32px_rgba(0,0,0,0.6)]">
+        <nav className="absolute left-1/2 top-1/2 z-20 hidden h-10 w-[480px] -translate-x-1/2 -translate-y-1/2 lg:flex items-center rounded-[18px] overflow-hidden bg-black/60 backdrop-blur-2xl border border-white/[0.06] shadow-[0_8px_32px_rgba(0,0,0,0.6)]">
 
           {/* VIỀN SÁNG */}
           <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none z-10" />
@@ -176,18 +203,12 @@ export default function TopHeader() {
 
           <div className="relative flex w-full items-center">
             {NAV.map((item) => {
-              const active = pathname === item.href;
-
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`relative z-10 flex flex-1 items-center justify-center gap-2 px-2 py-2 whitespace-nowrap transition-colors duration-300 ${
-                    active
-                      ? 'text-white'
-                      : 'text-slate-400 hover:text-slate-200'
-                  }`}
-                >
+              const active = !item.external && pathname === item.href;
+              const cls = `relative z-10 flex flex-1 items-center justify-center gap-2 px-2 py-2 whitespace-nowrap transition-colors duration-300 ${
+                active ? 'text-white' : 'text-slate-400 hover:text-slate-200'
+              }`;
+              const inner = (
+                <>
                   <span className="relative text-sm leading-none flex items-center justify-center">
                     {item.icon}
 
@@ -205,6 +226,26 @@ export default function TopHeader() {
                   {active && (
                     <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
                   )}
+                </>
+              );
+
+              if (item.external) {
+                return (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={cls}
+                  >
+                    {inner}
+                  </a>
+                );
+              }
+
+              return (
+                <Link key={item.href} href={item.href} className={cls}>
+                  {inner}
                 </Link>
               );
             })}
