@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import { usePathname } from 'next/navigation';
 import Pusher from 'pusher-js';
 
 const AVATARS = [
@@ -31,6 +32,9 @@ const formatTime = (value) => {
 };
 
 export default function ChatWidget() {
+  const pathname = usePathname();
+  const isPlaying = !!pathname && pathname.startsWith('/game/');
+
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([]);
   const [newMsg, setNewMsg] = useState('');
@@ -140,6 +144,8 @@ export default function ChatWidget() {
   // =========================================
 
   useEffect(() => {
+    if (isPlaying) return;
+
     let timer = null;
     let cancelled = false;
 
@@ -155,8 +161,6 @@ export default function ChatWidget() {
         const nextUpdateAt = Number(data?.nextUpdateAt) || 0;
         const configuredSeconds = Number(data?.refreshIntervalSeconds) || 30;
         const delay = nextUpdateAt > 0
-          // Kiểm tra tối đa mỗi 30 giây để nhận cấu hình admin mới kịp thời,
-          // nhưng chỉ đổi số khi máy chủ xác nhận đã tới nextUpdateAt.
           ? Math.max(1000, Math.min(30000, nextUpdateAt * 1000 - Date.now() + 150))
           : Math.max(1000, Math.min(30000, configuredSeconds * 1000));
         timer = setTimeout(fetchOnline, delay);
@@ -170,14 +174,14 @@ export default function ChatWidget() {
       cancelled = true;
       if (timer) clearTimeout(timer);
     };
-  }, []);
+  }, [isPlaying]);
 
   // =========================================
   // TẢI TIN NHẮN VÀ KẾT NỐI PUSHER
   // =========================================
 
   useEffect(() => {
-    if (!userId) return;
+    if (!userId || isPlaying) return;
 
     let mounted = true;
 
@@ -311,7 +315,7 @@ export default function ChatWidget() {
       pusher.unsubscribe('chat-global');
       pusher.disconnect();
     };
-  }, [userId]);
+  }, [userId, isPlaying]);
 
   // =========================================
   // CUỘN TIN NHẮN THÔNG MINH
@@ -648,6 +652,9 @@ export default function ChatWidget() {
       }
     : undefined;
 
+  // Ẩn hoàn toàn ChatWidget khi đang chơi game
+  if (isPlaying) return null;
+
   // =========================================
   // GIAO DIỆN
   // =========================================
@@ -761,7 +768,7 @@ export default function ChatWidget() {
         }
         style={isOpen ? undefined : positionStyle}
       >
-        {/* NÚT CHAT NỔI: KHÔNG CÓ KHUNG VIỀN, CHỈ GIỮ ÁNH SÁNG */}
+        {/* NÚT CHAT NỔI */}
 
         {!isOpen && (
           <button
@@ -1013,8 +1020,6 @@ export default function ChatWidget() {
                       isMe ? 'flex-row-reverse' : ''
                     }`}
                   >
-                    {/* AVATAR: NÂNG LÊN 2PX ĐỂ CĂN VỚI TÊN VÀ THỜI GIAN */}
-
                     <div
                       className={`-mt-[2px] flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-[13px] border text-[19px] ${
                         isMe
@@ -1025,15 +1030,11 @@ export default function ChatWidget() {
                       {userAvatar}
                     </div>
 
-                    {/* MESSAGE BODY */}
-
                     <div
                       className={`flex min-w-0 max-w-[79%] flex-col ${
                         isMe ? 'items-end' : 'items-start'
                       }`}
                     >
-                      {/* NAME + TIME */}
-
                       <div className="mb-1.5 flex items-center gap-2 px-1">
                         <span className="max-w-[145px] truncate text-[10px] font-bold text-slate-400">
                           {isMe ? 'Bạn' : msg.name || 'Khách'}
@@ -1048,8 +1049,6 @@ export default function ChatWidget() {
                           {isPending ? 'Đang gửi...' : formatTime(msg.created_at)}
                         </span>
                       </div>
-
-                      {/* BUBBLE */}
 
                       <div
                         className={`relative whitespace-pre-wrap break-words rounded-[19px] px-3.5 py-2.5 text-[12px] leading-[1.75] shadow-md ${
@@ -1076,8 +1075,6 @@ export default function ChatWidget() {
                         )}
 
                         <span>{msg.content}</span>
-
-                        {/* NÚT TRẢ LỜI LUÔN HIỂN THỊ, KHÔNG CẦN HOVER */}
 
                         {!isPending && (
                           <button
@@ -1109,8 +1106,6 @@ export default function ChatWidget() {
                           </button>
                         )}
                       </div>
-
-                      {/* COPY MESSAGE */}
 
                       {!isPending && (
                         <button
