@@ -2,19 +2,9 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-function GameIcon({ className = 'w-4 h-4' }) {
+function GameIcon({ className = 'w-[18px] h-[18px]' }) {
   return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-    >
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
       <line x1="6" x2="10" y1="11" y2="11" />
       <line x1="8" x2="8" y1="9" y2="13" />
       <line x1="15" x2="15.01" y1="12" y2="12" />
@@ -27,21 +17,27 @@ function GameIcon({ className = 'w-4 h-4' }) {
 const NAV = [
   { href: '/', icon: '🎞', label: 'Phim hay' },
   { href: '/lich-chieu', icon: '📅', label: 'Lịch chiếu', dot: true },
-  { href: '/tro-tan-vinh-da.html', icon: <GameIcon className="w-4 h-4" />, label: 'Game', external: true },
+  { href: '/game', icon: <GameIcon />, label: 'Game' },
   { href: '/donate', icon: '♡', label: 'Donate' },
 ];
 
 export default function BottomNav() {
   const pathname = usePathname();
-  const activeIndex = NAV.findIndex((item) => !item.external && item.href === pathname);
+  const isPlaying = !!pathname && pathname.startsWith('/game/');
+
+  const activeIndex = NAV.findIndex((item) =>
+    item.href === '/'
+      ? pathname === '/'
+      : pathname === item.href || pathname.startsWith(item.href + '/')
+  );
+
+  if (isPlaying) return null;
 
   return (
     <nav className="bottom-nav fixed bottom-4 z-50 anim-fadeInUp lg:hidden">
       <div className="relative w-full rounded-2xl overflow-hidden bg-black/60 backdrop-blur-2xl border border-white/[0.06] shadow-[0_8px_32px_rgba(0,0,0,0.6)]">
-        {/* Viền sáng trên cùng */}
         <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none z-10" />
 
-        {/* Pill gradient chạy theo tab active */}
         <div
           className="absolute top-1.5 bottom-1.5 rounded-xl bg-gradient-to-br from-rose-400/80 to-orange-500/80 shadow-[0_4px_16px_rgba(251,113,133,0.5),inset_0_1px_0_rgba(255,255,255,0.25)] transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
           style={{
@@ -53,12 +49,15 @@ export default function BottomNav() {
 
         <div className="relative grid grid-cols-4">
           {NAV.map((item) => {
-            const active = !item.external && pathname === item.href;
-            const cls = `relative py-3 flex flex-col items-center justify-center gap-1 transition-colors duration-300 z-10 ${
-              active ? 'text-white' : 'text-slate-400 hover:text-slate-200'
-            }`;
-            const inner = (
-              <>
+            const active = activeIndex !== -1 && NAV[activeIndex] === item;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`relative py-3 flex flex-col items-center justify-center gap-1 transition-colors duration-300 z-10 ${
+                  active ? 'text-white' : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
                 <div className="text-lg relative leading-none flex items-center justify-center gap-1">
                   <span
                     className={`text-amber-300 transition-all duration-300 ease-out flex items-center ${
@@ -84,32 +83,12 @@ export default function BottomNav() {
                 </div>
 
                 <span
-                  className={`text-[11px] leading-none ${
+                  className={`text-[10px] leading-none ${
                     active ? 'font-bold' : 'font-medium'
                   }`}
                 >
                   {item.label}
                 </span>
-              </>
-            );
-
-            if (item.external) {
-              return (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={cls}
-                >
-                  {inner}
-                </a>
-              );
-            }
-
-            return (
-              <Link key={item.href} href={item.href} className={cls}>
-                {inner}
               </Link>
             );
           })}
